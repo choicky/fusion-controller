@@ -409,12 +409,14 @@ discontinuity 才推进/重置 epoch。Stage 4C 在 Notepad 的真实产品路�
 TIP 同时以 LRU 约束存活 context，回收由创建新 entry 驱动。原有 `OnPopContext` 和
 `OnUninitDocumentMgr` teardown 仍会回收对应 entry。创建前先扫描已脱离文档管理器或已从该管理器栈中
 消失的 context，再按 `src/tsf/context_registry.cpp` 的 `kRecentContextLimit`（K = 8）
-从非焦点的干净 entry 中逐出最久未使用者。干净指没有仍由 TIP 持有的按键或 ledger 记录、
-待处理或排队的 frontend work、存活的 composition、待完成的 cleanup 或尚未完成的异步 edit session。
+从非焦点的干净 entry 中逐出最久未使用者。干净指没有仍由 TIP 持有的按键或 ledger 记录、需要审计的责任、
+待处理或排队的 frontend work、存活的 composition 或待完成的 cleanup。与 pop 和 deactivate 的 teardown 一样，
+异步 edit session 通过 generation 栅栏识别已回收的 entry，迟到时直接返回，因此等待 TSF 授权的 session 无需阻止回收。
 若只剩脏 entry，允许新 context 在 `kContextHardLimit`（同文件）以内建立。该上限与每个 entry 的 ledger
 容量 `kLedgerCapacity`（同文件）分别计数。达到硬上限时建立失败，
 按键在 ownership 前 FailOpen。死 entry 和 LRU entry 都走 teardown，先 reset 再 unbind，
-并释放 registry 持有的 COM 引用。
+并释放 registry 持有的 COM 引用。没有干净候选时，`ENTRY_EVICT_BLOCKED` 按 `records`、`audit`、
+`pending`、`composition` 和 `cleanup` 分别统计受阻的非焦点 entry。同一 entry 可计入多项。
 
 **已接受（D083，Stage 4 收口）——被 pop 的 context-stack 成员。** `OnPopContext` 结束/对账的是**该被 pop 的
 context 所对应的当前 Fusion semantic incarnation**：进入 Stage 4C 的 teardown 路径（先审计仍未决的责任，再把
