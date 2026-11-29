@@ -47,7 +47,7 @@ the event (`GetMessageTime()`), never by its virtual key.
 | `t_true_without_k` | T answered TRUE and no K followed before the next key — the claim the host did not follow through, which is the one shape the Weasel model cannot tolerate |
 | `t_repeated` | a second T for the same physical key (same scan code and message time) |
 | `k_without_t` | K arrived with no T for that key |
-| `async_effects` | document writes that ran in an asynchronously granted edit session |
+| `async_effects` | document writes that ran in an asynchronously granted edit session; as of `6a571bb`, each applied write is counted, not each pump session, and earlier builds (`+f6e4d59` and before) undercount bursts and must not be read for that field |
 
 The line is written when `k` reaches each multiple of 200 and once more from `Deactivate()`, which
 also closes an open pair first (`flush()`), so the last key of a session is not lost. Counters are
@@ -248,11 +248,13 @@ settings read on its own connection.
 The CSV is `~/worktmp/fusion-windows/r53-key-matrix/soak3h/soak.csv`; the numbers below are copied
 from it.
 
-The final head also has a 1-minute smoke (`soak 1 2 <outdir>`) at product-code and tool commit
+The `f6e4d59` head had a 1-minute smoke (`soak 1 2 <outdir>`) at product-code and tool commit
 `f6e4d59`: exit 0, 2 clients, 340 keys, p50 4000 µs, p99 32894 µs, max 338980 µs, 0 reconnect
 failures and a successful settings read. The shared-header `host.log` check passed, the CSV header
 has only the ten remaining columns, and the before/after snapshots of `%APPDATA%\Fcitx5` (8 files
 each) are identical; the most recent production writes were at 13:13:37 local time, before the run.
+The later `6a571bb` head changes only `src/tsf/service.cpp`'s async-write counter; the `key_matrix`
+and `soak` targets do not link that file, so neither was re-run for this round.
 
 | minute | private bytes | handles | threads | keys | p50 | p99 | max |
 |---|---|---|---|---|---|---|---|

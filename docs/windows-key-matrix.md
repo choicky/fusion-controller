@@ -1,6 +1,6 @@
 # R53 key matrix — measured result
 
-Produced by `tests/key_matrix.cpp` against the pinned engine, built from product-code commit f6e4d59742f490701d66a4a2a291753029c09dc6 (R53 stopgap included). The CSV is byte-identical to the one produced at `136a5ef`; only the summary's identity line changed. One row per (key, state, modifier); the CSV beside this file is the full matrix. `T` is the answer `OnTestKeyDown` gives (the shell's `routes_key` and `engine_has_work_for`, with the hard policy allowed); `K` is the key path's own result; `engine` is what Fcitx answered, either from the batch the dispatch produced or from a direct probe of a second context in the same state.
+Produced by `tests/key_matrix.cpp` against the pinned engine, built from product-code commit f6e4d59742f490701d66a4a2a291753029c09dc6 (R53 stopgap included). The CSV is byte-identical to the one produced at `136a5ef`; only the summary's identity line changed. The later PR #60 head `6a571bb46618ef97434b2799b426ca6d937c055c` changed only the TSF async-write counter, which this matrix does not exercise, so the matrix was not re-run. One row per (key, state, modifier); the CSV beside this file is the full matrix. `T` is the answer `OnTestKeyDown` gives (the shell's `routes_key` and `engine_has_work_for`, with the hard policy allowed); `K` is the key path's own result; `engine` is what Fcitx answered, either from the batch the dispatch produced or from a direct probe of a second context in the same state.
 
 Total cells: **5220**
 
