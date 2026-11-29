@@ -609,6 +609,11 @@ No daily report is required, and no feedback is needed for a day without problem
   for that day's report held one built from source that has no candidate-window code at all (`stage3c1`, base commit
   `5794a36`), so its "no popup in the address bar either" result described that old build rather than the installed
   package.
+- **Typing could suddenly fall back to English after using many fields in one application** (R54).
+  Before this build, Firefox could keep enough field contexts open to fill the Host's shared capacity.
+  Switching the Windows input method away from Fusion and back recovered Chinese input. The R54 build
+  bounds how many inactive fields retain a context. If this still happens, report the **time** and
+  **application** and send the TIP and Host logs described in §5 and §6.
 - **The taskbar search box: 双拼 activates and composes there on `0.0.0-winui3+51467cf`, but the candidate window is
   not visible (R49).** The box's text field belongs to `SearchHost.exe`, which runs in an AppContainer, and Windows
   offers a text service to such a process only when the service declares that it runs in one. Measured on 2026-10-26:

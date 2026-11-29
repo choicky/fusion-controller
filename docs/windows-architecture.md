@@ -403,8 +403,18 @@ focus ≠ semantic incarnation
 
 focus loss 本身不自动 increment Epoch，也不等于 composition termination。`OnCompositionTerminated` 属于外部
 authority event，必须触发 projection/pending operation/semantic binding 的 reconciliation；只有真正 semantic
-discontinuity 才推进/重置 epoch。该原则已由 Stage 4C 在真实产品路径上实测确认（Notepad：focus out/in 与
-thread foreground 不结束、不重置、不重绑 Fusion context）。
+discontinuity 才推进/重置 epoch。Stage 4C 在 Notepad 的真实产品路径验证了这一原则。当前 TIP
+在解析按键 context 或已有 entry 成为焦点文档的栈顶时更新该 entry 的最近使用顺序。
+
+TIP 同时以 LRU 约束存活 context，回收由创建新 entry 驱动。原有 `OnPopContext` 和
+`OnUninitDocumentMgr` teardown 仍会回收对应 entry。创建前先扫描已脱离文档管理器或已从该管理器栈中
+消失的 context，再按 `src/tsf/context_registry.cpp` 的 `kRecentContextLimit`（K = 8）
+从非焦点的干净 entry 中逐出最久未使用者。干净指没有仍由 TIP 持有的按键或 ledger 记录、
+待处理或排队的 frontend work、存活的 composition、待完成的 cleanup 或尚未完成的异步 edit session。
+若只剩脏 entry，允许新 context 在 `kContextHardLimit`（同文件）以内建立。该上限与每个 entry 的 ledger
+容量 `kLedgerCapacity`（同文件）分别计数。达到硬上限时建立失败，
+按键在 ownership 前 FailOpen。死 entry 和 LRU entry 都走 teardown，先 reset 再 unbind，
+并释放 registry 持有的 COM 引用。
 
 **已接受（D083，Stage 4 收口）——被 pop 的 context-stack 成员。** `OnPopContext` 结束/对账的是**该被 pop 的
 context 所对应的当前 Fusion semantic incarnation**：进入 Stage 4C 的 teardown 路径（先审计仍未决的责任，再把
@@ -439,7 +449,7 @@ reset 是一次阻塞的、必须排队到 Fcitx 循环上的管道往返，§8�
   读走；`handling_key_` 为真时整批重新排队并重新请求唤醒，reset 不会插进一次按键的 ownership 中间；
 - 窗口或投递不可用是**可见的降级**而不是静默：写 `BACKEND_RESET window=create-failed win32=… deferred=unavailable`
   （`class-unavailable`、`post-failed` 同理），此时仍在 `Deactivate` 与 teardown 门 flush；
-- 真正跑起来的每一次 reset 写一行 `BACKEND_RESET reason=terminated|focus-out|pop|deactivate cid=… ok=0|1`——`reason`
+- 真正跑起来的每一次 reset 写一行 `BACKEND_RESET reason=terminated|focus-out|pop|deactivate|evict cid=… ok=0|1`——`reason`
   命名是哪条边界，`ok` 是 Host 的答复（键路径已有自己的行，不重复打印）；这一行就是「什么都没发生」与「发生了但被拒
   绝」之间的区别。
 
@@ -509,8 +519,10 @@ pipe connected ≠ semantic ready；readiness 可以 per-context。Host incarnat
 **Stage 4B 已把该阶梯接上真实产品路径（fusion-windows PR #9）。** client 侧传输状态显式化为
 `Disconnected → Connected → Established`（transport up / handshake+incarnation known），"semantic ready" 是其上
 一个独立的 **per-context** 条件：绑定必须属于当前 Host incarnation *且* 当前 connection generation，因为 Host
-会在连接断开时 unbind 该连接的全部 context，并把新连接重映射为新的 Host context id。重连由既有 key/context
-执行路径驱动，bounded 且幂等（transport connect 加一次 Hello 往返），无后台线程、无 busy loop；连接失败即
+会在连接断开时 unbind 该连接的全部 context，并把新连接重映射为新的 Host context id。§9 的 per-TIP
+LRU 回收也会结束旧绑定。被逐出的字段再次获得按键时会建立新绑定，并从 Fcitx 的默认字段状态重新开始，
+包括原先可能不同的中英文状态。Host 的 `src/fcitx/backend.cpp` 中 `context_bound` 仍由所有客户端共用。
+重连由既有 key/context 执行路径驱动，bounded 且幂等（transport connect 加一次 Hello 往返），无后台线程、无 busy loop；连接失败即
 FailOpen，key 保持应用所有，因此 Host 崩溃不能崩溃目标应用。§11 早已命名的两个因果身份——Host incarnation 与
 ConnectionGeneration——由此成为可测的 fencing 身份（backend `session_id` 在每个 Host 进程都为 1，不足以区分
 incarnation）。断开时未决的 ownership/uncertainty 记账与从未下发的 materialization queue 被刻意保留，Core 的
@@ -944,10 +956,10 @@ preedit 残留或崩溃；代表性真实 Forward 恰好送达应用一次）。
      STATE/结果不能改写新 incarnation 或跨 context materialize；未决/不确定 EFFECT 责任显式保留，既不被转成普通
      PASS，也不被盲目 replay；Host 崩溃不得使应用崩溃（ownership 前 FailOpen）。Stage 4A write-certainty 语义保持。
   3. **4C — TSF 生命周期接线与 context reconciliation（PR #10，已合并；§9）。** 生命周期义务表按真实观察接通：
-     只有 teardown 事件（`Deactivate` / `OnPopContext` / `OnUninitDocumentMgr`）结束 Fusion context，并在 fencing 前
-     审计仍未决的责任；外部 `OnCompositionTerminated` 对账 projection/pending 而保持 context identity 与 Host
-     binding；focus（两个变体）、`OnPushContext`、`OnInitDocumentMgr` 记录但不改变任何东西（§9：focus 不是 semantic
-     incarnation）。被 pop 的栈成员处置已由 **D083** 接受并定界（§9）；其余 discontinuity 子边界仍未取证。
+     `Deactivate`、`OnPopContext`、`OnUninitDocumentMgr` 和 §9 的 registry 回收共用 Fusion context teardown，
+     并在 fencing 前审计未决责任。外部 `OnCompositionTerminated` 对账 projection/pending 并保持 context
+     identity 与 Host binding。§9 规定焦点进入和栈顶变化如何更新最近使用顺序。被 pop 的栈成员处置已由
+     **D083** 接受并定界（§9）。其余 discontinuity 子边界仍待取证。
 - **Gate 评估（Stage 4 PASS 实际依据的证据）：** 原 gate 措辞要求"在 Stage 3C 已验证的应用集合（Notepad、Firefox、
   Edge 地址栏与文本框）上，Stage 3C smoke 用例经 out-of-process 路径保持通过"。已实际取得的真实应用产品路径证据是
   **Notepad**（本仓库既定的最小 owner-visible 应用）：`nihao` + Space → 恰为 `你好` 经 out-of-process 路径在 Host
