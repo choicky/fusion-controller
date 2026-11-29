@@ -550,25 +550,25 @@ P,letter,idle,shift,80,0,80,0,1,1,1,State,1,0,1,0,,1,0,0,ok,
 P,letter,idle,ctrl,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 P,letter,idle,alt,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 P,letter,idle,ctrl+shift,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-P,letter,idle,ctrl+alt,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
+P,letter,idle,ctrl+alt,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,1,0,1,MISSED,T declined a key the engine would consume
 P,letter,composing,none,80,0,112,0,1,1,1,State,1,0,1,0,,1,0,0,ok,
 P,letter,composing,shift,80,0,80,0,1,1,1,State,1,0,1,0,,1,0,0,ok,
 P,letter,composing,ctrl,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 P,letter,composing,alt,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 P,letter,composing,ctrl+shift,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-P,letter,composing,ctrl+alt,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
+P,letter,composing,ctrl+alt,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,1,0,1,MISSED,T declined a key the engine would consume
 P,letter,composing-selection,none,80,0,112,0,1,1,1,State,1,0,1,0,,1,0,0,ok,
 P,letter,composing-selection,shift,80,0,80,0,1,1,1,State,1,0,1,0,,1,0,0,ok,
 P,letter,composing-selection,ctrl,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 P,letter,composing-selection,alt,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 P,letter,composing-selection,ctrl+shift,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-P,letter,composing-selection,ctrl+alt,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
+P,letter,composing-selection,ctrl+alt,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,1,0,1,MISSED,T declined a key the engine would consume
 P,letter,after-commit,none,80,0,112,0,1,1,1,State,1,0,1,0,,1,0,0,ok,
 P,letter,after-commit,shift,80,0,80,0,1,1,1,State,1,0,1,0,,1,0,0,ok,
 P,letter,after-commit,ctrl,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 P,letter,after-commit,alt,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 P,letter,after-commit,ctrl+shift,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-P,letter,after-commit,ctrl+alt,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
+P,letter,after-commit,ctrl+alt,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,1,0,1,MISSED,T declined a key the engine would consume
 P,letter,after-toggle,none,80,0,112,0,1,1,1,Effect,1,0,1,1,p,0,1,0,FALLBACK,"T claimed, the engine handed it back, the shell delivered the character"
 P,letter,after-toggle,shift,80,0,80,0,1,1,1,Effect,1,0,1,1,P,0,1,0,FALLBACK,"T claimed, the engine handed it back, the shell delivered the character"
 P,letter,after-toggle,ctrl,80,0,0,112,1,0,0,FailOpen,0,0,0,0,,0,1,1,ok,

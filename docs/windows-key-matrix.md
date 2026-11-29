@@ -1,14 +1,14 @@
 # R53 key matrix — measured result
 
-Produced by `tests/key_matrix.cpp` against the pinned engine, current `main` (R53 stopgap included). One row per (key, state, modifier); the CSV beside this file is the full matrix. `T` is the answer `OnTestKeyDown` gives (the shell's `routes_key` and `engine_has_work_for`, with the hard policy allowed); `K` is the key path's own result; `engine` is what Fcitx answered, either from the batch the dispatch produced or from a direct probe of a second context in the same state.
+Produced by `tests/key_matrix.cpp` against the pinned engine, built from product-code commit 136a5ef74745cc696b94fd7fb30b19adc2261626 (R53 stopgap included). One row per (key, state, modifier); the CSV beside this file is the full matrix. `T` is the answer `OnTestKeyDown` gives (the shell's `routes_key` and `engine_has_work_for`, with the hard policy allowed); `K` is the key path's own result; `engine` is what Fcitx answered, either from the batch the dispatch produced or from a direct probe of a second context in the same state.
 
 Total cells: **5220**
 
 | verdict | cells |
 |---|---|
-| ok | 4818 |
+| ok | 4814 |
 | LOST | 204 |
-| MISSED | 60 |
+| MISSED | 64 |
 | FALLBACK | 138 |
 | RECOVERY | 0 |
 | unreached | 0 |
@@ -18,17 +18,17 @@ Total cells: **5220**
 | | ok | LOST | MISSED | FALLBACK | RECOVERY | unreached |
 |---|---|---|---|---|---|---|
 | inactive | 866 | 4 | 0 | 0 | 0 | 0 |
-| idle | 824 | 20 | 7 | 19 | 0 | 0 |
-| composing | 774 | 72 | 23 | 1 | 0 | 0 |
-| composing-selection | 778 | 68 | 23 | 1 | 0 | 0 |
-| after-commit | 824 | 20 | 7 | 19 | 0 | 0 |
+| idle | 823 | 20 | 8 | 19 | 0 | 0 |
+| composing | 773 | 72 | 24 | 1 | 0 | 0 |
+| composing-selection | 777 | 68 | 24 | 1 | 0 | 0 |
+| after-commit | 823 | 20 | 8 | 19 | 0 | 0 |
 | after-toggle | 752 | 20 | 0 | 98 | 0 | 0 |
 
 ## By key class
 
 | | ok | LOST | MISSED | FALLBACK | RECOVERY | unreached |
 |---|---|---|---|---|---|---|
-| letter | 884 | 0 | 0 | 52 | 0 | 0 |
+| letter | 880 | 0 | 4 | 52 | 0 | 0 |
 | digit | 340 | 0 | 4 | 16 | 0 | 0 |
 | oem | 380 | 0 | 16 | 36 | 0 | 0 |
 | function | 768 | 96 | 0 | 0 | 0 | 0 |
@@ -250,10 +250,14 @@ T claimed the key, the engine handed it back, nothing reached the document.
 - RShift / after-toggle / none
 - RShift / after-toggle / shift
 
-## MISSED cells (60)
+## MISSED cells (64)
 
 T declined a key the engine would consume. A modified chord is the platform policy (the shell never presents one), so an engine binding on it is given up; a character-less key is rule 2, and an editing key is the composition gate.
 
+- P / idle / ctrl+alt
+- P / composing / ctrl+alt
+- P / composing-selection / ctrl+alt
+- P / after-commit / ctrl+alt
 - 7 / composing / ctrl
 - 7 / composing / ctrl+shift
 - 7 / composing-selection / ctrl
@@ -343,91 +347,83 @@ different question for the design decision:
 
 | shape | cells | what it is |
 |---|---|---|
-| the function row while a composition is live | 96 | rule 2 is deliberately gated on "nothing composing", so with a preedit up T still claims F1–F24 and the engine still hands them back. This is the stopgap's own remaining hole, and the largest one. |
-| a Shift press | 24 | claimed by design (R39): the engine must see the press for its modifier-only binding, and a press carries no text, so "nothing was delivered" is not a lost character. Listed for completeness, not as a defect. |
-| the navigation cluster | 36 | `Insert`, `PageUp` and `PageDown` are in neither `editing_key_needs_composition` nor rule 2's set, so they are claimed and forwarded whenever nothing composes; `Home`, `End` and the arrows with `Shift` while composing are claimed because the composition gate applies, and the engine forwards the modified form. |
-| the keypad with NumLock off | 36 | the same eleven keys again, with the keypad's scan code and the extended flag clear — see the section below. The shape is identical because the keys are identical. |
-| `Escape` and `Tab` while nothing composes | 12 | `Escape` is the shell's own "abandon" key and `Tab` is in neither list, so both are claimed and forwarded. |
+| the function row while a composition is live | 96 | rule 2 is deliberately gated on "nothing composing", so with a preedit up T still claims F1–F24 and the engine hands them back. This is the stopgap's own remaining hole. |
+| a Shift press | 24 | claimed by design (R39): the engine must see the press for its modifier-only binding, and a press carries no text. Listed for completeness, not as a defect. |
+| the navigation cluster | 36 | `Insert`, `PageUp` and `PageDown` are claimed and forwarded whenever nothing composes, including right after the Shift toggle; `Home`, `End` and the arrows with `Shift` while composing are claimed because the composition gate applies, and the engine forwards the modified form. `Insert` is also LOST while a composition is live. |
+| the keypad with NumLock off | 36 | the same eleven keys again, with the keypad's scan code and the extended flag clear — see below. |
+| `Escape` and `Tab` while nothing composes | 12 | both are claimed and forwarded whenever nothing is composing, including right after the toggle. |
 
-The 60 MISSED cells are all one fact: **Fusion never presents a Ctrl chord, so every Fcitx binding
-on one is dead through Fusion.** `Ctrl+Space` (the engine's own trigger), `Ctrl+;` (quickphrase),
-`Ctrl+.` (punctuation toggle), `Ctrl+1..9` and `Ctrl+keypad 7` (candidate selection), `Ctrl+Return`,
-`Ctrl+Backspace`, `Ctrl+Delete` and `Ctrl+Left/Right` are all consumed by the engine when asked
-directly, and all of them are `T = FALSE` in the product. That is the platform policy stated in
-`translate_key` — a chord is never presented — and the matrix is the first place its cost is
-counted.
+Idle `Tab`, `PageUp` and `PageDown` are **not** accidental keys that happen to be "in neither list".
+They are the trade-off `docs/windows-architecture.md` has kept on purpose since R37: Fcitx's global
+hotkeys also consume keys when nothing is composing, so the stopgap leaves those keys to the
+application and gives up a binding on them. Under the default configuration the engine forwards
+them, and this matrix now measures that cost cell by cell. It is input to the R53 design decision,
+not a fix. `Escape` is the shell's own abandon key, and the same shape holds for `Insert` and for
+`Numpad0`/`Numpad9`/`Numpad3` with NumLock off.
 
-`RECOVERY` is zero, and that is a result rather than a gap: the cells the instruction expected
-to end in the cancelled-recovery path (PrintScreen, Pause, ScrollLock, Apps while composing)
-never reach the Host at all. `routes_key` refuses a `Type::Pass` key with no keysym before any
-dispatch, so the Host's `key_name` — which throws for a keysym-less stimulus — is unreachable
-from the key path. The matrix asserts exactly that for all four keys (`dispatched=0`, `t=0`).
+The 64 MISSED cells are two facts: 60 Ctrl and Ctrl+Shift chords, and four `P/ctrl+alt` cells in
+idle, composing, composing-selection and after-commit. **Fusion never presents a Ctrl chord**, so
+every Fcitx binding on one is dead through Fusion — `Ctrl+;` (quickphrase), `Ctrl+.` (punctuation
+toggle), `Ctrl+1..9` and `Ctrl+keypad 7` (candidate selection), `Ctrl+Return`, `Ctrl+Backspace`,
+`Ctrl+Delete` and `Ctrl+Left/Right` are all consumed by the engine when asked directly and all have
+`T = FALSE` in the product. A Fcitx binding on `Ctrl+Space` therefore does not work through Fusion;
+`Ctrl+Space` still switches, through Windows' own open/close toggle rather than through Fcitx. The
+four `P/ctrl+alt` cells are the engine consuming a key the shell declines after the modifier state
+is passed to the character probe.
+
+`RECOVERY` is zero, and that is a result rather than a gap: `PrintScreen`, `Pause`, `ScrollLock` and
+`Apps` while composing never reach the Host. `routes_key` refuses a `Type::Pass` key with no keysym
+before any dispatch, so the Host's `key_name` is unreachable from the key path; all four are asserted
+with `dispatched=0` and `t=0`.
 
 ## The keypad with NumLock off — and a withdrawn finding
 
 An earlier revision of this file modelled these cells as `VK_NUMPAD0..9` (0x60–0x69) and
-`VK_DECIMAL`, on the belief that Windows reports the keypad's own virtual key and only the
-character changes with the lock. **That is wrong, and it produced a finding that is withdrawn:
-the claim that "a keypad digit with NumLock off is typed as the top-row digit" described an event
-the TIP never receives.** The keypad is translated in the keyboard layout, not in the application:
-with NumLock off Windows delivers `VK_INSERT` (0x2D), `VK_END` (0x23), `VK_DOWN` (0x28),
-`VK_NEXT` (0x22), `VK_LEFT` (0x25), `VK_CLEAR` (0x0C), `VK_RIGHT` (0x27), `VK_HOME` (0x24),
-`VK_UP` (0x26), `VK_PRIOR` (0x21) and `VK_DELETE` (0x2E), with the keypad's own scan code and the
-extended flag clear. The earlier cells handed the shell a virtual key that cannot arrive in that
-state, so the digit they produced was an artefact of the harness, not a defect of the product. The
-four operators (`/` `*` `-` `+`) do report the same virtual key and the same character in both
-states, so they are the same cells and are not duplicated here.
+`VK_DECIMAL`, on the belief that Windows reports the keypad's own virtual key and only the character
+changes with the lock. **That is wrong, and it produced a finding that is withdrawn: the claim that
+"a keypad digit with NumLock off is typed as the top-row digit" described an event the TIP never
+receives.** Windows delivers `VK_INSERT` (0x2D), `VK_END` (0x23), `VK_DOWN` (0x28), `VK_NEXT` (0x22),
+`VK_LEFT` (0x25), `VK_CLEAR` (0x0C), `VK_RIGHT` (0x27), `VK_HOME` (0x24), `VK_UP` (0x26),
+`VK_PRIOR` (0x21) and `VK_DELETE` (0x2E), with the keypad's own scan code and the extended flag clear.
+The four operators (`/` `*` `-` `+`) report the same virtual key and character in both states, so
+they are the same cells and are not duplicated here.
 
 Re-modelled, the eleven keys are 396 cells: **352 `ok`, 36 `LOST`, 8 `MISSED`**, and **each of the
-ten that has a dedicated counterpart behaves exactly like it** — across all 360 paired cells every
-recorded field is identical (T's answer, route, eaten/forward, operations, fallback, committed
-text, the engine's own answer, the verdict). The extended flag is the only bit that differs, and
-`translate_key` never reads it: it reaches only `modifier_identity`, which names right-Ctrl and
-right-Alt in a diagnostic line. A non-extended navigation key is therefore *not* handled
-differently from the dedicated key, and the measurement says so rather than assuming it.
+nine that has a dedicated counterpart behaves exactly like it** — across all **324** paired cells
+every recorded field except the key name, key class and extended flag is identical. `translate_key`
+never reads the extended flag: it reaches only `modifier_identity`, which names right-Ctrl and
+right-Alt in a diagnostic line. `VK_CLEAR` has no dedicated counterpart: `translate_key` gives it no
+keysym, so `routes_key` refuses it before any dispatch in all 36 cells (`t=0`, `dispatched=0`) and
+the application receives the key.
 
-`VK_CLEAR` has no dedicated counterpart and is its own case: `translate_key` gives it no keysym,
-so `routes_key` refuses it before any dispatch in all 36 cells (`t=0`, `dispatched=0`) and the
-application receives the key. No composition is disturbed and no recovery path is entered.
-
-**What the corrected cells do show** is not a new defect but the reach of an existing one: the
-keypad inherits the navigation cluster's gaps. `Numpad0` with NumLock off is `LOST` in the same ten
-cells as `Insert` — pressing it does nothing in an application that decides from T alone — and
-`Numpad9`/`Numpad3` (PgUp/PgDn) are `LOST` whenever idle, exactly as the dedicated keys are. A
-keypad user with NumLock off therefore meets the Insert/PgUp/PgDn gap on the numeric keypad too,
-which is worth knowing before the fix list is ordered.
+What the corrected cells show is the reach of an existing gap, not a new defect: `Numpad0`,
+`Numpad9` and `Numpad3` with NumLock off are `LOST` wherever `Insert`, `PageUp` and `PageDown` are.
 
 ## Delta against the head before the stopgap (`0565f8b`)
 
-The same file was run at `0565f8b` (the merge before `fix/r53-stopgap`) in its own worktree, so the
-delta is measured rather than inferred. Same engine, same key set, same states.
+The same corrected tool was rebuilt in its own worktree at `0565f8b` and run against the pinned
+engine, so the delta is measured rather than inferred. The final run used product-code and tool
+commit `136a5ef74745cc696b94fd7fb30b19adc2261626`; the baseline checkout was product-code commit
+`0565f8b71869b659a47ffdec237e9735f5ea0ba0` with that same corrected tool source copied into its
+worktree. Only the product code differs, so the verdict delta is like-for-like.
 
 | | `0565f8b` | this head | change |
 |---|---|---|---|
-| `ok` | 4 492 | 4 818 | **+326** |
+| `ok` | 4 488 | 4 814 | **+326** |
 | `LOST` | 628 | 204 | **−424** |
-| `MISSED` | 60 | 60 | 0 |
+| `MISSED` | 64 | 64 | 0 |
 | `FALLBACK` | 40 | 138 | **+98** |
 
-424 cells changed verdict, and they are exactly the two rules the stopgap added plus the delivery
-it added:
+424 cells changed verdict, exactly the two rules the stopgap added plus the delivery it added:
 
-- **326 `LOST` → `ok`**: every letter, digit and punctuation key in the engine's off state (rule 1,
-  where T now declines and the application gets the key), and the idle function row, Apps,
-  PrintScreen, Pause and ScrollLock (rule 2). `F2 / idle / none` is the canonical cell: `LOST` at
-  `0565f8b` (`t=1`, engine forwarded, nothing delivered), `ok` here (`t=0`).
-- **98 `LOST` → `FALLBACK`**: the first key after the toggle into English, which is now claimed,
-  handed back, and delivered by the shell — the Notepad++ shape. `N / after-toggle / none` is the
-  canonical cell, and it commits `n` exactly once.
-- **`MISSED` did not move at all (60 → 60)**, which is the right answer: the stopgap never claimed
-  a key it had been declining, so no engine binding that was dead became alive, and none that was
-  alive became dead. The Ctrl-chord cost is unchanged by this round.
+- **326 `LOST` → `ok`**: a letter, digit or punctuation key in the engine's off state (rule 1), and
+  the idle function row, Apps, PrintScreen, Pause and ScrollLock (rule 2). `F2 / idle / none` is the
+  canonical cell.
+- **98 `LOST` → `FALLBACK`**: the first key after the toggle into English. `N / after-toggle / none`
+  commits `n` exactly once.
+- **`MISSED` did not move (64 → 64)**, which is the right answer: the stopgap neither revived nor
+  killed an engine binding. The Ctrl-chord cost is unchanged by this round.
 
 The baseline run exits non-zero on its first known-case assertion (`F2 / idle / none` is `LOST`
-there), which is the delta stated as a test.
-
-**The numbers in the previous revision of this document are superseded.** It reported 5 364 cells
-(4 994 `ok`, 168 `LOST`, 64 `MISSED`) and 458 changed cells; those were computed with the
-mis-modelled keypad rows. The arithmetic of the difference is exact: the fifteen rows that were
-removed contributed 40 `LOST`→`ok` cells and the eleven corrected rows contribute 6, so
-360 − 40 + 6 = 326.
+there); it still writes its CSV and summary before that assertion, which is the delta stated as a
+test.

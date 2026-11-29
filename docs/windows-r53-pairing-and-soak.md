@@ -53,6 +53,8 @@ The line is written when `k` reaches each multiple of 200 and once more from `De
 also closes an open pair first (`flush()`), so the last key of a session is not lost. Counters are
 cumulative: consecutive lines differ by one window.
 
+Two measurement limits belong with those counters. A Host that calls T outside the message dispatch can make `GetMessageTime()` name a different message, so one physical repeat can be counted as two keys or missed as none. A process killed before its 200th K or before `Deactivate()` loses its last partial window; only complete 200-K windows and the `Deactivate()` flush are counted.
+
 ### The privacy property, and the one place the old shape changed
 
 The log must never name a key that could carry content. Until this round the non-modifier lines
@@ -144,6 +146,11 @@ Two observations worth recording rather than fixing:
   the transport is `PipeClient::connect`'s wait for `ERROR_PIPE_BUSY`, which is bounded by the same
   timeout argument. Weasel's `_Connect` has `while (…) ::WaitNamedPipe(name, 500);` with no exit.
 
+Both Weasel claims were checked at `rime/weasel 78ca35b`: `WeaselIPC/PipeChannel.cpp:43-44` is the
+unbounded `WaitNamedPipe` loop quoted above, and `WeaselTSF/EditSession.cpp:14` is the response read
+at session time described in §2. These are source citations for the comparison, not code copied into
+Fusion.
+
 ---
 
 ## 4. The soak
@@ -188,15 +195,23 @@ checked the same way, and `%APPDATA%\Fcitx5` shows no write between 11:00:16 and
 Host's own save at 13:26:51.
 
 The cost. With no user path the engine persists nothing, so **the autosave / user-data-write series
-this round was meant to record cannot be measured here**. The CSV carries the columns
-(`profile_files`, `profile_bytes`, `profile_written`, `max_us_near_write`) as zeros rather than
-guesses, and this document does not claim a number for it.
+this round was meant to record cannot be measured here**. The four CSV columns
+(`profile_files`, `profile_bytes`, `profile_written`, `max_us_near_write`) were removed in this
+round because the Host never used the throwaway directory they scanned and they could only ever be
+zero. The three-hour CSV was recorded before that removal and still carries those columns as zeros;
+this document does not claim a number for autosave-blocking latency.
 
 **The rule this leaves for every later harness.** A harness that starts the Host must either set
 `FUSION_FCITX_SKIP_USER_PATH=1`, or use an isolation it has *proven* by comparing
 `%APPDATA%\Fcitx5` before and after a control run. Setting `FCITX_CONFIG_HOME` /
-`FCITX_DATA_HOME` is not isolation on this platform. The harness should also refuse to start if it
-cannot show the profile directory it scans is the one the Host writes.
+`FCITX_DATA_HOME` is not isolation on this platform. `tests/soak.cpp` now proves the isolation from
+the Host's own output: after the Host pipe is listening and before any client connects, it reads
+`host.log` in the output directory and requires the
+`FUSION_FCITX_SKIP_USER_PATH is set - Fcitx user data is DISABLED` announcement. If the line is
+absent, it kills the Host, prints `FAIL` with the reason and exits non-zero. The check lives in a
+small pure function over log text and is covered by one passing and one failing literal in
+`tests/diag_policy.cpp`; no live negative run was performed. It is a check of the Host's own
+announcement, not a scan of a throwaway profile directory — the Host never had one.
 
 A read-only backup of the owner's profile was taken before any further work
 (`~/worktmp/fusion-windows/r53-key-matrix/fcitx5-backup-20261102`, 7 files, 20 267 bytes), and the
@@ -230,6 +245,12 @@ settings read on its own connection.
 
 The CSV is `~/worktmp/fusion-windows/r53-key-matrix/soak3h/soak.csv`; the numbers below are copied
 from it.
+
+The final head also has a 1-minute smoke (`soak 1 2 <outdir>`) at product-code and tool commit
+`136a5ef`: exit 0, 2 clients, 340 keys, p50 4233 µs, p99 34051 µs, 0 reconnect failures and a
+successful settings read. The new `host.log` check passed, the CSV header has only the ten remaining
+columns, and the before/after snapshots of `%APPDATA%\Fcitx5` (8 files each) are identical; the most
+recent production writes were at 12:13:37, before the run.
 
 | minute | private bytes | handles | threads | keys | p50 | p99 | max |
 |---|---|---|---|---|---|---|---|
@@ -269,10 +290,11 @@ from it.
   timeout, so no dispatch took the fail-open or recovery path by timeout.
 - **The settings read worked in every window** (18 of 18), so the separate settings connection
   stayed serviceable throughout.
-- **The write columns are zero because of §4.1**, not because nothing was written: the engine had
-  no user path. `%APPDATA%\Fcitx5` was checked afterwards: the only writes between 11:00 and the
-  end of the run are the production Host's own saves at 13:26:51 and 13:56:51, both with the same
-  sizes as its 10:56:52 save, and my Host wrote nothing anywhere.
+- **No user-data-write series was recorded, for the reason in §4.1** — the engine had no user path.
+  The three-hour CSV predates the removal of the four profile columns and carries them as zeros.
+  `%APPDATA%\Fcitx5` was checked afterwards: the only writes between 11:00 and the end of the run
+  are the production Host's own saves at 13:26:51 and 13:56:51, both with the same sizes as its
+  10:56:52 save, and my Host wrote nothing anywhere.
 
 **What it does not say.** One Host, one machine, one configuration, four synthetic connections. It
 is evidence about this build under this load for three hours; it is not a general claim about
