@@ -1,6 +1,6 @@
 # R53 key matrix — measured result
 
-Produced by `tests/key_matrix.cpp` against the pinned engine, built from product-code commit 136a5ef74745cc696b94fd7fb30b19adc2261626 (R53 stopgap included). One row per (key, state, modifier); the CSV beside this file is the full matrix. `T` is the answer `OnTestKeyDown` gives (the shell's `routes_key` and `engine_has_work_for`, with the hard policy allowed); `K` is the key path's own result; `engine` is what Fcitx answered, either from the batch the dispatch produced or from a direct probe of a second context in the same state.
+Produced by `tests/key_matrix.cpp` against the pinned engine, built from product-code commit f6e4d59742f490701d66a4a2a291753029c09dc6 (R53 stopgap included). The CSV is byte-identical to the one produced at `136a5ef`; only the summary's identity line changed. One row per (key, state, modifier); the CSV beside this file is the full matrix. `T` is the answer `OnTestKeyDown` gives (the shell's `routes_key` and `engine_has_work_for`, with the hard policy allowed); `K` is the key path's own result; `engine` is what Fcitx answered, either from the batch the dispatch produced or from a direct probe of a second context in the same state.
 
 Total cells: **5220**
 
@@ -353,23 +353,26 @@ different question for the design decision:
 | the keypad with NumLock off | 36 | the same eleven keys again, with the keypad's scan code and the extended flag clear — see below. |
 | `Escape` and `Tab` while nothing composes | 12 | both are claimed and forwarded whenever nothing is composing, including right after the toggle. |
 
-Idle `Tab`, `PageUp` and `PageDown` are **not** accidental keys that happen to be "in neither list".
-They are the trade-off `docs/windows-architecture.md` has kept on purpose since R37: Fcitx's global
-hotkeys also consume keys when nothing is composing, so the stopgap leaves those keys to the
-application and gives up a binding on them. Under the default configuration the engine forwards
-them, and this matrix now measures that cost cell by cell. It is input to the R53 design decision,
-not a fix. `Escape` is the shell's own abandon key, and the same shape holds for `Insert` and for
-`Numpad0`/`Numpad9`/`Numpad3` with NumLock off.
+Idle `Tab`, `PageUp` and `PageDown` are the trade-off `docs/windows-architecture.md` has kept on
+purpose since R37. T **claims** them whenever nothing is composing so that a user's Fcitx global
+hotkey bound to one of them still reaches the engine. The cost is that under the default
+configuration, which binds none of them, the engine forwards the key and applications that decide
+from T alone lose it. This matrix now measures that cost cell by cell as input to the R53 design
+decision, not as a fix. `Escape` is the shell's own abandon key, and the same idle-loss shape holds
+for `Insert` and for `Numpad0`/`Numpad9`/`Numpad3` with NumLock off.
 
-The 64 MISSED cells are two facts: 60 Ctrl and Ctrl+Shift chords, and four `P/ctrl+alt` cells in
-idle, composing, composing-selection and after-commit. **Fusion never presents a Ctrl chord**, so
-every Fcitx binding on one is dead through Fusion — `Ctrl+;` (quickphrase), `Ctrl+.` (punctuation
-toggle), `Ctrl+1..9` and `Ctrl+keypad 7` (candidate selection), `Ctrl+Return`, `Ctrl+Backspace`,
-`Ctrl+Delete` and `Ctrl+Left/Right` are all consumed by the engine when asked directly and all have
-`T = FALSE` in the product. A Fcitx binding on `Ctrl+Space` therefore does not work through Fusion;
-`Ctrl+Space` still switches, through Windows' own open/close toggle rather than through Fcitx. The
-four `P/ctrl+alt` cells are the engine consuming a key the shell declines after the modifier state
-is passed to the character probe.
+The 64 MISSED cells are one fact: chords the shell never presents. **Fusion never presents a Ctrl
+or Ctrl+Alt chord**, so every Fcitx binding on one is dead through Fusion — `Ctrl+;` (quickphrase),
+`Ctrl+.` (punctuation toggle), `Ctrl+1..9` and `Ctrl+keypad 7` (candidate selection), `Ctrl+Return`,
+`Ctrl+Backspace`, `Ctrl+Delete` and `Ctrl+Left/Right`, and Fcitx's own `TogglePreedit` on
+`Control+Alt+P`. The four `P/ctrl+alt` cells are that last binding: the pinned source this runtime
+is built from declares it at `upstream/fcitx5/src/lib/fcitx/globalconfig.cpp:171-175`, with the
+default `{Key("Control+Alt+P")}` on line 174. From the CSV, only `idle`, `composing`,
+`composing-selection` and `after-commit` are MISSED because the direct engine probe records
+`engine_consumed=1, engine_forwarded=0` there; in `inactive` and `after-toggle` it records
+`engine_consumed=0, engine_forwarded=1`, so the chord is forwarded and the cell is `ok`. A Fcitx
+binding on `Ctrl+Space` does not work through Fusion; `Ctrl+Space` still switches, through Windows'
+own open/close toggle rather than through Fcitx.
 
 `RECOVERY` is zero, and that is a result rather than a gap: `PrintScreen`, `Pause`, `ScrollLock` and
 `Apps` while composing never reach the Host. `routes_key` refuses a `Type::Pass` key with no keysym
@@ -403,7 +406,7 @@ What the corrected cells show is the reach of an existing gap, not a new defect:
 
 The same corrected tool was rebuilt in its own worktree at `0565f8b` and run against the pinned
 engine, so the delta is measured rather than inferred. The final run used product-code and tool
-commit `136a5ef74745cc696b94fd7fb30b19adc2261626`; the baseline checkout was product-code commit
+commit `f6e4d59742f490701d66a4a2a291753029c09dc6`; the baseline checkout was product-code commit
 `0565f8b71869b659a47ffdec237e9735f5ea0ba0` with that same corrected tool source copied into its
 worktree. Only the product code differs, so the verdict delta is like-for-like.
 

@@ -53,7 +53,7 @@ The line is written when `k` reaches each multiple of 200 and once more from `De
 also closes an open pair first (`flush()`), so the last key of a session is not lost. Counters are
 cumulative: consecutive lines differ by one window.
 
-Two measurement limits belong with those counters. A Host that calls T outside the message dispatch can make `GetMessageTime()` name a different message, so one physical repeat can be counted as two keys or missed as none. A process killed before its 200th K or before `Deactivate()` loses its last partial window; only complete 200-K windows and the `Deactivate()` flush are counted.
+Two measurement limits belong with those counters. An application (the TSF host) that calls T outside the message dispatch can make `GetMessageTime()` name a different message, so one physical repeat can be counted as two keys or missed as none. In this project `Host` means FusionHost. A process killed before its 200th K or before `Deactivate()` loses its last partial window; only complete 200-K windows and the `Deactivate()` flush are counted.
 
 ### The privacy property, and the one place the old shape changed
 
@@ -208,10 +208,12 @@ this document does not claim a number for autosave-blocking latency.
 the Host's own output: after the Host pipe is listening and before any client connects, it reads
 `host.log` in the output directory and requires the
 `FUSION_FCITX_SKIP_USER_PATH is set - Fcitx user data is DISABLED` announcement. If the line is
-absent, it kills the Host, prints `FAIL` with the reason and exits non-zero. The check lives in a
-small pure function over log text and is covered by one passing and one failing literal in
-`tests/diag_policy.cpp`; no live negative run was performed. It is a check of the Host's own
-announcement, not a scan of a throwaway profile directory — the Host never had one.
+absent, it kills the Host, prints `FAIL` with the reason and exits non-zero. The announcement and
+the predicate now live together in the shared header `include/fusion/fcitx_user_data_isolation.hpp`,
+and the predicate has its own `soak_isolation` ctest: one passing case built from that same constant
+and one failing literal. `tests/diag_policy.cpp` is back to TSF log privacy only; no live negative
+Host run was performed. It is a check of the Host's own announcement, not a scan of a throwaway
+profile directory — the Host never had one.
 
 A read-only backup of the owner's profile was taken before any further work
 (`~/worktmp/fusion-windows/r53-key-matrix/fcitx5-backup-20261102`, 7 files, 20 267 bytes), and the
@@ -247,10 +249,10 @@ The CSV is `~/worktmp/fusion-windows/r53-key-matrix/soak3h/soak.csv`; the number
 from it.
 
 The final head also has a 1-minute smoke (`soak 1 2 <outdir>`) at product-code and tool commit
-`136a5ef`: exit 0, 2 clients, 340 keys, p50 4233 µs, p99 34051 µs, 0 reconnect failures and a
-successful settings read. The new `host.log` check passed, the CSV header has only the ten remaining
-columns, and the before/after snapshots of `%APPDATA%\Fcitx5` (8 files each) are identical; the most
-recent production writes were at 12:13:37, before the run.
+`f6e4d59`: exit 0, 2 clients, 340 keys, p50 4000 µs, p99 32894 µs, max 338980 µs, 0 reconnect
+failures and a successful settings read. The shared-header `host.log` check passed, the CSV header
+has only the ten remaining columns, and the before/after snapshots of `%APPDATA%\Fcitx5` (8 files
+each) are identical; the most recent production writes were at 13:13:37 local time, before the run.
 
 | minute | private bytes | handles | threads | keys | p50 | p99 | max |
 |---|---|---|---|---|---|---|---|
