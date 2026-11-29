@@ -609,6 +609,13 @@ No daily report is required, and no feedback is needed for a day without problem
   for that day's report held one built from source that has no candidate-window code at all (`stage3c1`, base commit
   `5794a36`), so its "no popup in the address bar either" result described that old build rather than the installed
   package.
+- **Typing can switch to English or stop producing text** (R54).
+  In Excel and Notepad--, keys can do nothing at all. One application that has used many fields can
+  cause the problem across applications. To recover, switch the Windows input method away from Fusion
+  and back **in the application that used many fields** (usually Firefox), or restart that application.
+  Build `+02bdfdb` bounds how many inactive fields retain a context. If this still happens, report
+  the **time** and **application** and send the TIP and Host logs described in §5 and §6.
+  See the [R54 row](windows-stage6-plan.md#4-findings-register) for the evidence and follow-ups.
 - **The taskbar search box: 双拼 activates and composes there on `0.0.0-winui3+51467cf`, but the candidate window is
   not visible (R49).** The box's text field belongs to `SearchHost.exe`, which runs in an AppContainer, and Windows
   offers a text service to such a process only when the service declares that it runs in one. Measured on 2026-10-26:
