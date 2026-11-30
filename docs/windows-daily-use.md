@@ -654,7 +654,7 @@ No daily report is required, and no feedback is needed for a day without problem
   the box stayed dead because `SearchHost` keeps the same `ITfContext` when the box is closed and reopened. Notepad and
   Firefox were unaffected. **Recovery:** with the search box open, switch the Windows input method away from Fusion and
   back (`Win`+`Space`); if that does not work, end `SearchHost.exe` in Task Manager (详细信息) and reopen the box —
-  Windows starts a fresh process. The R55 owner-test build is [`+ca82386` owner-test prerelease](https://github.com/choicky/fusion-windows/releases/tag/owner-test-0.0.0-winui3%2Bca82386).
+  Windows starts a fresh process. The R55 owner-test build is [`+861e4eb` owner-test prerelease](https://github.com/choicky/fusion-windows/releases/tag/owner-test-0.0.0-winui3%2B861e4eb).
   See the [R55 packaged row](windows-stage6-plan.md#r55-package) for superseded releases. For a report, include the normal and AppContainer TSF logs by running the
   ZIP block in §6. The [R55 row](windows-stage6-plan.md#4-findings-register) records the search-box check
   and daily-use acceptance.
@@ -720,10 +720,11 @@ No daily report is required, and no feedback is needed for a day without problem
   input methods do. The cause is in this product, not in the application: `apply_state_text` collapsed the selection to a
   point at its own start before handing it to `StartComposition`, and a zero-length range cannot be replaced. **Fixed in
   fusion-windows PR #56**: the composition now starts on the range exactly as TSF returned it, so the first write
-  replaces the selection; an empty selection is the same range either way, so ordinary typing is unchanged. The fix is
+  replaces the selection. If the first write fails, the new composition is detached and the selected text stays in place
+  ([architecture §16](windows-architecture.md#16-candidate-ui--unfrozen)). The original fix is
   built and packaged (first as `fusion-0.0.0-winui3+5565972-setup.exe`, and again in every later build, including the installed
   `fusion-0.0.0-winui3+02bdfdb-setup.exe`; `+6d03ac1` and `+a496c84` were installed before it) and has **not** been executed against a
-  real document here — no test on this machine drives a non-empty selection, and registering the TIP here is not allowed.
+  registered application here. The round-4 COM fixture exercises a non-empty selection.
   **It is on the machine, so what is owed is the behaviour itself:** select committed text, type two 双拼 keys, and the
   selection must be gone, replaced by the first candidate. If the selected text survives the syllable, that is this row
   reporting a failure; the workaround of pressing Delete first belonged to the builds before the fix.

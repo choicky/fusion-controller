@@ -352,7 +352,7 @@ R55 的文档投影规则由 `src/tsf/key_recovery.hpp` 及其调用层实现。
   该键按非字符 PASS 路径处理已有的 EFFECT 或 cleanup。
 - 焦点离开时保留已有 pump 与 cleanup 义务；context teardown 记录已无法写入的队列项为
   `RECOVERY_LOST reason=teardown`。`CONTEXT_TEARDOWN`（含 Deactivate）逐 context 报告无文本的
-  `waits`、`queued-behind`、`eaten_waiting`、`lost`、`settled` 计数。
+  `waits`、`queued-behind`、`eaten_waiting`、`lost`、`settled` 计数。外部终止见 §9。
 
 ### 7.4 Replay policy（ACCEPTED）
 
@@ -419,9 +419,14 @@ Host output → enqueue EditOperation → RequestEditSession → grant
 focus ≠ semantic incarnation
 ```
 
-focus loss 本身不自动 increment Epoch，也不等于 composition termination。`OnCompositionTerminated` 属于外部
-authority event，必须触发 projection/pending operation/semantic binding 的 reconciliation；只有真正 semantic
-discontinuity 才推进/重置 epoch。Stage 4C 在 Notepad 的真实产品路径验证了这一原则。当前 TIP
+focus loss 本身不自动 increment Epoch，也不等于 composition termination。只有真正 semantic discontinuity
+才推进或重置 epoch。外部 `OnCompositionTerminated` 释放 composition、结清 cleanup 并隐藏候选页。
+若已有保留文本的 cleanup，应用结束组合即完成该 cleanup，继续处理属于后续输入的队列。
+其余情况由应用决定保留的文本，TIP 清除旧显示属性、对账 projection 和 pending work、安排 backend reset，
+并记录 `COMPOSITION_TERMINATED`。被取消的队列项以 `RECOVERY_LOST reason=terminated` 记账，计入 teardown 的 `lost`。
+[Mozc](https://github.com/google/mozc/blob/master/src/win32/tip/tip_edit_session_impl.cc#L564-L595) 接受应用保留的文本，终止后不写入；
+[Weasel](https://github.com/rime/weasel/blob/master/WeaselTSF/Composition.cpp#L369-L388) 在引擎仍处于组合时保留其状态，下一键重建 composition。
+Stage 4C 在 Notepad 的真实产品路径验证了外部终止的对账路径。当前 TIP
 在解析按键 context 或已有 entry 成为焦点文档的栈顶时更新该 entry 的最近使用顺序。
 
 TIP 同时以 LRU 约束存活 context，回收由创建新 entry 驱动。原有 `OnPopContext` 和
@@ -669,7 +674,8 @@ fusion-windows PR #11（已合并，`main` `3e7fc35`）实现了首个最小 in-
   使用的应用之上并且可以点击，那不是候选窗而是残留物。所以一次组合的第一个字不必等到下一次按键才出现候选窗，而被有意
   收起的候选窗不会再自己出现。
 - **组合起点 = 选区本身。** 有非空选区时，`StartComposition` 收到的是 `GetSelection` 返回的**原样** range（不再先
-  `Collapse(TF_ANCHOR_START)`），因此第一次 `SetText` 替换选中文字（R50）。空选区行为与之前完全一致。caret 移动
+  `Collapse(TF_ANCHOR_START)`），因此第一次成功的 `SetText` 替换选中文字（R50）。第一次写入失败时结束该次新建的
+  composition，保留原文。空选区行为与之前完全一致。caret 移动
   （`move_caret`）与显示属性（`display_attribute.cpp` 的 `sub_range`）仍在自己的**克隆**上 Collapse，与本条无关。
 
 这三条是呈现层的边界，不是新的语义通道：候选内容、页序、partial selection 与 commit 仍只由 Host 侧 Fcitx 决定并投影。
@@ -975,8 +981,7 @@ preedit 残留或崩溃；代表性真实 Forward 恰好送达应用一次）。
      PASS，也不被盲目 replay；Host 崩溃不得使应用崩溃（ownership 前 FailOpen）。Stage 4A write-certainty 语义保持。
   3. **4C — TSF 生命周期接线与 context reconciliation（PR #10，已合并；§9）。** 生命周期义务表按真实观察接通：
      `Deactivate`、`OnPopContext`、`OnUninitDocumentMgr` 和 §9 的 registry 回收共用 Fusion context teardown，
-     并在 fencing 前审计未决责任。外部 `OnCompositionTerminated` 对账 projection/pending 并保持 context
-     identity 与 Host binding。§9 规定焦点进入和栈顶变化如何更新最近使用顺序。被 pop 的栈成员处置已由
+     并在 fencing 前审计未决责任。外部 `OnCompositionTerminated` 的处置及焦点进入和栈顶变化如何更新最近使用顺序均见 §9。被 pop 的栈成员处置已由
      **D083** 接受并定界（§9）。其余 discontinuity 子边界仍待取证。
 - **Gate 评估（Stage 4 PASS 实际依据的证据）：** 原 gate 措辞要求"在 Stage 3C 已验证的应用集合（Notepad、Firefox、
   Edge 地址栏与文本框）上，Stage 3C smoke 用例经 out-of-process 路径保持通过"。已实际取得的真实应用产品路径证据是
