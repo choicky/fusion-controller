@@ -191,10 +191,12 @@ Key/focus/context/reset 等因果事件。owned KeyEvent 不得 silent drop/coal
 composition/preedit/candidate/mode/UI 等可替代状态。
 
 - **async where possible**（D072 ACCEPTED）；在 causally safe 条件下可 stale-drop/coalesce/latest-wins；
-- 必须保留 **consumed STATE → EFFECT watermark**：EFFECT 只能在其依赖的 STATE 已被实际消费（真实 edit 成功）后
-  admission；watermark 初始为 0，EFFECT 不得依赖未消费的 STATE；EFFECT 之后旧 STATE 不得复活 composition。
-  理由（CONFIRMED BY API CONTRACT + 证据）：TSF 同步请求先于 pending 异步请求执行，FIFO async 调度本身不能保护
-  STATE 因果；Word 中一次 STATE 同步请求被拒（§7.6）时，watermark gate 正确拒绝了后续 EFFECT。
+- Core 只在 EFFECT 所依赖的 STATE 结果已确定时签发执行 ticket。可用结果为 `Consumed` 或写调用失败得到的
+  `FailedNoEffect`（§7.3）。前者已有新 projection，后者保留上一次成功写入的 composition，或没有 composition，
+  所以 commit 可在现有 range 或 selection 上执行。pending 和 uncertain 的 STATE 继续阻止 admission。
+  同步请求可能先于 pending 异步请求执行，因果由 Core gate 保证（Word 证据见 §7.6）。
+- Core 的 resolved-state watermark 在 STATE 达到上述结果时推进，供 record 退役后继续判断依赖，
+  新 binding 从 0 开始。consumed-state watermark 只随 `Consumed` 推进。EFFECT 之后旧 STATE 不得复活 composition。
 - 注意：0.5B–0.5D 的所有 STATE 都是**同步写入的实验校准**，“STATE async where possible”是 ACCEPTED DECISION，
   未在第三方应用中被实测证明。
 
@@ -203,7 +205,7 @@ commit/不可逆 document mutation/destructive semantic action。
 
 - ordered、uniquely identified、non-coalescible、never latest-wins；
 - 必须到达 explicit terminal disposition；
-- APPLIED 只在所需 mutation / composition 结束 / selection / readback 条件全部满足后记录；
+- APPLIED 依据 §7.3 的写入结果记录；
 - 新 generation 到来不得使 EFFECT 静默消失。
 
 EVENT/STATE/EFFECT 是**语义类别**，不要求物理上三条 IPC channel。
@@ -220,9 +222,9 @@ Space 已导致 "你好" commit EFFECT，但 EFFECT 尚未 materialize；
 
 ### 7.1 A′（ACCEPTED DECISION）
 
-- **STATE**：async where possible；可在语义合法时 stale-drop/coalesce；保留 consumed STATE → EFFECT watermark。
+- **STATE**：async where possible；可在语义合法时 stale-drop/coalesce；保留 §6 的 watermark 与时序约束。
 - **EFFECT**：ordered / unique / non-coalescible；**优先主路径为 bounded synchronous TSF materialization（环境允许时）**：
-  eligibility/admission → 校验 context/epoch/sequence 与 consumed STATE → 一次 `TF_ES_SYNC | TF_ES_READWRITE`
+  eligibility/admission → 校验 context/epoch/sequence 与 §6 的依赖 → 一次 `TF_ES_SYNC | TF_ES_READWRITE`
   → 实际 mutation + readback → explicit APPLIED → 回调返回 owned。成功的同步主路径在一个 key 回调内闭合因果链，
   正常路径无需 deferred later-PASS 存储。
 - **Fallback / recovery：MANDATORY。** 同步请求被拒、上下文失效、不确定结果等必须进入显式 async/failure fallback
@@ -325,17 +327,26 @@ prior EFFECT unresolved
 
 ### 7.3 回调不可用 / drain 无法在 PASS 前到达所需 terminal
 
-若所选回调不可用，或合法 drain 不能在当前 key 可 PASS 前把 prior EFFECT 带到所需 terminal：
+R55 round 2 的文档投影规则由 `src/tsf/key_recovery.hpp` 及其调用层实现。EFFECT 的依赖与 admission 见 §6。
 
-- 必须给出 **explicit recovery / ownership disposition**（例如 prior EFFECT `FAILED_NO_EFFECT` 或
-  `INDETERMINATE`、当前 key 显式 `CANCELLED_RECOVERY`、epoch fence）；
-- **不得**把被取消的 key 伪装为真实 PASS；
-- 0.5D 证据只证明该处置**可观察、可审计**（Notepad T-only 1 次），不证明其用户体验可接受。
-
-**R55 起，recovery contract 已有两条已冻结的规则**（其余部分——用户可见行为、通知、何时可恢复正常 ownership、与 P0-A 的 key policy 如何组合——仍由 **P0-A Recovery Key Policy**（§12）定义，并由 **Stage 1** sans-IO core/simulator 以 RG-0 用例（§20）实现与验证）：
-
-- **写入结果以 TSF API 自身的结果为唯一权威。** `observed_edit`（产品仓库 fusion-windows 的 `src/tsf/observation.hpp`）是唯一的 write-outcome rule：写调用失败 → `RefusedNoMutation`（TSF 契约下的已知 no-mutation，工作保留在既有 pending queue 中可重试）；写调用成功 → `AppliedReadback`；成功写入后 `end_composition` 失败 → `Indeterminate`（composition 可能仍 open）。成功写入之后的 readback mismatch、inserted range 缺失或 caret 移动失败**不是**该 rule 的输入，只作为 content-free diagnostic（`EFFECT_HOST_MODIFIED` / `STATE_HOST_MODIFIED`）报告——应用修改了自己的文本，如 autocomplete / autocorrect。不再发生的 `EFFECT_INDETERMINATE` / `STATE_INDETERMINATE` 读取路径已移除且不保留 alias。
-- **bounded recovery hold。** `kRecoveryHoldLimit`（产品仓库 fusion-windows 的 `src/tsf/key_recovery.hpp`）定义一次，值为 **3**：非重入的 cancel sites 按到达顺序持有 character keys，第三个字符键或任意非字符键触发 force-settle，held keys 经既有 key path 顺序写入，不新增第二个队列或调度器。`Indeterminate` 只在没有 API evidence 的路径保留（`Core::fence()`，即 Host disconnect / restart / destroy / replace），本轮不改该路径。
+- **写入结果**由 `src/tsf/observation.hpp` 的 `observed_edit` 决定。写调用成功记为
+  `AppliedReadback`，失败记为 `RefusedNoMutation`。readback mismatch、缺少 inserted range 或 caret
+  移动失败用无文本的 `EFFECT_HOST_MODIFIED` 或 `STATE_HOST_MODIFIED` 记录，仍尽力完成属性、caret 和
+  composition 收尾。成功写入后如 composition 无法结束，由既有 `CleanupIntent` 接手结束任务并保留写入文本。
+- **Waiting** 表示仍有执行机会，包括已获准或正在运行的 async session，以及尚无 session 拒绝执行的工作。
+  recovery 保留这类工作。**Refused** 表示最近的执行机会已运行且写调用失败，或 sync 和 async 请求均被拒绝。
+  Core 的 `complete_effect` 观察写调用的结果，TIP 的 edit-session 请求点观察 session 是否获准，二者各自在
+  最先获得证据的层级判断。只有 refused 工作可因写入失败结算为 `FailedNoEffect`，用无文本的
+  `RECOVERY_LOST` 记录 `reason=write-failed` 或 `reason=no-session`。
+- 产品里的 uncertain 由 `Core::fence()` 产生。探测到当前 binding 不确定时，TIP 立即通过
+  `reconcile` 或 `reconcile_state` 用 `NoEffect` 对账，记录 `RECOVERY_SETTLED`，rebind 后处理当前键。
+  对账只更新账本。Core 测试可用 `EditResult::Indeterminate` 构造不确定记录。
+- waiting 或 cleanup 未完成时，字符键立即经过既有 key path，回调进入同一个 FIFO。引擎 forward
+  的字符按原 physical key 的字符入队；既有 async pump 在 cleanup 之后按序写入。FIFO 已覆盖排队场景。
+  非字符键尝试一次同步 drain，只有工作仍在等候时才以 `CANCELLED_RECOVERY reason=waiting` 吃掉。
+- 焦点离开时保留已有 pump 与 cleanup 义务；context teardown 记录已无法写入的队列项为
+  `RECOVERY_LOST reason=teardown`。`CONTEXT_TEARDOWN`（含 Deactivate）逐 context 报告无文本的
+  `waits`、`queued-behind`、`eaten_waiting`、`lost`、`settled` 计数。
 
 ### 7.4 Replay policy（ACCEPTED）
 
@@ -345,12 +356,11 @@ prior EFFECT unresolved
 
 实验中的测试驱动 `SendInput`（census `src/stage05d/input_driver.cpp`，标注 TEST AUTOMATION ONLY）**不是**产品 replay。
 0.5C 中在自建应用里保留原始 Enter MSG 并在释放后 dispatch 的做法依赖**合作宿主**，不是第三方应用中可用的产品机制，
-不得作为产品 key 保留/释放能力的证据。**R55 的 bounded recovery hold 在不 replay 的前提下满足本节**：被持有的键经既有 key path 按到达顺序写入，既没有 SendInput / PostMessage / 合成 WM_CHAR，也没有把取消的键重建为 PASS。
+不得作为产品 key 保留/释放能力的证据。R55 不 replay，被吃掉的非字符键不重送。
 
 ### 7.5 必须保留的公共机制（A′ 不删除）
 
-context identity；lifetime generation；Host epoch；sequence/response validation；consumed STATE → EFFECT
-watermark；explicit terminal disposition；duplicate/late/stale fencing；bounded admission/waits；reentrancy
+context identity；lifetime generation；Host epoch；sequence/response validation；§6 的 STATE / EFFECT watermark；explicit terminal disposition；duplicate/late/stale fencing；bounded admission/waits；reentrancy
 protection（未观察到 key 重入不代表 Windows/TSF 保证不重入）；Host restart/reset policy；需要时的 pending ownership
 ledger；proposal ticket/lifetime validation（ticket 创建时捕获、回调入口重新校验）；indeterminate mutation
 reconciliation；**不确定的不可逆 mutation 之后不得盲目 retry**（失败的 edit 不是 rollback）。
@@ -498,15 +508,9 @@ wire schema。
 
 ### P0-A Recovery Key Policy — OPEN（R55 起部分已定）
 
-候选：immediate fallback；tiny bounded recovery buffer；bounded per-composition causal journal；hybrid。不得凭直觉冻结
-8 keys / 200 ms / 500 ms 等常数。**R55 选定 tiny bounded recovery buffer**：由 `kRecoveryHoldLimit`（值见 §7.3）限定持有的
-字符键数量，第三个字符键或任意非字符键强制结算；写入结果的判定同时由 `observed_edit`（§7.3）冻结。实现见产品仓库
-`src/tsf/key_recovery.hpp` / `src/tsf/observation.hpp`，证据见 `docs/windows-stage6-plan.md` 的 R55 row。**仍 OPEN**：用户可见处置与
-通知（U7）、per-context notification while held / forced、reentrant-key cancel path、成功写入后 `end_composition` 失败的
-`Indeterminate` 路径，以及这些规则与完整 key policy 的组合。
-
-**新增分配（D072）：** P0-A 负责定义 §7.3 的 recovery contract——所选回调不可用或合法 drain 无法在 PASS 前到达所需
-terminal 时，当前 key 与 prior EFFECT 的用户可见处置；不得把取消的 key 伪装为 PASS，不得使用通用 replay（§7.4）。
+R55 round 2 的 recovery contract 见 §7.3，依赖 admission 见 §6，验证与跟进见
+[`windows-stage6-plan.md` 的 R55 项](windows-stage6-plan.md#4-findings-register)。**仍 OPEN**：
+U7 下用户可见的处置与通知、重入回调的完整 key policy，以及与其他 P0-A 场景的组合。
 
 ### P0-B Recovery Representation — OPEN
 
@@ -877,7 +881,7 @@ Windows 上会丢非 ASCII）；其余历史片段（含两处 EOF 空行）删�
 ### ACCEPTED（D072）
 
 - A′：STATE async where possible；EFFECT bounded-sync preferred primary where lawful；fallback/recovery mandatory；
-- consumed STATE → EFFECT watermark；
+- §6 的 STATE / EFFECT watermark；
 - drain-before-PASS where lawful；K 为最小已证实策略，T opportunistic；
 - no generic product SendInput / PostMessage replay；no synthetic WM_CHAR/newline as normal PASS；
 - FORCE_ASYNC as diagnostic/development capability；
@@ -1008,7 +1012,7 @@ gate 记录的范围内；fusion-windows PR #11 与 PR #12 均已合并）。** 
   处置（D083）。
 - **边界：** 不引入 candidate 专用传输子系统（扩展既有 `BackendOperation` / `BackendStimulus` 数据面）；不在 TSF
   DLL 内建立第二候选语义模型或新的语义 decoder；候选 select / page 等动作不得以合成键 replay 模拟（§7.4、D082）；
-  候选快照属 STATE（可 latest-wins），但候选动作引发的 EFFECT 仍走既有顺序结算与 consumed STATE → EFFECT
+  候选快照属 STATE（可 latest-wins），但候选动作引发的 EFFECT 仍走既有顺序结算与 §6 的 STATE / EFFECT
   watermark；§16 renderer 的进程/位置仍 UNFROZEN，首个变更只选取所需的最小实现接缝。
 - **契约输入：** `research/windows-stage5-candidate-contract-inputs.md` 为 research / evidence，**不是** Accepted
   Decision，不冻结 wire schema，本身不构成实现授权；其中的 Fcitx 契约事实须经一手源码核对后方可依赖。

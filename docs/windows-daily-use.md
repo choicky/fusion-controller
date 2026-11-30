@@ -654,11 +654,21 @@ No daily report is required, and no feedback is needed for a day without problem
   the box stayed dead because `SearchHost` keeps the same `ITfContext` when the box is closed and reopened. Notepad and
   Firefox were unaffected. **Recovery:** with the search box open, switch the Windows input method away from Fusion and
   back (`Win`+`Space`); if that does not work, end `SearchHost.exe` in Task Manager (详细信息) and reopen the box —
-  Windows starts a fresh process. **The R55 build fixes it**: a successful write is judged by the TSF API result, and a
-  stuck context holds at most three character keys before it force-settles instead of cancelling indefinitely. The build
-  is packaged but **not yet installed**; see the [R55 row](windows-stage6-plan.md#4-findings-register) for the
-  evidence, the decisions and the owner acceptance steps. To report an occurrence, collect both the normal and the
-  AppContainer TSF log folders with the single ZIP block in §6.
+  Windows starts a fresh process. The round-2 fix is [`+b986745` owner-test prerelease](https://github.com/choicky/fusion-windows/releases/tag/owner-test-0.0.0-winui3%2Bb986745).
+  **DO NOT INSTALL `+ca11730`.** For a report, include the normal and AppContainer TSF logs by running the
+  ZIP block in §6. The [R55 row](windows-stage6-plan.md#4-findings-register) records the search-box check
+  and daily-use acceptance.
+
+  To check the replacement build in Word:
+
+  1. Open Word and start a blank document.
+  2. Type one paragraph quickly in Chinese, then one quickly in English. Press Enter three times during the check.
+  3. Close Word.
+  4. Collect the logs using the ZIP block in §6.
+
+  The reviewer reads `waits`, `queued-behind`, `eaten_waiting`, `lost` and `settled` from Word’s
+  `CONTEXT_TEARDOWN` lines. See [architecture §7.3](windows-architecture.md#73-回调不可用--drain-无法在-pass-前到达所需-terminal) for their meaning.
+
 - **The taskbar search box: 双拼 activates and composes there on `0.0.0-winui3+51467cf`, but the candidate window is
   not visible (R49).** The box's text field belongs to `SearchHost.exe`, which runs in an AppContainer, and Windows
   offers a text service to such a process only when the service declares that it runs in one. Measured on 2026-10-26:
@@ -703,7 +713,7 @@ No daily report is required, and no feedback is needed for a day without problem
   with that report belongs to a non-AppContainer process rather than to `SearchHost`; the R49 row of
   `docs/windows-stage6-plan.md` keeps the measurements. The next checklist asks which key stalled and roughly how long,
   because "the box went quiet" is not yet a measured fact about any specific code path. **R55 later measured one
-  shape of this** — a readback mismatch that wedges the context until a bounded recovery — so read the R55 bullet above
+  shape of this** — a successful write classified as uncertain after a readback mismatch — so read the R55 bullet above
   and the R55 row for the cause, the recovery and the fix; this R49 note keeps only what was known then.
 - **Typing over selected text did not replace it (R50).** With committed text selected, a 双拼 syllable composed at the
   start of the selection and left the selection in place, instead of the first candidate replacing it the way the other
