@@ -254,8 +254,8 @@ composition.** An application that keeps its preedit behind a lost focus keeps i
 thing to end.
 
 **Both halves are on the machine now, and the owner's run of 2026-10-30 on `0.0.0-winui3+8c37702` (installed that day at
-11:40:32) is what says so.** The machine has since moved through `0.0.0-winui3+6d03ac1` (2026-11-01) to the
-currently installed `0.0.0-winui3+a496c84`; both carry them. First test: a 双拼 syllable typed in Firefox and left
+11:40:32) is what says so.** The machine has since moved through `0.0.0-winui3+6d03ac1` (2026-11-01), `+a496c84` (2026-11-26) and
+`+6a571bb` (2026-11-29 afternoon) to the currently installed `0.0.0-winui3+02bdfdb`; all of them carry them. First test: a 双拼 syllable typed in Firefox and left
 uncommitted, focus then moved to another field, then the 按键 page saved — the save went through at once, the bar never
 said `等待`, and the next syllable typed back in that field was clean, so a wait no longer outlives an input the
 application ended; on the build before #57 the same sequence waited until that browser exited. The second test, in
@@ -343,6 +343,9 @@ received it** (the new pid's log file must exist; a launcher with a cached envir
   (`OPENCLOSE old=… new=… source=self|other`), and every Host reset that actually ran (`BACKEND_RESET reason=… cid=… ok=…`).
   **Every other key keeps the redaction it has always had** — the new lines name a key's role, never a character, and the
   privacy test asserts both halves of that sentence.
+  **The taskbar search box is an AppContainer:** its TIP log is written under
+  `%LOCALAPPDATA%\Packages\microsoftwindows.client.cbs_cw5n1h2txyewy\AC\fusion-tsf\`, not under the normal folder,
+  so a search-box report needs that folder too. §6 collects both folders into one ZIP.
 - Fcitx's own log is **not** part of this; at debug level it can contain key events.
 
 ### R25 browser capture (optional troubleshooting, one-off per process)
@@ -452,7 +455,7 @@ either** — that round only added lines — so an occurrence is not expected to
 capturing. These steps exist so that the next occurrence can be read at all: on the build before PR #57 the log could
 not say which modifier was pressed, whether the engine's own state moved, or who closed the OpenClose compartment — and
 the reported symptom (`:` does not come out, Chinese is lost, then `HARD_POLICY openclose=closed` repeats) turns on
-exactly those three. Run this on `+8c37702` or any later build — the machine now runs `0.0.0-winui3+a496c84`;
+exactly those three. Run this on `+8c37702` or any later build — the machine now runs `0.0.0-winui3+02bdfdb`;
 on an older build the lines you need are simply absent, and the capture tells you nothing new.
 
 1. Leave both variables set for this user, then sign out and back in so every application — including one that would
@@ -561,7 +564,36 @@ Only when something goes wrong. Include:
 - **symptoms** (what appeared, what was expected);
 - **reproduction** if known (keys/actions in order);
 - **candidate identity** — the version directory name (`C:\Program Files\Fcitx5 Fusion\<version>`) or the package name;
-- **logs**: `%LOCALAPPDATA%\fusion-host\` (if diagnostics were enabled) and `%LOCALAPPDATA%\fusion-tsf\` if present.
+- **logs**: `%LOCALAPPDATA%\fusion-host\` (if diagnostics were enabled), the normal TSF folder
+  `%LOCALAPPDATA%\fusion-tsf\`, **and the taskbar search box's AppContainer folder**
+  `%LOCALAPPDATA%\Packages\microsoftwindows.client.cbs_cw5n1h2txyewy\AC\fusion-tsf\` — a search-box problem writes
+  only into the AC folder, so a report about the box is unreadable without it. Collect all three in one ZIP with this
+  single ready-to-paste block (it only reads files and writes the ZIP; it changes no setting):
+
+  ```powershell
+  $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+  $out   = Join-Path $env:USERPROFILE "fusion-logs-$stamp.zip"
+  $dirs  = @(
+      "$env:LOCALAPPDATA\fusion-host",
+      "$env:LOCALAPPDATA\fusion-tsf",
+      "$env:LOCALAPPDATA\Packages\microsoftwindows.client.cbs_cw5n1h2txyewy\AC\fusion-tsf"
+  )
+  $stage = Join-Path $env:TEMP "fusion-logs-$stamp"
+  New-Item -ItemType Directory -Path $stage -Force | Out-Null
+  foreach ($d in $dirs) {
+      if (-not (Test-Path $d)) { Write-Host "missing: $d"; continue }
+      $leaf   = Split-Path $d -Leaf
+      $parent = Split-Path (Split-Path $d -Parent) -Leaf
+      Copy-Item -Path $d -Destination (Join-Path $stage "$parent-$leaf") -Recurse -Force
+  }
+  if (Get-ChildItem $stage -Force) {
+      Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $out -Force
+      Write-Host "Wrote $out"
+  } else {
+      Write-Host 'No log folders found; nothing to collect.'
+  }
+  Remove-Item -Path $stage -Recurse -Force
+  ```
 
 No daily report is required, and no feedback is needed for a day without problems. Resource observations stay incidental
 (Task Manager's Host memory/handle count if something looks wrong); there is no mandatory benchmark or monitoring.
@@ -616,6 +648,17 @@ No daily report is required, and no feedback is needed for a day without problem
   Build `+02bdfdb` bounds how many inactive fields retain a context. If this still happens, report
   the **time** and **application** and send the TIP and Host logs described in §5 and §6.
   See the [R54 row](windows-stage6-plan.md#4-findings-register) for the evidence and follow-ups.
+- **The taskbar search box stops accepting keys after one character (R55).** On the installed `+02bdfdb`, a commit
+  through `InsertTextAtSelection` could read back a different character, which made the TIP treat a successful write as
+  uncertain and then eat every later key in that context — 118 `CANCELLED_RECOVERY` lines in the reported session — and
+  the box stayed dead because `SearchHost` keeps the same `ITfContext` when the box is closed and reopened. Notepad and
+  Firefox were unaffected. **Recovery:** with the search box open, switch the Windows input method away from Fusion and
+  back (`Win`+`Space`); if that does not work, end `SearchHost.exe` in Task Manager (详细信息) and reopen the box —
+  Windows starts a fresh process. **The R55 build fixes it**: a successful write is judged by the TSF API result, and a
+  stuck context holds at most three character keys before it force-settles instead of cancelling indefinitely. The build
+  is packaged but **not yet installed**; see the [R55 row](windows-stage6-plan.md#4-findings-register) for the
+  evidence, the decisions and the owner acceptance steps. To report an occurrence, collect both the normal and the
+  AppContainer TSF log folders with the single ZIP block in §6.
 - **The taskbar search box: 双拼 activates and composes there on `0.0.0-winui3+51467cf`, but the candidate window is
   not visible (R49).** The box's text field belongs to `SearchHost.exe`, which runs in an AppContainer, and Windows
   offers a text service to such a process only when the service declares that it runs in one. Measured on 2026-10-26:
@@ -642,7 +685,8 @@ No daily report is required, and no feedback is needed for a day without problem
   `78D4FE28B0AE2DFBC0EF11098059BDBC980E56F926FB344FBAC265ACA529674F`, unsigned) — was installed 2026-10-30 at 11:40:32;
   it carried that PR plus R51's reset, and the owner verified R51 on it the same day (the R51 row of
   `docs/windows-stage6-plan.md`). Every later head descends from it; the machine ran
-  `0.0.0-winui3+6d03ac1` (2026-11-01) and now runs `0.0.0-winui3+a496c84`. **What is still not reported is the search box itself** — the popup's visibility
+  `0.0.0-winui3+6d03ac1` (2026-11-01), then `+a496c84` (2026-11-26), `+6a571bb` (2026-11-29 afternoon) and now runs
+  `0.0.0-winui3+02bdfdb` (installed 2026-11-29 at about 18:44). **What is still not reported is the search box itself** — the popup's visibility
   there is the check that is outstanding. Its `+5565972`-only predecessor (105 297 413 B, SHA-256
   `5E13035ACEE758786188FC88777A9749D2D0DFB64148C97C062AECE56CB0598C`) is superseded by it; the `+407a0ce` build both
   supersede must not be installed — it re-shows a candidate window the user already dismissed.
@@ -658,7 +702,9 @@ No daily report is required, and no feedback is needed for a day without problem
   **One session is reported where the box went quiet while typing.** No cause is established for it, and the log named
   with that report belongs to a non-AppContainer process rather than to `SearchHost`; the R49 row of
   `docs/windows-stage6-plan.md` keeps the measurements. The next checklist asks which key stalled and roughly how long,
-  because "the box went quiet" is not yet a measured fact about any specific code path.
+  because "the box went quiet" is not yet a measured fact about any specific code path. **R55 later measured one
+  shape of this** — a readback mismatch that wedges the context until a bounded recovery — so read the R55 bullet above
+  and the R55 row for the cause, the recovery and the fix; this R49 note keeps only what was known then.
 - **Typing over selected text did not replace it (R50).** With committed text selected, a 双拼 syllable composed at the
   start of the selection and left the selection in place, instead of the first candidate replacing it the way the other
   input methods do. The cause is in this product, not in the application: `apply_state_text` collapsed the selection to a
@@ -666,7 +712,7 @@ No daily report is required, and no feedback is needed for a day without problem
   fusion-windows PR #56**: the composition now starts on the range exactly as TSF returned it, so the first write
   replaces the selection; an empty selection is the same range either way, so ordinary typing is unchanged. The fix is
   built and packaged (first as `fusion-0.0.0-winui3+5565972-setup.exe`, and again in every later build, including the installed
-  `fusion-0.0.0-winui3+a496c84-setup.exe`; `+6d03ac1` was installed before it) and has **not** been executed against a
+  `fusion-0.0.0-winui3+02bdfdb-setup.exe`; `+6d03ac1` and `+a496c84` were installed before it) and has **not** been executed against a
   real document here — no test on this machine drives a non-empty selection, and registering the TIP here is not allowed.
   **It is on the machine, so what is owed is the behaviour itself:** select committed text, type two 双拼 keys, and the
   selection must be gone, replaced by the first candidate. If the selected text survives the syllable, that is this row
@@ -705,8 +751,8 @@ No daily report is required, and no feedback is needed for a day without problem
   **stopgap, not the redesign**: that first answer now refuses a key when the engine has reported itself off for that
   window, and refuses the character-less keys the idle engine is measured handing back — the function row `F1`–`F24`,
   Apps, PrintScreen, Pause, ScrollLock, and the browser/volume/media block. **The owner verified this on
-  `0.0.0-winui3+4348769` on 2026-11-01** — the seven checks below — and the build installed now is `+a496c84`, which
-  descends from `+6d03ac1` and carries the same behaviour plus the two Host-restart fixes. On a build carrying it:
+  `0.0.0-winui3+4348769` on 2026-11-01** — the seven checks below — and the build installed now is `+02bdfdb` (2026-11-29), which
+  descends from `+a496c84` and `+6d03ac1` and carries the same behaviour plus the two Host-restart fixes. On a build carrying it:
   - **`F2` renames and `F5` refreshes in Explorer again**, in 双拼 and in English alike, and the letters, digits and
     punctuation you type after tapping `Shift` go into the document instead of vanishing; `F5` in Notepad and
     `F11`/`F12` in a browser belong to the application again while nothing is composed. **Confirmed by the owner on
