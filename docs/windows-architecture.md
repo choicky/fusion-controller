@@ -332,8 +332,10 @@ prior EFFECT unresolved
 - **不得**把被取消的 key 伪装为真实 PASS；
 - 0.5D 证据只证明该处置**可观察、可审计**（Notepad T-only 1 次），不证明其用户体验可接受。
 
-**具体 recovery contract（用户可见行为、通知、何时可恢复正常 ownership、与 P0-A 的 key policy 如何组合）未在本文冻结**，
-分配给 **P0-A Recovery Key Policy**（§12）定义，并由 **Stage 1** sans-IO core/simulator 以 RG-0 用例（§20）实现与验证。
+**R55 起，recovery contract 已有两条已冻结的规则**（其余部分——用户可见行为、通知、何时可恢复正常 ownership、与 P0-A 的 key policy 如何组合——仍由 **P0-A Recovery Key Policy**（§12）定义，并由 **Stage 1** sans-IO core/simulator 以 RG-0 用例（§20）实现与验证）：
+
+- **写入结果以 TSF API 自身的结果为唯一权威。** `observed_edit`（产品仓库 fusion-windows 的 `src/tsf/observation.hpp`）是唯一的 write-outcome rule：写调用失败 → `RefusedNoMutation`（TSF 契约下的已知 no-mutation，工作保留在既有 pending queue 中可重试）；写调用成功 → `AppliedReadback`；成功写入后 `end_composition` 失败 → `Indeterminate`（composition 可能仍 open）。成功写入之后的 readback mismatch、inserted range 缺失或 caret 移动失败**不是**该 rule 的输入，只作为 content-free diagnostic（`EFFECT_HOST_MODIFIED` / `STATE_HOST_MODIFIED`）报告——应用修改了自己的文本，如 autocomplete / autocorrect。不再发生的 `EFFECT_INDETERMINATE` / `STATE_INDETERMINATE` 读取路径已移除且不保留 alias。
+- **bounded recovery hold。** `kRecoveryHoldLimit`（产品仓库 fusion-windows 的 `src/tsf/key_recovery.hpp`）定义一次，值为 **3**：非重入的 cancel sites 按到达顺序持有 character keys，第三个字符键或任意非字符键触发 force-settle，held keys 经既有 key path 顺序写入，不新增第二个队列或调度器。`Indeterminate` 只在没有 API evidence 的路径保留（`Core::fence()`，即 Host disconnect / restart / destroy / replace），本轮不改该路径。
 
 ### 7.4 Replay policy（ACCEPTED）
 
@@ -343,7 +345,7 @@ prior EFFECT unresolved
 
 实验中的测试驱动 `SendInput`（census `src/stage05d/input_driver.cpp`，标注 TEST AUTOMATION ONLY）**不是**产品 replay。
 0.5C 中在自建应用里保留原始 Enter MSG 并在释放后 dispatch 的做法依赖**合作宿主**，不是第三方应用中可用的产品机制，
-不得作为产品 key 保留/释放能力的证据。
+不得作为产品 key 保留/释放能力的证据。**R55 的 bounded recovery hold 在不 replay 的前提下满足本节**：被持有的键经既有 key path 按到达顺序写入，既没有 SendInput / PostMessage / 合成 WM_CHAR，也没有把取消的键重建为 PASS。
 
 ### 7.5 必须保留的公共机制（A′ 不删除）
 
@@ -494,10 +496,14 @@ wire schema。
 
 ## 12. Recovery — P0-A / P0-B — OPEN
 
-### P0-A Recovery Key Policy — OPEN
+### P0-A Recovery Key Policy — OPEN（R55 起部分已定）
 
 候选：immediate fallback；tiny bounded recovery buffer；bounded per-composition causal journal；hybrid。不得凭直觉冻结
-8 keys / 200 ms / 500 ms 等常数。
+8 keys / 200 ms / 500 ms 等常数。**R55 选定 tiny bounded recovery buffer**：由 `kRecoveryHoldLimit`（值见 §7.3）限定持有的
+字符键数量，第三个字符键或任意非字符键强制结算；写入结果的判定同时由 `observed_edit`（§7.3）冻结。实现见产品仓库
+`src/tsf/key_recovery.hpp` / `src/tsf/observation.hpp`，证据见 `docs/windows-stage6-plan.md` 的 R55 row。**仍 OPEN**：用户可见处置与
+通知（U7）、per-context notification while held / forced、reentrant-key cancel path、成功写入后 `end_composition` 失败的
+`Indeterminate` 路径，以及这些规则与完整 key policy 的组合。
 
 **新增分配（D072）：** P0-A 负责定义 §7.3 的 recovery contract——所选回调不可用或合法 drain 无法在 PASS 前到达所需
 terminal 时，当前 key 与 prior EFFECT 的用户可见处置；不得把取消的 key 伪装为 PASS，不得使用通用 replay（§7.4）。
