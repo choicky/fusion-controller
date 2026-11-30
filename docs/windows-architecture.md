@@ -191,9 +191,10 @@ Key/focus/context/reset 等因果事件。owned KeyEvent 不得 silent drop/coal
 composition/preedit/candidate/mode/UI 等可替代状态。
 
 - **async where possible**（D072 ACCEPTED）；在 causally safe 条件下可 stale-drop/coalesce/latest-wins；
-- Core 只在 EFFECT 所依赖的 STATE 结果已确定时签发执行 ticket。可用结果为 `Consumed` 或写调用失败得到的
-  `FailedNoEffect`（§7.3）。前者已有新 projection，后者保留上一次成功写入的 composition，或没有 composition，
-  所以 commit 可在现有 range 或 selection 上执行。pending 和 uncertain 的 STATE 继续阻止 admission。
+- Core 只在 EFFECT 所依赖的 STATE 结果已确定时签发执行 ticket。已确定的结果包括 `Consumed`、写调用失败，
+  以及通过 `reconcile_state(NoEffect)` 完成的对账（§7.3）。后两种情况保留现有 composition 或 selection，
+  commit 可使用对应的写入位置。pending 和仍 uncertain 的 STATE 继续阻止 admission。
+  未获执行机会的 STATE 被拒时，已排队的直接依赖改用最近已确定的 STATE。
   同步请求可能先于 pending 异步请求执行，因果由 Core gate 保证（Word 证据见 §7.6）。
 - Core 的 resolved-state watermark 在 STATE 达到上述结果时推进，供 record 退役后继续判断依赖，
   新 binding 从 0 开始。consumed-state watermark 只随 `Consumed` 推进。EFFECT 之后旧 STATE 不得复活 composition。
@@ -253,7 +254,7 @@ prior EFFECT unresolved
 - **T 的声明不得超出引擎的实际工作（当前事实，2026-10-22）：** T 返回 TRUE 是在**请求应用把该键交给 TIP**，而应用
   一旦照办，K 里回答 “not eaten” **无法追回**该键，所以对“引擎只会把它交回应用”的键，T 不得声明。这条规则只覆盖
   实测确认的那一小类键：**Backspace、Delete、四个方向键、Home、End，以及 Return**；并且只在不存在 composition、
-  候选页、未结算工作或非 Clear 的 PASS barrier 时这样处理，存在这些状态时它们照旧由引擎拥有——引擎正是在非空输入的
+  候选页时这样处理。存在这些状态时它们照旧由引擎拥有，T 的恢复声明见 §7.3。引擎正是在非空输入的
   同一分支里删除、移动和导航这些键。**其余键保留 R37 之前的准入行为**，尤其 Tab/PageUp/
   PageDown：Fcitx 的全局快捷键处理（`Hotkey/*`）在**没有任何 composition 时同样会消费按键**，把这些键一律按组合
   状态过滤会吞掉用户自己配置的全局热键（stage3c 以 F6 = `Hotkey/TriggerKeys` 实测：空闲时引擎消费该键且无文档回调）。
@@ -303,7 +304,7 @@ prior EFFECT unresolved
   ④ **释放的准入由 T 和 K 共享同一个 predicate**：`release_admissible` 包含 routing、ledger、pass barrier、
   hard policy 与未结算工作检查；T 的返回值即 K 的准入条件，二者不再可能分歧——一个 T 声明了而 K 拒绝的释放
   会让应用的修饰键卡住。⑤ **释放的文档操作走既有结算路径**：引擎对 modifier-only 释放的回答和按键一样是有序文档操作（实测两条：提交组合、
-  清空预编辑），必须经 `settle_frontend_work`/Core/EditSession 结算，且与按键同样先过硬策略与未结算工作检查；释放
+  清空预编辑），必须经既有 FIFO/Core/EditSession 结算，且与按键同样先过硬策略与未结算工作检查；释放
   没有自己的 pass barrier，故不参与 barrier 收尾。⑥ **配对绑定到“真正转发送达的按下”**：只有 dispatch 成功后才记录
   该次按下及其 binding/incarnation/connection，释放必须全部匹配，`release_key` 不重连、不跨实例结算。
   ⑦ **inactive 不等于“Fcitx 看不到按键”**：带字符的键仍直接交给应用（这就是英文），不带字符的键照旧 dispatch，
@@ -327,7 +328,7 @@ prior EFFECT unresolved
 
 ### 7.3 回调不可用 / drain 无法在 PASS 前到达所需 terminal
 
-R55 round 2 的文档投影规则由 `src/tsf/key_recovery.hpp` 及其调用层实现。EFFECT 的依赖与 admission 见 §6。
+R55 的文档投影规则由 `src/tsf/key_recovery.hpp` 及其调用层实现。EFFECT 的依赖与 admission 见 §6。
 
 - **写入结果**由 `src/tsf/observation.hpp` 的 `observed_edit` 决定。写调用成功记为
   `AppliedReadback`，失败记为 `RefusedNoMutation`。readback mismatch、缺少 inserted range 或 caret
@@ -341,9 +342,14 @@ R55 round 2 的文档投影规则由 `src/tsf/key_recovery.hpp` 及其调用层�
 - 产品里的 uncertain 由 `Core::fence()` 产生。探测到当前 binding 不确定时，TIP 立即通过
   `reconcile` 或 `reconcile_state` 用 `NoEffect` 对账，记录 `RECOVERY_SETTLED`，rebind 后处理当前键。
   对账只更新账本。Core 测试可用 `EditResult::Indeterminate` 构造不确定记录。
-- waiting 或 cleanup 未完成时，字符键立即经过既有 key path，回调进入同一个 FIFO。引擎 forward
-  的字符按原 physical key 的字符入队；既有 async pump 在 cleanup 之后按序写入。FIFO 已覆盖排队场景。
-  非字符键尝试一次同步 drain，只有工作仍在等候时才以 `CANCELLED_RECOVERY reason=waiting` 吃掉。
+- 先结算不确定账目，再经既有 key path 让引擎处理获准的键。引擎消费的键将结果排入同一个 FIFO。
+  当引擎 forward 或路径 fail-open 时，积压期间由 TIP 将原物理字符追加到 FIFO。非字符键仅在先前
+  EFFECT 尚在等待或已有 cleanup 时尝试一次同步 drain。仍受阻则记录
+  `CANCELLED_RECOVERY reason=waiting` 并吃掉该键。仅有可替代 STATE 排队时允许应用处理该键。
+  有 live composition 的 PASS 或 fail-open 路径请求既有 cleanup。仅有 STATE 排队时以异步方式请求。
+- T 的恢复声明与 K 共用 `KeyRecovery::blocks_pass`，判断是否已有 pending cleanup 或非 Clear 的 PASS barrier。
+  T 仍可按映射与 hard policy 声明引擎键。hard policy 拒绝的键不发往引擎，TIP 不写入也不创建 ownership。
+  该键按非字符 PASS 路径处理已有的 EFFECT 或 cleanup。
 - 焦点离开时保留已有 pump 与 cleanup 义务；context teardown 记录已无法写入的队列项为
   `RECOVERY_LOST reason=teardown`。`CONTEXT_TEARDOWN`（含 Deactivate）逐 context 报告无文本的
   `waits`、`queued-behind`、`eaten_waiting`、`lost`、`settled` 计数。
@@ -508,7 +514,7 @@ wire schema。
 
 ### P0-A Recovery Key Policy — OPEN（R55 起部分已定）
 
-R55 round 2 的 recovery contract 见 §7.3，依赖 admission 见 §6，验证与跟进见
+R55 的 recovery contract 见 §7.3，依赖 admission 见 §6，验证与跟进见
 [`windows-stage6-plan.md` 的 R55 项](windows-stage6-plan.md#4-findings-register)。**仍 OPEN**：
 U7 下用户可见的处置与通知、重入回调的完整 key policy，以及与其他 P0-A 场景的组合。
 
@@ -1055,7 +1061,7 @@ gate 记录的范围内；fusion-windows PR #11 与 PR #12 均已合并）。** 
   | `ActionableCandidateList` / `TabbedCandidateList` | DEFER WITH REASON | 否 | 可选能力接口；pinyin 的 action = 忘词/置顶/删除自定义短语（用户词库管理），tab = 音节/笔画筛选；classic-ui 与 dbusfrontend 均不消费。owner：§16 renderer 决定 + 所有者产品请求；依赖：在同一 PageFence/stimulus identity 下扩展非键 stimulus，禁止合成键 |
   | preedit 点击 / `InvokeActionEvent` | DEFER WITH REASON | 否 | 依赖上面的 preedit 光标投影与 composition range 上的 TSF mouse sink。trigger：preedit 投影合并后的所有者请求 |
   | `cursorRect` / scale-factor | DEFER WITH REASON | 否 | 当前 presentation 在 TSF 侧经 `GetActiveView`/`GetTextExt` 锚定，Host 内无 Fcitx UI 消费者。owner：§16；trigger：选定 Host 侧 renderer 或 Host 模块消费 `cursorRect` |
-  | 键盘-候选 UX（无修饰键） | 已解决（Stage 3C 路由 + PR #11 投影） | 否 | 数字/Space 选择、`-`/`=`/PageUp/PageDown 翻页、方向/Home/End、Tab、Esc、Backspace 均以 keysym 到达 Fcitx，高亮/页状态以 STATE 回投。**当前事实（2026-10-22）：**其中 Backspace/Delete/四个方向键/Home/End（以及 Return）只在引擎确有该键的工作时才由 T 声明（存在 composition、候选页、未结算工作或非 Clear 的 PASS barrier）；无 composition 时引擎对这些键只能 Forward，T 把键留给应用（R36/R37，plan §4；fusion-windows PR #34）。**其余键的准入未变**：字符键在无 composition 时仍是引擎输入（标点由引擎翻译），F1–F24 等无修饰功能键照旧到达 Fcitx，因为全局热键可在无 composition 时被消费 |
+  | 键盘-候选 UX（无修饰键） | 已解决（Stage 3C 路由 + PR #11 投影） | 否 | 数字/Space 选择、`-`/`=`/PageUp/PageDown 翻页、方向/Home/End、Tab、Esc、Backspace 均以 keysym 到达 Fcitx，高亮/页状态以 STATE 回投。**当前事实（2026-10-22）：**其中 Backspace/Delete/四个方向键/Home/End（以及 Return）只在引擎确有该键的工作时才由 T 声明（存在 composition 或候选页，恢复声明见 §7.3）；无 composition 时引擎对这些键只能 Forward，T 把键留给应用（R36/R37，plan §4；fusion-windows PR #34）。**其余键的准入未变**：字符键在无 composition 时仍是引擎输入（标点由引擎翻译），F1–F24 等无修饰功能键照旧到达 Fcitx，因为全局热键可在无 composition 时被消费 |
   | 修饰键组合（Ctrl/Alt/Win）引擎绑定 | NEEDS SEPARATE EVIDENCE/DECISION | 否 | 现为平台策略 Pass，如 Ctrl+7 忘词、Ctrl+←/→ 永不到达 Fcitx。问题（D082 key admission）：哪些组合是真实 TSF / §10 preserved-key 约束，哪些只是被预先扣留；证据：TSF preserved-key/系统快捷键 census 对照 pinyin 默认绑定 |
   | `commitStringWithCursor` / `InputContextV2` | NEEDS SEPARATE EVIDENCE/DECISION | 否 | 仅非默认 `TypePairedPunctuationsTogether` 可达；无该 capability 时 pinyin 退回 commit + 合成 `forwardKey(Left)`，Windows 视为非原始 Forward 而 fail-closed（CancelledRecovery，无 replay）。问题：是否升 V2 并把 commit + 文档内 caret 作为一个 EFFECT；证据：所有者是否在 Windows 支持成对标点，及目标应用同一 EditSession 内插入后置 caret 的可靠性 |
   | surrounding text | NEEDS SEPARATE EVIDENCE/DECISION | 否 | 维持 fence 为合法默认。问题：是否以 TSF 只读 readback + 有序 EFFECT 的 `deleteSurroundingText` 声明 `SurroundingText`；证据：Host 引擎依赖面与目标应用的合法 readback/delete（§8） |
