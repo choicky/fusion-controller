@@ -654,7 +654,7 @@ No daily report is required, and no feedback is needed for a day without problem
   the box stayed dead because `SearchHost` keeps the same `ITfContext` when the box is closed and reopened. Notepad and
   Firefox were unaffected. **Recovery:** with the search box open, switch the Windows input method away from Fusion and
   back (`Win`+`Space`); if that does not work, end `SearchHost.exe` in Task Manager (详细信息) and reopen the box —
-  Windows starts a fresh process. The R55 owner-test build is [`+861e4eb` owner-test prerelease](https://github.com/choicky/fusion-windows/releases/tag/owner-test-0.0.0-winui3%2B861e4eb).
+  Windows starts a fresh process. The R55 owner-test build is [`+861e4eb` owner-test prerelease](https://github.com/choicky/fusion-windows/releases/tag/owner-test-0.0.0-winui3%2B861e4eb) — it is the build installed now and is superseded by the R56 build (see the R56 bullet below).
   See the [R55 packaged row](windows-stage6-plan.md#r55-package) for superseded releases. For a report, include the normal and AppContainer TSF logs by running the
   ZIP block in §6. The [R55 row](windows-stage6-plan.md#4-findings-register) records the search-box check
   and daily-use acceptance.
@@ -668,6 +668,16 @@ No daily report is required, and no feedback is needed for a day without problem
 
   The reviewer reads `waits`, `queued-behind`, `eaten_waiting`, `lost` and `settled` from Word’s
   `CONTEXT_TEARDOWN` lines. See [architecture §7.3](windows-architecture.md#73-回调不可用--drain-无法在-pass-前到达所需-terminal) for their meaning.
+
+- **A Shift press during a composition can clear the preedit without committing it (R56, on the installed `+861e4eb`).**
+  In 双拼, `Shift_R`+`A`, then releasing it and pressing `Shift_L` (or `Shift_R` again), erases the composing letter
+  instead of keeping it, so the next `i` composes only `i`. A lone Shift after a partial syllable (for example
+  `nihk`) commits nothing, even though `SwitchInputMethodBehavior` is CommitPreedit (Enter does commit the raw input).
+  Text that was already committed is not affected. **Until the replacement build is installed:** hold the same Shift
+  for consecutive capitals, and commit partial raw input with Enter. The replacement is the R56 owner-test build
+  `0.0.0-winui3+cd9722f` in the [R56 packaged row](windows-stage6-plan.md#r56-package); it leaves a key the engine
+  forwards alone, so Fcitx settles the Shift itself
+  ([architecture §7.3](windows-architecture.md#73-回调不可用--drain-无法在-pass-前到达所需-terminal)).
 
 - **The taskbar search box: 双拼 activates and composes there on `0.0.0-winui3+51467cf`, but the candidate window is
   not visible (R49).** The box's text field belongs to `SearchHost.exe`, which runs in an AppContainer, and Windows

@@ -346,7 +346,12 @@ R55 的文档投影规则由 `src/tsf/key_recovery.hpp` 及其调用层实现。
   当引擎 forward 或路径 fail-open 时，积压期间由 TIP 将原物理字符追加到 FIFO。非字符键仅在先前
   EFFECT 尚在等待或已有 cleanup 时尝试一次同步 drain。仍受阻则记录
   `CANCELLED_RECOVERY reason=waiting` 并吃掉该键。仅有可替代 STATE 排队时允许应用处理该键。
-  有 live composition 的 PASS 或 fail-open 路径请求既有 cleanup。仅有 STATE 排队时以异步方式请求。
+  有 live composition 时，只有**引擎没有给出决定的 PASS**（fail-open；Mock fixture 的 PASS 也属此类）才请求既有
+  cleanup；引擎收到并 forward 的键（单独 Shift 按下、功能键等）不动 composition，也不 reset 引擎缓冲区。该判据
+  只在 `src/tsf/key_recovery.hpp` 的 `engine_gave_no_decision`（即 `!decision.forward`）定义一次，调用层直接使用，
+  不另写副本。这样做的原因是：这是 Fcitx 自己的决定，单独 Shift 的含义由上游 `Hotkey/AltTriggerKeys` 在释放时结算，提交
+  内容由 `SwitchInputMethodBehavior` 决定；R55 round 3 把 cleanup 放在共享的 forwarded 路径上，于是 `Shift_R+a`
+  之后换按另一个 Shift 时已输入的字母被清掉且未提交（R56）。仅有 STATE 排队时以异步方式请求。
 - T 的恢复声明与 K 共用 `KeyRecovery::blocks_pass`，判断是否已有 pending cleanup 或非 Clear 的 PASS barrier。
   T 仍可按映射与 hard policy 声明引擎键。hard policy 拒绝的键不发往引擎，TIP 不写入也不创建 ownership。
   该键按非字符 PASS 路径处理已有的 EFFECT 或 cleanup。
@@ -520,7 +525,8 @@ wire schema。
 ### P0-A Recovery Key Policy — OPEN（R55 起部分已定）
 
 R55 的 recovery contract 见 §7.3，依赖 admission 见 §6，验证与跟进见
-[`windows-stage6-plan.md` 的 R55 项](windows-stage6-plan.md#4-findings-register)。**仍 OPEN**：
+[`windows-stage6-plan.md` 的 R55 项](windows-stage6-plan.md#4-findings-register)。R56 修正了其中
+“何时允许为 live composition 请求 cleanup”的条件，仍以 §7.3 为准。**仍 OPEN**：
 U7 下用户可见的处置与通知、重入回调的完整 key policy，以及与其他 P0-A 场景的组合。
 
 ### P0-B Recovery Representation — OPEN
