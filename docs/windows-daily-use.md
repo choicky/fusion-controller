@@ -57,6 +57,8 @@ nothing in that process (no candidates, no composition, keys typed raw) until it
 help because nothing is listening for it. Signing out and back in, or restarting Explorer, is what loads the new one.
 R48 records the measurement behind that: the mismatch is confirmed, and the owner restarted Explorer on 2026-10-26 and reports 双拼 working again and the machine usable overall. The occasional stalls were not reproduced and the restart is not evidence about them — their cause is still undetermined.
 
+**Only the taskbar search box types Chinese (R57).** If Chinese works in the search box but normal application windows type English directly, or show an underlined pinyin string whose Space commits the raw letters and shows no candidates, the machine registration is not what those processes load. Windows COM resolves a per-user class (`HKCU\Software\Classes`) before the machine class for normal desktop processes; an old or development build can leave such a key pointing at its own `FusionTsf.dll`, while the search box — an AppContainer — uses the machine class. Check read-only with `host-diagnostics.ps1 -Status`, which prints the HKLM DLL, the HKCU DLL or "none", and the DLL a desktop process resolves; `tasklist /m FusionTsf.dll` plus the module path (for example `Get-Process -Name notepad | ForEach-Object { $_.Modules | Where-Object ModuleName -eq 'FusionTsf.dll' })` shows the same thing per process. **Fix:** re-run the installer as the affected user, or back up and delete the per-user key with `reg.exe export "HKCU\Software\Classes\CLSID\{8B7C4A90-5E2D-4B1F-9A31-6C0F42D1E7A4}" "%USERPROFILE%\fusion-user-com.reg" /y` and `reg.exe delete "HKCU\Software\Classes\CLSID\{8B7C4A90-5E2D-4B1F-9A31-6C0F42D1E7A4}" /f`, then sign out and back in. The installer from R57 onward performs that cleanup itself, after backing the key up to `%LOCALAPPDATA%\fusion-installer\`; until that package is installed, use the manual pair above. The [R57 row](windows-stage6-plan.md#r57) keeps the history.
+
 **Installing registers and enables Fusion; it does not necessarily make it the selected input method.** After install (and
 after every upgrade), check the Windows input indicator in the taskbar. If Fusion is not the current input method, press
 **Win+Space** until it is, then type. Judge U6 only with Fusion already selected — otherwise "letters appear raw" means the
@@ -594,6 +596,8 @@ Only when something goes wrong. Include:
   }
   Remove-Item -Path $stage -Recurse -Force
   ```
+
+The TSF log's `SERVICE_CREATED dll=` field names the DLL each process actually loaded, and Windows may show a long-open log file with a stale last-write time, so collect logs by running process, not by time alone.
 
 No daily report is required, and no feedback is needed for a day without problems. Resource observations stay incidental
 (Task Manager's Host memory/handle count if something looks wrong); there is no mandatory benchmark or monitoring.
