@@ -624,7 +624,8 @@ Fcitx 数据（`<package>\data`，Fcitx5 的 Windows standard paths 已按可执
 绝对路径的盘符冒号会被误分割）。模型缺失时 Host 写入 `LANGUAGE_MODEL loaded=0` 并拒绝启动，绝不静默无模型排序；
 `LANGUAGE_MODEL lang=zh_CN loaded=0|1 path=…` 是日常日志中的一行。`tools/package/build-package.ps1` 的 A4 扫描对
 WorkRoot、vcpkg、上游源码、构建目录和构建者用户目录的命中使打包失败，除非该命中在脚本中显式列出并说明运行时不使用
-（例如第三方二进制中的调试或编译期路径）。细节见 R58 行与 `docs/windows-daily-use.md`。
+（例如第三方二进制中的调试或编译期路径）。翻译目录同样只由 Fcitx 自身的 `StandardPaths` 决定，chinese-addons 的 gettext
+域也不例外（fork PR #16），绝不经过编译期路径。细节见 R58 行与 `docs/windows-daily-use.md`。
 
 ## 15. Backend policy
 
