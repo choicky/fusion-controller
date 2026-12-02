@@ -617,6 +617,16 @@ AppContainer/LPAC（除 D089 已解除的任务栏搜索框）、RDP、多会话
 CONDITIONAL；候选修法是按 SID 的每用户任务名）。以*另一个*管理员账户提权的安装器也打不开属主的停止事件——它如实
 报告，而不是杀进程。
 
+**包可重定位（R58）：** 打包产物不依赖构建机器的路径。任何随包文件都不得依赖构建机路径；Host 从自身可执行文件位置解析
+Fcitx 数据（`<package>\data`，Fcitx5 的 Windows standard paths 已按可执行文件所在 `bin` 的父目录解析）和语言模型
+（`<package>\lib\libime\zh_CN.lm`）。该布局事实只在一处定义（`src/host/package_paths.*`）；Host 在创建 Fcitx 实例前把
+工作目录固定到包根，并以不含 `:` 的相对目录设置 libime 的公开输入 `LIBIME_MODEL_DIRS`（libime 按 `:` 分割该变量，Windows
+绝对路径的盘符冒号会被误分割）。模型缺失时 Host 写入 `LANGUAGE_MODEL loaded=0` 并拒绝启动，绝不静默无模型排序；
+`LANGUAGE_MODEL lang=zh_CN loaded=0|1 path=…` 是日常日志中的一行。`tools/package/build-package.ps1` 的 A4 扫描对
+WorkRoot、vcpkg、上游源码、构建目录和构建者用户目录的命中使打包失败，除非该命中在脚本中显式列出并说明运行时不使用
+（例如第三方二进制中的调试或编译期路径）。翻译目录同样只由 Fcitx 自身的 `StandardPaths` 决定，chinese-addons 的 gettext
+域也不例外（fork PR #16），绝不经过编译期路径。细节见 R58 行与 `docs/windows-daily-use.md`。
+
 ## 15. Backend policy
 
 Fcitx5 是 faithful port 的语义基础（D082；Pinyin、candidate behavior、punctuation、QuickPhrase、configuration、MoQi、
