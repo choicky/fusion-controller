@@ -7,6 +7,7 @@ on:
       - 'tools/dict-builder/**'
       - 'docs/phase5a-dictionary-evidence.md'
       - 'docs/phase5b-dictionary-build.md'
+      - 'docs/phase5c-research-dictionaries.md'
   workflow_dispatch:
   push:
     tags:
@@ -23,32 +24,57 @@ jobs:
       - name: Install pinned-toolchain build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake extra-cmake-modules gettext git libboost-dev libboost-iostreams-dev libzstd-dev pkg-config python3 zstd
+          sudo apt-get install -y build-essential cmake extra-cmake-modules gettext git libboost-dev libboost-iostreams-dev libboost-regex-dev libgoogle-glog-dev libleveldb-dev libmarisa-dev libopencc-dev libyaml-cpp-dev libzstd-dev pkg-config python3 zstd
       - name: Build pinned Fcitx5 and LibIME
         run: |
           tools/dict-builder/build-libime.sh --manifest tools/dict-builder/manifest.json --source-root /tmp --prefix /tmp/moqi-pinned-libime
+      - name: Build pinned Librime
+        run: |
+          tools/dict-builder/build-librime.sh --manifest tools/dict-builder/manifest.json --source-root /tmp --prefix /tmp/moqi-pinned-librime --jobs 4
       - name: Build twice from fixed inputs
         run: |
-          python3 tools/dict-builder/build.py --manifest tools/dict-builder/manifest.json --toolchain-manifest /tmp/moqi-pinned-libime/toolchain.json --pinyindict /tmp/moqi-pinned-libime/bin/libime_pinyindict --output /tmp/dictionary-build-1 --source-root /tmp
-          python3 tools/dict-builder/build.py --manifest tools/dict-builder/manifest.json --toolchain-manifest /tmp/moqi-pinned-libime/toolchain.json --pinyindict /tmp/moqi-pinned-libime/bin/libime_pinyindict --output /tmp/dictionary-build-2 --source-root /tmp
-          for name in rime-frost.dict rime-wanxiang.dict rime-frost.LICENSE rime-wanxiang.LICENSE SHA256SUMS index.json; do
+          python3 tools/dict-builder/build.py \
+            --manifest tools/dict-builder/manifest.json \
+            --toolchain-manifest /tmp/moqi-pinned-libime/toolchain.json \
+            --pinyindict /tmp/moqi-pinned-libime/bin/libime_pinyindict \
+            --librime-toolchain-manifest /tmp/moqi-pinned-librime/librime-toolchain.json \
+            --rime-deployer /tmp/moqi-pinned-librime/bin/rime_deployer \
+            --output /tmp/dictionary-build-1 --source-root /tmp
+          python3 tools/dict-builder/build.py \
+            --manifest tools/dict-builder/manifest.json \
+            --toolchain-manifest /tmp/moqi-pinned-libime/toolchain.json \
+            --pinyindict /tmp/moqi-pinned-libime/bin/libime_pinyindict \
+            --librime-toolchain-manifest /tmp/moqi-pinned-librime/librime-toolchain.json \
+            --rime-deployer /tmp/moqi-pinned-librime/bin/rime_deployer \
+            --output /tmp/dictionary-build-2 --source-root /tmp
+          for name in /tmp/dictionary-build-1/*.dict /tmp/dictionary-build-1/*.LICENSE /tmp/dictionary-build-1/*.NOTICE /tmp/dictionary-build-1/SHA256SUMS /tmp/dictionary-build-1/index.json; do
+            name="$(basename "$name")"
             cmp "/tmp/dictionary-build-1/$name" "/tmp/dictionary-build-2/$name"
           done
-      - name: Run converter and repository checks
+      - name: Run converter, regression, and repository checks
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/dict-builder -p 'test_*.py' -v
+          cmake -S tools/dict-builder/libime-regression -B /tmp/moqi-libime-regression \
+            -DCMAKE_PREFIX_PATH="/tmp/moqi-pinned-libime;/tmp/moqi-pinned-libime/fcitx5"
+          cmake --build /tmp/moqi-libime-regression --parallel
+          LD_LIBRARY_PATH=/tmp/moqi-pinned-libime/lib:/tmp/moqi-pinned-libime/fcitx5/lib \
+            ctest --test-dir /tmp/moqi-libime-regression --output-on-failure
           git diff --check
       - name: Prepare validation artifact
         run: |
           mkdir release
-          cp /tmp/dictionary-build-1/{rime-frost.dict,rime-wanxiang.dict,rime-frost.LICENSE,rime-wanxiang.LICENSE,SHA256SUMS,index.json} release/
+          cp /tmp/dictionary-build-1/*.dict /tmp/dictionary-build-1/*.LICENSE /tmp/dictionary-build-1/*.NOTICE /tmp/dictionary-build-1/SHA256SUMS /tmp/dictionary-build-1/index.json release/
           (cd release && sha256sum -c SHA256SUMS)
-          test -s release/rime-frost.dict
-          test -s release/rime-wanxiang.dict
+          for id in rime-frost rime-wanxiang custom-pinyin zhwiki rime-ice; do
+            test -s "release/${id}.dict"
+            test -s "release/${id}.LICENSE"
+            test -s "release/${id}.NOTICE"
+          done
       - name: Prepare build audit artifact
         run: |
           mkdir audit
           cp /tmp/moqi-pinned-libime/toolchain.json audit/
+          cp /tmp/moqi-pinned-librime/librime-toolchain.json audit/
           cp /tmp/dictionary-build-1/{audit.json,index.json,SHA256SUMS} audit/
           cp /tmp/dictionary-build-1/*.convert.log /tmp/dictionary-build-1/*.compile.log /tmp/dictionary-build-1/*.roundtrip.log /tmp/dictionary-build-1/*.rejected.tsv audit/
       - uses: actions/upload-artifact@v4

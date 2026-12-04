@@ -1,12 +1,21 @@
 import importlib.util
+import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
 
-SPEC = importlib.util.spec_from_file_location("converter", Path(__file__).with_name("convert.py"))
+SPEC = importlib.util.spec_from_file_location("converter", HERE / "convert.py")
 converter = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(converter)
+
+BUILD_SPEC = importlib.util.spec_from_file_location("builder", HERE / "build.py")
+builder = importlib.util.module_from_spec(BUILD_SPEC)
+BUILD_SPEC.loader.exec_module(builder)
 
 
 class ConverterTest(unittest.TestCase):
@@ -94,6 +103,68 @@ class ConverterTest(unittest.TestCase):
             entries, rejects, _ = converter.convert(rows, {})
             self.assertEqual(entries, {("两个火", "liang'ge'huo"): 0.0})
             self.assertEqual(rejects, [])
+
+    def test_parse_rime_table_reads_materialized_rows(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "rime_ice.table.txt"
+            path.write_text("# comment\n李敏镐\tli min hao\t100\n血脉偾张\txue mai fen zhang\t100\n", encoding="utf-8")
+            rows = list(converter.parse_rime_table(path))
+            entries, rejects, duplicates = converter.convert(rows, {})
+            self.assertEqual(rejects, [])
+            self.assertEqual(duplicates, 0)
+            self.assertEqual(entries, {("李敏镐", "li'min'hao"): 0.0, ("血脉偾张", "xue'mai'fen'zhang"): 0.0})
+
+
+class ManifestV3Test(unittest.TestCase):
+    def test_manifest_v3_contract(self):
+        manifest = json.loads((HERE / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["schema"], "fcitx5-moqi-dictionary-index-v3")
+        self.assertEqual(set(manifest["min_client_versions"].keys()), {"android", "windows"})
+        self.assertEqual(manifest["fcitx5_commit"], "a7f2528773ebfec98a20c49b6eea2333110b1c88")
+        self.assertEqual(manifest["libime_commit"], "171edcf137001e8eb8274f53ec010058cda70b09")
+
+        expected_zh = {
+            "rime-frost": ("白霜", "general"),
+            "rime-wanxiang": ("万象", "general"),
+            "custom-pinyin": ("自定义拼音词库", "general"),
+            "zhwiki": ("中文维基", "proper_noun"),
+            "rime-ice": ("雾凇", "general"),
+        }
+        released = {k: v for k, v in manifest["sources"].items() if v.get("release")}
+        self.assertEqual(set(released.keys()), set(expected_zh.keys()))
+        for key, (zh, cat) in expected_zh.items():
+            src = released[key]
+            self.assertEqual(src["display_name_zh"], zh)
+            self.assertEqual(src["category"], cat)
+            self.assertTrue(src["distribution_approved"])
+            self.assertTrue(src["limitations"])
+            self.assertTrue(src["attribution"])
+            self.assertTrue(src["modification_statement"])
+
+    def test_rime_ice_notice_lists_all_source_tables(self):
+        manifest = json.loads((HERE / "manifest.json").read_text(encoding="utf-8"))
+        notice = builder.render_notice(manifest["sources"]["rime-ice"], manifest["official"])
+        for token in ("8105", "base", "ext", "tencent", "others", "Huayu", "indiejoseph", "THUOCL", "rime-essay-simp"):
+            self.assertIn(token, notice)
+
+    def test_derive_sha256sums_from_index(self):
+        sample_index = {
+            "dictionaries": [
+                {
+                    "artifact": "b.dict",
+                    "sha256": "11" * 32,
+                    "license_file": "b.LICENSE",
+                    "license_sha256": "22" * 32,
+                    "notice_file": "b.NOTICE",
+                    "notice_sha256": "33" * 32,
+                }
+            ]
+        }
+        sums = builder.derive_sha256sums_from_index(sample_index)
+        self.assertEqual(
+            sums,
+            f"{'22'*32}  b.LICENSE\n{'33'*32}  b.NOTICE\n{'11'*32}  b.dict\n",
+        )
 
 
 if __name__ == "__main__":

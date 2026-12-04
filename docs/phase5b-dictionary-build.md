@@ -1,7 +1,14 @@
 # Phase 5B dictionary build evidence
 
-Phase 5B adds a repository-owned, fixed-input build path. The production
-release set is:
+> **Historical note (2026-12-05):** This document records the initial Phase 5B
+> two-dictionary (`index-v1`) build pipeline. The current production dictionary
+> builder (`index-v3`, five dictionaries including `custom-pinyin`, `zhwiki`,
+> and `rime-ice` materialized via pinned Librime `388911c5` on shared-set LibIME
+> `171edcf`) is documented in [`tools/dict-builder/README.md`](../tools/dict-builder/README.md)
+> and [`tools/dict-builder/INDEX_SCHEMA.md`](../tools/dict-builder/INDEX_SCHEMA.md).
+
+Phase 5B adds a repository-owned, fixed-input build path. The initial Phase 5B
+release set was:
 
 | ID | source revision | license | decision |
 |---|---|---|---|
