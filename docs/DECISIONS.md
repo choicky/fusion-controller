@@ -323,6 +323,10 @@ Filter remains downstream of primary candidate generation. These decisions
 are not licenses to revive superseded Architecture A' or old ranking
 experiments; the normative architecture contract is in REQUIREMENTS.md §2.1.
 
+**Partially superseded by D091:** the canonical/literal coexistence clause now
+covers only words the user typed in full (an Exact/Canonical hit); a Completion
+does not mirror its lowercase literal. The rest of this decision stands.
+
 ### D072 — Windows boundary
 Accepted on 2026-10-07. Windows Fusion is a separate product/research track.
 [Windows architecture](windows-architecture.md) is its normative authority
@@ -848,6 +852,18 @@ for the implementation and native test evidence, and the
 [Stage 6 plan](windows-stage6-plan.md) R49 row and state-by-level record
 for packaging and owner results. D089's connection verification and
 D090's visible-candidates verification are separate checks.
+
+## D091 — Canonical/literal coexistence is limited to fully typed words (narrowing of D069–D071)
+
+Accepted 2026-12-04. A word the user typed in full keeps its literal sibling:
+an Exact/Canonical English dictionary hit yields both the canonical display and
+the typed literal (for example `chatgpt` → ChatGPT + chatgpt). A Completion no
+longer emits the lowercase typed span; `ipho` yields iPhone only, not iphone.
+This narrows only D069–D071's canonical/literal coexistence clause; the rest of
+the mixed-input architecture boundary in REQUIREMENTS.md §2.1 is unchanged.
+The placement rule itself is stated once in the fork's `classifyMixedPlacement`
+doc comment (`im/pinyin/mixed/placement.h`); see the R59 row for the
+implementation and test evidence.
 
 ## Current authority rule
 

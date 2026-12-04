@@ -42,6 +42,9 @@ resource responsibility 独立**；它不意味着两个完整 decoder 必须分
 Chinese/English 先各自选出最终结果再 late merge。不得为了 mixed input 把 English resources
 无原则混入 Chinese dictionary。
 
+Canonical/literal coexistence 仅覆盖用户完整键入的词：Exact/Canonical English 命中保留其
+literal sibling，Completion 不再镜像小写 literal（D091）。
+
 每次 input update 使用一个 bounded mixed search；LM state 是 search path state 的组成部分，
 Chinese transition 按该 path 当前 LM state 做 context-aware scoring（以 pinned LibIME
 `LanguageModel::score` 语义为基准，只允许源码核实/已验证的最小调整）；搜索必须 bounded 并保留
