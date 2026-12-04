@@ -4,13 +4,13 @@
 
 ## 治理范围
 
-本仓库是两条产品线的跨项目权威：
+本仓库是两条产品线的跨项目权威，**不存放代码**（仅保存需求、决策、路线图、架构、证据与跨项目工程规则）：
 
 - **Android 线**：`fcitx5-android`（产品）与 `fcitx5-chinese-addons`（fork）。
 - **Windows 线**：`fusion-windows`（产品）。
+- **共享词库与构建工具**：`choicky/fusion-dictionaries`（共享拼音词库数据产物、构建脚本、index schema、CI 与词库测量脚本；两条线通过本仓库 `docs/ROADMAP.md`「Shared engine pin set」表跟踪其发布版本）。
 
-`fcitx5-chinese-addons` 是两条线共用的共享引擎。各仓库的 `AGENTS.md` 只保存仓库本地
-规则并指向本仓库；分支治理见 `docs/branch-policy.md`，本文件不复述。
+`fcitx5-chinese-addons` 是两条线共用的共享引擎，`fusion-dictionaries` 是两条线共用的共享词库产物。各仓库的 `AGENTS.md` 只保存仓库本地规则并指向本仓库；分支治理见 `docs/branch-policy.md`，本文件不复述。
 
 ## 事实来源与设计核对
 
@@ -43,7 +43,7 @@
 
 ## 修改边界
 
-结构、命名、拆分与退役规则适用于项目自有代码：`fusion-windows` 全部，以及两个 fork 中 Fusion 新增的部分（例如 addons `im/pinyin/mixed/`、Android 的 Fusion 专属包）。上游来源文件只做功能所需的最小改动，不做顺手重组。
+结构、命名、拆分与退役规则适用于项目自有代码：`fusion-windows` 全部、`fusion-dictionaries` 全部，以及两个 fork 中 Fusion 新增的部分（例如 addons `im/pinyin/mixed/`、Android 的 Fusion 专属包）。`fusion-controller` 本身不存放代码；上游来源文件只做功能所需的最小改动，不做顺手重组。
 
 - **上游优先。** 上游实现或公开 API 能满足需求时直接复用，包括已有状态机、配置、UI 和测试基础设施。能力不足时，说明具体缺口，优先做最小的上游兼容扩展；复用与扩展均无法满足需求时，才采用最小替代实现。改动限于已有证据支持的层级和范围，避免平行状态机和过度抽象。fork 保持最小、聚焦且便于审查；扩展长期 fork 范围前，说明上游限制、替代方案和维护成本。
 - **复用项目已有能力。** 优先复用上游和项目已有功能。在可行时，将确实等价的行为归并到现有公开接口，并保持调用方可见行为和依赖方向。无关行为各自保留。两条线都需要的能力进入共享引擎；平台特定行为留在各自仓库。

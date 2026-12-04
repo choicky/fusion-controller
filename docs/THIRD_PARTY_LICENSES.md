@@ -18,11 +18,11 @@
 | fcitx5-chinese-addons | Pinyin/Shuangpin/Auxiliary Filter / modified fork | LGPL-2.1-or-later | 同上；当前 MoQi/Unified Auxiliary Filter 修改属于 fork 修改 | 已知；release 前复核 |
 | LibIME | Pinyin/LM runtime | LGPL-2.1-or-later | 商业使用允许；按实际链接/分发方式履行 LGPL | 已知；release 前复核 |
 | gaboolic/moqima-tables / moqima_gb18030.txt | MoQi table | MIT；固定 commit 6d8ba8f1c57466f358e682baefe11bbd0fe389ab | 可商业使用/再分发；保留 copyright + MIT license | 已验证项目基线 |
-| Rime Frost / `rime-frost.dict` | Shared third-party dictionary (`general`) | GPL-3.0-only；固定 commit `211de1ca927b6c876e384c6de42e1cc8af868c68`，LICENSE SHA-256 `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986` | `dictionary-v1.1.1` / `dictionary-v1.2.0` release set；保留 GPL license、NOTICE 与 source revision attribution；并有 2026-12-05 所有者确认的邮件许可记录（见下节） | 已核固定提交/LICENSE |
-| Wanxiang `jichu` / `rime-wanxiang.dict` | Shared third-party dictionary (`general`) | CC-BY-4.0；固定 commit `94f1e8d7b6d1267a9c8752a2e62145705dd1fb92`，LICENSE SHA-256 `9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94` | `dictionary-v1.1.1` / `dictionary-v1.2.0` release set；保留 attribution、license、NOTICE 与 source revision；并有 2026-12-05 所有者确认的邮件许可记录（见下节） | 已核固定提交/LICENSE |
-| CustomPinyinDictionary / `custom-pinyin.dict` | Shared third-party dictionary (`general`) | CC-BY-SA-4.0；artifact 固定 commit `0673212e83c9db1fef24fdf950b22c994bf27e9c`，LICENSE 固定 commit `cf17f96af885cb818c2fad87184f383a52482351`（SHA-256 `28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5`） | `dictionary-v1.1.1` / `dictionary-v1.2.0` release set；保留 CC-BY-SA-4.0、NOTICE 与上游 README 署名；并有 2026-12-05 所有者确认的邮件许可记录（见下节） | 已核固定提交/LICENSE |
-| fcitx5-pinyin-zhwiki / `zhwiki.dict` | Shared third-party dictionary (`proper_noun`) | GFDL-1.3-or-later AND CC-BY-SA-4.0（Wikimedia 派生数据；适用 Terms of Use 与例外条款）；固定 commit `b0e079a6dadd30e67fd355e8f6e73b294367aac6`，release `0.3.0` (`zhwiki-20260416.dict`) | 主要依据为 Wikimedia 数据许可证（GFDL-1.3-or-later AND CC-BY-SA-4.0；保留署名、ShareAlike 与许可文本义务），辅以 2026-12-05 所有者确认的维护者邮件确认；[issue #58](https://github.com/felixonmars/fcitx5-pinyin-zhwiki/issues/58)（2026-09-30，open）仅作背景参考（见下节） | 已核固定提交/LICENSE 文本快照 |
-| Rime-Ice / `rime-ice.dict` | Shared third-party dictionary (`general`) | GPL-3.0-only（项目本身，固定 commit `3aea6d3694fb3d94ec663641f021f788822897ad`，LICENSE SHA-256 `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986`）；所含各上游词表依据各自许可证或 2026-12-05 所有者确认的维护者邮件许可（含华宇、indiejoseph Gist 等，见下节汇总表） | `dictionary-v1.2.0` draft release set（经固定 Librime `388911c5` 与固定 LibIME `171edcf` 复现，逐字节一致于 `d1ee4254…`）；保留 GPL-3.0-only、完整分源 NOTICE 与上游署名 | 已核固定提交、LICENSE 与逐字节复现 |
+| Rime Frost / `rime-frost.dict` | Shared third-party dictionary (`general`) | GPL-3.0-only；固定 commit `211de1ca927b6c876e384c6de42e1cc8af868c68`，LICENSE SHA-256 `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986` | `choicky/fusion-dictionaries` `dictionary-v1.2.0` draft（过渡期 `dictionary-v1.1.1` 仍在 `fusion-controller`）；保留 GPL license、NOTICE 与 source revision attribution；维护者邮件许可取得于 2026 年 10 月，所有者于 2026-12-05 确认记录（见下节） | 已核固定提交/LICENSE |
+| Wanxiang `jichu` / `rime-wanxiang.dict` | Shared third-party dictionary (`general`) | CC-BY-4.0；固定 commit `94f1e8d7b6d1267a9c8752a2e62145705dd1fb92`，LICENSE SHA-256 `9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94` | `choicky/fusion-dictionaries` `dictionary-v1.2.0` draft（过渡期 `dictionary-v1.1.1` 仍在 `fusion-controller`）；保留 attribution、license、NOTICE 与 source revision；维护者邮件许可取得于 2026 年 10 月，所有者于 2026-12-05 确认记录（见下节） | 已核固定提交/LICENSE |
+| CustomPinyinDictionary / `custom-pinyin.dict` | Shared third-party dictionary (`general`) | CC-BY-SA-4.0；artifact 固定 commit `0673212e83c9db1fef24fdf950b22c994bf27e9c`，LICENSE 固定 commit `cf17f96af885cb818c2fad87184f383a52482351`（SHA-256 `28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5`） | `choicky/fusion-dictionaries` `dictionary-v1.2.0` draft（过渡期 `dictionary-v1.1.1` 仍在 `fusion-controller`）；保留 CC-BY-SA-4.0、NOTICE 与上游 README 署名；维护者邮件许可取得于 2026 年 10 月，所有者于 2026-12-05 确认记录（见下节） | 已核固定提交/LICENSE |
+| fcitx5-pinyin-zhwiki / `zhwiki.dict` | Shared third-party dictionary (`proper_noun`) | GFDL-1.3-or-later AND CC-BY-SA-4.0（Wikimedia 派生数据；适用 Terms of Use 与例外条款）；固定 commit `b0e079a6dadd30e67fd355e8f6e73b294367aac6`，release `0.3.0` (`zhwiki-20260416.dict`) | `choicky/fusion-dictionaries` `dictionary-v1.2.0` draft（过渡期 `dictionary-v1.1.1` 仍在 `fusion-controller`）；主要依据为 Wikimedia 数据许可证（GFDL-1.3-or-later AND CC-BY-SA-4.0；保留署名、ShareAlike 与许可文本义务），辅以 2026 年 10 月取得的维护者邮件确认（所有者于 2026-12-05 确认记录）；[issue #58](https://github.com/felixonmars/fcitx5-pinyin-zhwiki/issues/58)（2026-09-30，open）仅作背景参考（见下节） | 已核固定提交/LICENSE 文本快照 |
+| Rime-Ice / `rime-ice.dict` | Shared third-party dictionary (`general`) | GPL-3.0-only（项目本身，固定 commit `3aea6d3694fb3d94ec663641f021f788822897ad`，LICENSE SHA-256 `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986`）；所含各上游词表依据各自许可证或 2026 年 10 月取得的维护者邮件许可（含华宇、indiejoseph Gist 等；所有者于 2026-12-05 确认记录，见下节汇总表） | `choicky/fusion-dictionaries` `dictionary-v1.2.0` draft release set（经固定 Librime `388911c5` 与固定 LibIME `171edcf` 复现，逐字节一致于 `d1ee4254…`）；保留 GPL-3.0-only、完整分源 NOTICE 与上游署名 | 已核固定提交、LICENSE 与逐字节复现 |
 | sherpa-onnx v1.13.8 | Local ASR runtime candidate | Apache-2.0 | PoC runtime；正式分发时保留适用 license/copyright/NOTICE | 4B.3b-0 已核 |
 | ONNX Runtime used by sherpa-onnx | inference runtime | MIT（checkpoint 中尚未直接读取最终引入版本 LICENSE） | PoC 前/正式引入时核最终 artifact 与 LICENSE | 待最终 artifact 复核 |
 | A: sherpa-onnx-streaming-zipformer-zh-int8-2025-06-30 | Local ASR model A / OnlineRecognizer | **模型权重未声明明确 license**；训练数据含若干 non-commercial 条款，条款对权重的法律效果未判定 | **research/device-evaluation only**；许可澄清前不得进入公开发布、正式模型目录，项目不打包/镜像/托管其权重。2026-09-28 所有者个人测试决定（D037 修订）：测试（debug）构建的 Model Manager 从 HF 转换仓库固定 revision `ad658fa0` 下载并校验 SHA-256；该仓库公开、无访问门槛、无 license 元数据；原始检查点 `yuekai/icefall-asr-multi-zh-hans-zipformer-large` 在 HF 设访问门槛（同意分享联系方式）且未声明 license | **公开发布：BLOCKED（许可未解决）**；个人测试构建：可下载（debug-only） |
@@ -73,15 +73,17 @@ Android 侧陈旧字段 `distributionApproved`（原唯一作用是给产品模�
 | Self-hosted 服务器（sherpa-onnx、FunASR、Fun-ASR-Nano） | 用户自建的识别服务 | 本项目只实现客户端协议；服务器、模型由用户自行部署与取得许可 | 不随 APK 分发；互通测试所用的上游模型仅用于本机测试，未提交、未分发 | 不适用于分发 |
 | Qwen（阿里云百炼）、腾讯云实时语音识别 | Managed Cloud 服务 | 服务条款，不是开源许可 | BYOK；维护者凭据不进入仓库/APK/CI/release | 服务条款未逐条复核 |
 
-## Third-party dictionary permissions and owner statement (2026-12-05)
+## Third-party dictionary permissions (obtained October 2026; owner-confirmed 2026-12-05)
 
-**Owner statement (2026-12-05):** Every third-party dictionary shown by Fusion
-(Android and Windows), including Rime-Ice (`3aea6d3694fb3d94ec663641f021f788822897ad`)
-and all sources Rime-Ice includes (including Huayu, indiejoseph Gist, BLCU
-frequency list, THUOCL, and Tencent AI Lab), was checked against its project
-licence, and where no explicit licence existed the project maintainer confirmed
-permission by email. The owner holds the original email correspondence and
-confirmed these rows on 2026-12-05; private correspondence and personal contact
+Every third-party dictionary shown by Fusion (Android and Windows, released in
+[`choicky/fusion-dictionaries`](https://github.com/choicky/fusion-dictionaries)),
+including Rime-Ice (`3aea6d3694fb3d94ec663641f021f788822897ad`) and all sources
+Rime-Ice includes (including Huayu, indiejoseph Gist, BLCU frequency list,
+THUOCL, and Tencent AI Lab), was checked against its project licence, and where
+no explicit licence existed the respective project maintainer granted permission
+by email in **October 2026**. The owner holds the original email correspondence
+and **confirmed these records on 2026-12-05** (the permissions themselves are
+dated October 2026, not 2026-12-05); private correspondence and personal contact
 details are intentionally omitted from this public repository.
 
 For `fcitx5-pinyin-zhwiki`, the primary redistribution basis is the Wikimedia

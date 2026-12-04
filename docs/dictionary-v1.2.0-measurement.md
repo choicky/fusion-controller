@@ -87,22 +87,23 @@ resident RAM (~48–72 MiB per dictionary) scale strictly additively.
 ## M1(c) — Top-5 candidate effect (fixed 380-input full-pinyin corpus)
 
 **Corpus source and replay evidence:** Fixed 380-input everyday full-pinyin
-corpus committed in
-[`evidence/dictionary-v1.2.0-measurement-2026-12-05/m1c_corpus.tsv`](../evidence/dictionary-v1.2.0-measurement-2026-12-05/m1c_corpus.tsv)
+corpus in
+[`choicky/fusion-dictionaries/measurements/2026-12-05/m1c_corpus.tsv`](https://github.com/choicky/fusion-dictionaries/blob/73a56b229503dce9ad71a1cde85cef2a61249417/measurements/2026-12-05/m1c_corpus.tsv)
 (combining pure-Chinese cases from `fcitx5-chinese-addons/test/testmixedcorpus.cpp`
 — `zhongguo`, `pingan` — with curated everyday words and phrases across seven
 categories: `daily` 60, `life` 50, `work_tech` 60, `modern` 50, `idiom` 40,
 `sentence` 40, and `proper` 80). The exact replay harness
-([`m1_bench.cpp`](../evidence/dictionary-v1.2.0-measurement-2026-12-05/m1_bench.cpp),
-[`CMakeLists.txt`](../evidence/dictionary-v1.2.0-measurement-2026-12-05/CMakeLists.txt),
-[`measure_overlap.py`](../evidence/dictionary-v1.2.0-measurement-2026-12-05/measure_overlap.py),
-[`run_m1bc.py`](../evidence/dictionary-v1.2.0-measurement-2026-12-05/run_m1bc.py))
+([`m1_bench.cpp`](https://github.com/choicky/fusion-dictionaries/blob/73a56b229503dce9ad71a1cde85cef2a61249417/measurements/2026-12-05/m1_bench.cpp),
+[`CMakeLists.txt`](https://github.com/choicky/fusion-dictionaries/blob/73a56b229503dce9ad71a1cde85cef2a61249417/measurements/2026-12-05/CMakeLists.txt),
+[`measure_overlap.py`](https://github.com/choicky/fusion-dictionaries/blob/73a56b229503dce9ad71a1cde85cef2a61249417/measurements/2026-12-05/measure_overlap.py),
+[`run_m1bc.py`](https://github.com/choicky/fusion-dictionaries/blob/73a56b229503dce9ad71a1cde85cef2a61249417/measurements/2026-12-05/run_m1bc.py))
 and raw outputs
-([`m1a_overlap.json`](../evidence/dictionary-v1.2.0-measurement-2026-12-05/m1a_overlap.json),
-[`m1b_cost.json`](../evidence/dictionary-v1.2.0-measurement-2026-12-05/m1b_cost.json),
-[`m1c_effect.json`](../evidence/dictionary-v1.2.0-measurement-2026-12-05/m1c_effect.json))
-are preserved in the same directory. Evaluated with pinned `PinyinIME`
-(`nbest=2`, `scoreFilter=1`, `zh_CN.lm` + `sc.dict`).
+([`m1a_overlap.json`](https://github.com/choicky/fusion-dictionaries/blob/73a56b229503dce9ad71a1cde85cef2a61249417/measurements/2026-12-05/m1a_overlap.json),
+[`m1b_cost.json`](https://github.com/choicky/fusion-dictionaries/blob/73a56b229503dce9ad71a1cde85cef2a61249417/measurements/2026-12-05/m1b_cost.json),
+[`m1c_effect.json`](https://github.com/choicky/fusion-dictionaries/blob/73a56b229503dce9ad71a1cde85cef2a61249417/measurements/2026-12-05/m1c_effect.json))
+are preserved in `choicky/fusion-dictionaries` (`measurements/2026-12-05/`).
+Evaluated with pinned `PinyinIME` (`nbest=2`, `scoreFilter=1`, `zh_CN.lm` +
+`sc.dict`).
 
 | Comparison | Top-1 changed | Top-5 changed | Top-1 gains | Top-1 regressions | Top-1 lateral | Top-1 ref hits (A→B) | Top-5 ref hits (A→B) |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -151,3 +152,12 @@ are preserved in the same directory. Evaluated with pinned `PinyinIME`
 3. **Category classification (stable English keys for `index.json` v3):**
    - `general`: `rime-frost`, `rime-wanxiang`, `custom-pinyin`, `rime-ice`
    - `proper_noun`: `zhwiki`
+
+### Authoritative user recommendation wording (owner decision, 2026-12-05)
+
+Clients and other documents reference this single source. The list of general
+dictionaries comes from the `index.json` `category` field; the wording names
+them only as the current members.
+
+- **ZH:** 通用词库（雾凇、白霜、万象、自定义拼音词库）建议只启用其中一个。同时启用多个通用词库会多占内存、拖慢加载，而候选几乎没有改善。中文维基收录人名、地名、作品名等专有名词，可与一个通用词库同时启用，作为补充。
+- **EN:** Enable only one general dictionary (Rime Ice, Rime Frost, Wanxiang or CustomPinyinDictionary). Enabling several general dictionaries adds memory use and load time while barely changing candidates. zhwiki contains proper nouns such as people, places and works, and can be enabled alongside one general dictionary as a supplement.
