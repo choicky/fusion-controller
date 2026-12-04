@@ -1,5 +1,10 @@
 # Phase 5A dictionary closure evidence
 
+> **Historical note (2026-12-05):** The `tools/dict-builder/**` files
+> referenced below (including `rejected-audit.tsv`, `libime-regression/`, and
+> `test_converter.py`) moved with preserved Git history to
+> [`choicky/fusion-dictionaries`](https://github.com/choicky/fusion-dictionaries).
+
 This evidence uses the pinned source snapshots and real LibIME build/runtime
 path. Generated binaries are outside Git under `/tmp/phase5a-out`.
 

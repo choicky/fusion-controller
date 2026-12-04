@@ -88,7 +88,8 @@ Phase 3 已完成；Phase 4 的 Voice/ASR 产品化、Phase 5 的词库管理和
 
 项目优先复用上游能力并缩小长期 fork 面。
 
-- 总控仓库：[`choicky/fusion-controller`](https://github.com/choicky/fusion-controller)（历史旧名 `choicky/fcitx5-fusion`；更早的历史旧名 `choicky/fcitx5-moqi` 保留在历史证据中）
+- 总控仓库（仅文档与跨项目权威，不含代码）：[`choicky/fusion-controller`](https://github.com/choicky/fusion-controller)（历史旧名 `choicky/fcitx5-fusion`；更早的历史旧名 `choicky/fcitx5-moqi` 保留在历史证据中）
+- 共享词库仓库：[`choicky/fusion-dictionaries`](https://github.com/choicky/fusion-dictionaries)（共享拼音词库数据发布、构建工具、`index-v3` schema、CI 与词库测量脚本；Android 与 Windows 两条线通过 `docs/ROADMAP.md` 共享表跟踪其发布）
 - Phase 2 fork：`choicky/fcitx5-chinese-addons`；MoQi Auxiliary Filter 当前为
   downstream-only，不再计划上游 PR。历史上游提案 PR #300 已关闭；干净参考快照
   `contribution/moqi-upstream-v2` @ `ad4398c1252e4ad508b99e4300a4c3a1a7f1a59a`

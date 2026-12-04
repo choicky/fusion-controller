@@ -1,5 +1,11 @@
 # 词库管理方案（Phase 5 文档轨）
 
+> **Historical note (2026-12-05):** This document records the initial Phase 5
+> dictionary plan. The dictionary builder (`tools/dict-builder/**`) and build
+> workflow (`.github/workflows/build-dictionaries.yml`) referenced below moved
+> with preserved Git history to [`choicky/fusion-dictionaries`](https://github.com/choicky/fusion-dictionaries);
+> current dictionary release status and pins live in [`docs/ROADMAP.md`](ROADMAP.md#shared-engine-pin-set).
+
 > 本文是词库研究、构建、审计和发布的方案落档；Android 词库管理器仍未实现。Phase 5B 已加入独立的固定输入构建/release workflow，但不包含管理器、更新 UI 或业务代码。
 
 ## 1. 目标与边界
