@@ -32,10 +32,14 @@ Both product lines build this set; the line-status table records how far each li
 | LibIME | `fcitx/libime` | `171edcf137001e8eb8274f53ec010058cda70b09` | 2026-09-23 | `master` |
 | addons | `choicky/fcitx5-chinese-addons` | `051c59475a6d74837ac454b5d6be8410da822146` | 2026-12-04 | `fusion` |
 
-| Line | Follows the set | Since | Current pins (while pending) | If pending: reason / target |
+| Shared data | Repository | Tag | SHA-256 | Published | Compatibility and follow-up |
+|---|---|---|---|---|---|
+| Published pinyin dictionaries | `choicky/fcitx5-fusion` | [`dictionary-v1.1.1`](https://github.com/choicky/fcitx5-fusion/releases/tag/dictionary-v1.1.1) | `index.json` `6b837eb57f1f8059ce1f85ccb97c2ed3681d3cc4242e95b37e55cbac476e9a6e`<br>`SHA256SUMS` `f98d13f6dc7b85a0d0b573db64bcf9e7523b05ff9408f9d7bb7ccf481035c98f` | 2026-10-01 (Asia/Shanghai) | Built with LibIME `ecd2379`; the only change through `171edcf` is a version bump, so the pinyindict format is unchanged. For the next dictionary release, add `notice_sha256` to the index schema so verification can drop `SHA256SUMS`. |
+
+| Line | Follows the set | Since | Current pins (while pending) | Dictionary delivery / pending work |
 |---|---|---|---|---|
-| Android | yes | v0.1.3-fusion.16 | — | — |
-| Windows | yes | owner-test-0.0.0-winui3+804a756 | — | — |
+| Android | yes | v0.1.3-fusion.16 | — | Uses `dictionary-v1.1.1` with catalog metadata hand-copied into `PinyinDictionaryCatalog.kt`; target: read the embedded, verified `index.json`. |
+| Windows | yes | owner-test-0.0.0-winui3+8ff5492 | — | Uses the packaged, verified index for the shared dictionary release. |
 
 ## Completed phases
 
