@@ -37,7 +37,7 @@ rm -rf "$prefix"
 mkdir -p "$prefix"
 
 cmake_extra=()
-if ! pkg-config --exists glog yaml-cpp marisa 2>/dev/null || [ ! -d /usr/include/leveldb ]; then
+if ! pkg-config --exists libglog yaml-cpp marisa 2>/dev/null || [ ! -d /usr/include/leveldb ]; then
   git -C "$work/librime" submodule update --init --depth 1 \
     deps/glog deps/leveldb deps/marisa-trie deps/yaml-cpp
   for dep in glog leveldb marisa-trie yaml-cpp; do
@@ -47,7 +47,7 @@ if ! pkg-config --exists glog yaml-cpp marisa 2>/dev/null || [ ! -d /usr/include
       -DCMAKE_POSITION_INDEPENDENT_CODE=ON
     )
     case "$dep" in
-      glog) dep_args+=(-DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF -DWITH_GFLAGS=OFF) ;;
+      glog) dep_args+=(-DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF -DWITH_GFLAGS=OFF -DWITH_UNWIND=OFF) ;;
       leveldb) dep_args+=(-DLEVELDB_BUILD_BENCHMARKS=OFF -DLEVELDB_BUILD_TESTS=OFF) ;;
       marisa-trie) dep_args+=(-DBUILD_TESTING=OFF -DENABLE_TOOLS=OFF) ;;
       yaml-cpp) dep_args+=(-DYAML_CPP_BUILD_CONTRIB=OFF -DYAML_CPP_BUILD_TESTS=OFF -DYAML_CPP_BUILD_TOOLS=OFF) ;;
