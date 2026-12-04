@@ -181,18 +181,14 @@ rather than as done.
   numbers sit on the row the keys act on, that clicking another row commits that candidate, that a page with one long
   candidate beside single characters draws one wide column instead of widening all of them (R42), and that a new word
   starts on one line again.
-- **English words and 墨奇 in the candidate list (new in this build).** The Chinese engine is now the same one the
-  Android product runs, so a Latin word can be a candidate in its own right: type `hello` and the list offers `hello`
-  beside the Chinese candidates, and selecting it commits it as typed. Typing one string that mixes both gives a
-  candidate carrying both, and it commits as the whole mixed string: `woxiangmaiiphone` offers `我想买iPhone`, and in
-  双拼 both `woiphone` → `我iPhone` and `woxdmliphone` → `我想买iPhone` are on the first screen, right behind the
-  Chinese head. It is not required to be the first entry — the Chinese reading keeps row 0 — and other fused
-  readings can still sit behind the Chinese list, so page on if the one you meant is not there. **显示英文候选**
-  (`SpellEnabled`, 候选与输入 → 英文候选与混输) is the only switch and it is on by default; turn it off and no English
-  candidate appears, while pinyin, its candidates and 双拼 behave exactly as before — there is **no separate “mixed
-  input” switch**, and **混输候选自动加空格** (`MixedAutoSpacing`, same group) stays off unless you turn it on: it puts one
-  space where one candidate's own Chinese and English segments meet, so the committed string carries it, and it does not
-  touch Chinese or English candidates or text already in the document. **辅助筛选方式** (`AuxiliaryFilter`, 候选与输入 →
+- **English and mixed Chinese–English candidates.** The [R59 entry](windows-stage6-plan.md#r59) links the admission rule
+  and records the checked cases. The narrowed English inventory offers curated words such as Mac and FOB. Type
+  woxiangmaiipho in full pinyin or woxdmlipho in Ziranma to bring 我想买iPhone into the first two entries.
+  **显示英文候选** (SpellEnabled, 候选与输入 → 英文候选与混输) controls the English and mixed candidate layer.
+  Full-pinyin letter candidates for leading i/u/v, such as I南特热水听 and I, come from the upstream
+  **小写时匹配字母** (LowerCaseMatchLetter) fuzzy-pinyin option. Turn that option off to hide those
+  letter candidates. **混输候选自动加空格** (MixedAutoSpacing, same group) adds a space between the Chinese and English
+  segments in a mixed candidate on commit when enabled. **辅助筛选方式** (`AuxiliaryFilter`, 候选与输入 →
   辅助筛选) still defaults to 笔画: with a candidate list on screen press the auxiliary-filter key — **辅助筛选触发键**, bound
   on the 按键 page in the same 辅助筛选 group — and the band above the candidates says `[Stroke Filtering]`. Set the option
   to **墨奇** and the same key says `[MoQi Filtering]`; then type the two letters of a character’s 墨奇 code — `nz` for 好,
@@ -655,7 +651,7 @@ No daily report is required, and no feedback is needed for a day without problem
   loads and libime ranks without it; the 5700X and 7700 worked only because that path exists there. **Workaround used:** copy
   the package's `lib\libime` to that exact path and restart the Host (learning data collected while the order was wrong was then
   discarded). **The R58 build removes the dependency** and loads the package's own `lib\libime\zh_CN.lm`; install the
-  [current R58 artifact](windows-stage6-plan.md#r58-package) and follow the history reset and — only on the machine where
+  [current build](windows-stage6-plan.md#r59-package) and follow the history reset and — only on the machine where
   that workaround folder exists — the cleanup instruction in §1. See the [R58 row](windows-stage6-plan.md#r58).
 - **Typing can switch to English or stop producing text** (R54).
   In Excel and Notepad--, keys can do nothing at all. One application that has used many fields can
@@ -838,7 +834,7 @@ No daily report is required, and no feedback is needed for a day without problem
   not the Windows input-method switch (`Win+Space`, or `Ctrl+Space` where Windows does it); those stay as they were.
   `Shift`+key combinations are ordinary text input and never toggle, a right `Shift` only does something if you bind the
   setting to it, and holding `Shift` down does not repeat the switch. **Implemented and verified against the engine in isolation,
-  not yet verified in a real application; owner acceptance is pending** (plan R38): install the current package (`+ff3bd8f`),
+  not yet verified in a real application; owner acceptance is pending** (plan R38): install the [current build](windows-stage6-plan.md#r59-package),
   click into a text field and tap the key the settings page shows. Whether a window is in the switched-off (English) state is
   judged by **that window's own input context**: a background window that is switched off passes its typed characters straight
   to the application even while another window is still composing in Chinese, and it is not read off whichever window most
