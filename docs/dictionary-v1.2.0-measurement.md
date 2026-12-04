@@ -38,6 +38,20 @@ against official `dict-20260907`, and pinned LibIME `171edcf`
 | `rime-ice.dict` size | `33,670,856` bytes | `33,670,856` bytes | exact |
 | `rime-ice.dict` SHA-256 | `d1ee425424834ffa1508583fff4b98c9b4193c03128451dcf6e050f4bd00b2fb` | `d1ee425424834ffa1508583fff4b98c9b4193c03128451dcf6e050f4bd00b2fb` | **byte-identical** |
 
+### Published CI artifact vs audited research artifact (content identity)
+
+Per the 2026-12-05 owner decision, published `choicky/fusion-dictionaries`
+release artifacts are produced exclusively by repository CI on the pinned
+`ubuntu-24.04` runner image. The audited research artifact built locally on
+Ubuntu 26.04 (`33,670,856` bytes, SHA-256
+`d1ee425424834ffa1508583fff4b98c9b4193c03128451dcf6e050f4bd00b2fb`) and the
+CI-built `rime-ice.dict` (`33,798,182` bytes, SHA-256
+`c06ec1aea2dc3debd47a0dc3928670dce6217e9fad4dbcc80bdedc56a8492f09`) differ only
+in outer zstd framing (`libzstd 1.5.7` vs `1.5.5`); their LibIME header and
+decompressed DATrie payload are byte-identical (uncompressed DATrie payload
+SHA-256 `fff74a5f23e56cb0fd4a58872d67f4bb5c3ef504c0c750aba4c5ae7e77a0a8a9`), so
+the Phase 5C audit applies directly to the published CI file.
+
 ## M1(a) — Exact `(word, pinyin)` overlap
 
 Official base (`sc.dict` from `dict-20260907`): **300,471** unique `(word, pinyin)` pairs.
