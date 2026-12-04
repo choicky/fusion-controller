@@ -614,7 +614,9 @@ neither public release, machine installation/registration, merge, selection
 of U4 signing/channel, nor EXE installer implementation. D085 governs work
 order, configuration and user data, with the D088 storage exception.
 
-**Upstream maintenance.** The owner-maintained `choicky/fcitx5-configtool` fork is the source home for reusable configtool UI adaptations, on a dedicated branch based on the pinned upstream 5.1.16 commit. The Windows product repository owns FusionHost transport, tray, packaging and source-pin/build integration. The single `fcitx5-qt` MSVC path-portability fix remains a separate, reviewable patch; no fork was authorized or created for fcitx5-qt by this decision.
+**Historical upstream maintenance (2026-10-20).** The owner-maintained `choicky/fcitx5-configtool` fork was the source home for reusable configtool UI adaptations, on a dedicated branch based on the pinned upstream 5.1.16 commit. The Windows product repository owns FusionHost transport, tray, packaging and source-pin/build integration. The single `fcitx5-qt` MSVC path-portability fix remains a separate, reviewable patch; no fork was authorized or created for fcitx5-qt by this decision.
+
+The 2026-12-04 owner decision ends that maintenance role with the Windows Qt retirement. D086 still governs the historical upstream-derived artifacts and their corresponding-source obligations.
 
 D086 changed none of U4, U6, WP7 or the P0 boundaries.
 

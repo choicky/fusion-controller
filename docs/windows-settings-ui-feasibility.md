@@ -3,7 +3,7 @@
 Status: **historical feasibility record, superseded for current implementation status by the Stage 6 plan and product PR.**
 Round 3 established that route A′ can build on Windows and drove one isolated Pinyin `PageSize` 7 → 9
 round trip through the official widget layer. D086 then authorized the scoped GPL-2.0-or-later settings
-implementation. Current product implementation is on `fusion-windows` `feature/official-settings-ui-product`,
+implementation. The 2026-10-20 upstream-derived implementation landed through `fusion-windows` `feature/official-settings-ui-product`,
 with reusable configtool adaptations on the owner fork `choicky/fcitx5-configtool` branch
 `windows/fusion-settings` (fork PR #2, pinned at `abc2c6644b030d761d3d5e7c27c888af019e63f0`).
 **Stage A (2026-10-20, D082/D085/D086)** extends that surface on `fusion-windows`
@@ -228,7 +228,7 @@ every run redirected `APPDATA`/`LOCALAPPDATA`/`USERPROFILE` to a disposable prof
 (`ui-roundtrip.log`), the no-change comparison (`values-comparison.md`), the upstream delta with
 hashes and provenance (`patch-inventory.md`), the window screenshot (`settings-window.png`) and the
 index (`final-report.md`). The working tree — sources, binaries, patched checkouts, profiles —
-stays in the recovery workspace and is not committed. The historical evidence directory is not itself the current product source; reproducible current builds use the pinned owner-fork configtool commit, the product's pinned fcitx5-qt patch and the build/source-access instructions recorded by D086 and the current PRs.
+stays in the recovery workspace and is not committed. The 2026-10-20 Qt builds used the pinned owner-fork configtool commit, the product's pinned fcitx5-qt patch and the build and source-access instructions recorded by D086 and the implementation PRs.
 
 The three uncertainties the two-round record left open (not compiled; the synthesized-reply path;
 the custom types) were measured, and the second answered **against** the expectation:
@@ -326,7 +326,7 @@ configuration lives under `%APPDATA%\Fcitx5`.
 
 ## 9. Fork, patch scope, and licences [measured]
 
-The reusable adaptation now lives in the owner-maintained fork:
+The 2026-10-20 reusable adaptation lived in the owner-maintained fork:
 
 - `choicky/fcitx5-configtool`, branch `windows/fusion-settings`, base
   `9bd6022c6f5f768d32b6dbe2012358e4cdb1116b`, fork PR #2,
