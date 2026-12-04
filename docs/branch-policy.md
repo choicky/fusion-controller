@@ -118,8 +118,8 @@ pin（如 workflow env `ADDON_COMMIT`）引用的 SHA，必须在该引用者存
 到达；证明不了就是 MUST-PROTECT-BEFORE-DELETE（先建立 durable tag（受 §9 前置条件
 约束）或将其纳入永久分支，才能继续删除）。
 
-当前确证的 release pin：Android `release-apk.yml` `ADDON_COMMIT=47401b04…`（D068
-发布基线；其父提交 `9b3448e6` 为 `v0.1.3.7`/`v0.1.3.8-rc.1`/`v0.1.3-fusion.6` 的 pin）由 addons
+当前 Android `release-apk.yml` 的 `ADDON_COMMIT` 以 `docs/ROADMAP.md` 为准，本文件不复述。
+D068 历史发布 pin `47401b04…`（其父提交 `9b3448e6` 为 `v0.1.3.7`/`v0.1.3.8-rc.1`/`v0.1.3-fusion.6` 的 pin）由 addons
 durable annotated tag `archive/d068-release-pin-47401b04` 保护（Gate 2 建立；原唯一 protector
 `fix/punctuation-candidate-pairs` 已删除，证据见
 `evidence/branch-governance-gate2-2026-10-11/reachability.md`）。
