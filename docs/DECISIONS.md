@@ -616,7 +616,7 @@ order, configuration and user data, with the D088 storage exception.
 
 **Historical upstream maintenance (2026-10-20).** The owner-maintained `choicky/fcitx5-configtool` fork was the source home for reusable configtool UI adaptations, on a dedicated branch based on the pinned upstream 5.1.16 commit. The Windows product repository owns FusionHost transport, tray, packaging and source-pin/build integration. The single `fcitx5-qt` MSVC path-portability fix remains a separate, reviewable patch; no fork was authorized or created for fcitx5-qt by this decision.
 
-The 2026-12-04 owner decision ends that maintenance role with the Windows Qt retirement. D086 still governs the historical upstream-derived artifacts and their corresponding-source obligations.
+The owner confirmed on 2026-12-04 that the October 2026 `0.0.0-wp7+…` packages containing the Qt settings client were built and installed only on the owner's own machines, using copied ZIPs or local builds. None was uploaded to a GitHub release or given to anyone else. The [published Windows release audit](https://github.com/choicky/fusion-controller/pull/100) checked all 19 releases and their 19 installer assets and found no Qt settings client, configtool or fcitx5-qt binary. This history did not trigger a corresponding-source obligation for the Qt settings client. On 2026-12-04 the owner decided to retire the Qt client build and delete the `choicky/fcitx5-configtool` repository after this PR merges.
 
 D086 changed none of U4, U6, WP7 or the P0 boundaries.
 
