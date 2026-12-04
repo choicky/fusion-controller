@@ -39,7 +39,7 @@ Both product lines build this set; the line-status table records how far each li
 | Line | Follows the set | Since | Current pins (while pending) | Dictionary delivery / pending work |
 |---|---|---|---|---|
 | Android | yes | v0.1.3-fusion.16 | — | Uses `dictionary-v1.1.1` with catalog metadata hand-copied into `PinyinDictionaryCatalog.kt`; target: read the embedded, verified `index.json`. |
-| Windows | yes | owner-test-0.0.0-winui3+fb92d2e | — | Uses the packaged, verified index for the shared dictionary release. |
+| Windows | yes | owner-test-0.0.0-winui3+8ff5492 | — | Uses the packaged, verified index for the shared dictionary release. |
 
 ## Completed phases
 
