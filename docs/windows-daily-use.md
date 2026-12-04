@@ -201,6 +201,8 @@ rather than as done.
 - **词库管理** — reached from 候选与输入 › 外部工具 › **词库管理**, and from the left navigation. The list is what the engine
   itself can load: every `.dict` in your own data folder (**用户词库**) or in the package (**随包提供**), whether it is
   enabled, and its file size — no word counts, because nothing on disk knows one without loading the dictionary.
+  Under **可下载的词库**, choose **下载** and review the license and notice, or choose **更新** and confirm replacement.
+  To remove a downloaded dictionary, use **删除** beside it in **词库**.
   **导入词库…** takes several files at once. A `.dict` is loaded first to prove it is a pinyin dictionary; a `.txt` is a
   text dictionary in libime's own format — `汉字 拼音 [权重]` per line, e.g. `墨珂 mo'ke 1000` — and is converted before it is
   placed. Either way the file is validated first — and a file that holds no real entry at all is refused: an empty file, or
@@ -652,7 +654,7 @@ No daily report is required, and no feedback is needed for a day without problem
   loads and libime ranks without it; the 5700X and 7700 worked only because that path exists there. **Workaround used:** copy
   the package's `lib\libime` to that exact path and restart the Host (learning data collected while the order was wrong was then
   discarded). **The R58 build removes the dependency** and loads the package's own `lib\libime\zh_CN.lm`; install the
-  [current build](windows-stage6-plan.md#r61-package) and follow the history reset and — only on the machine where
+  [current build](windows-stage6-plan.md#r62-package) and follow the history reset and — only on the machine where
   that workaround folder exists — the cleanup instruction in §1. See the [R58 row](windows-stage6-plan.md#r58).
 - **Typing can switch to English or stop producing text** (R54).
   In Excel and Notepad--, keys can do nothing at all. One application that has used many fields can
@@ -835,7 +837,7 @@ No daily report is required, and no feedback is needed for a day without problem
   not the Windows input-method switch (`Win+Space`, or `Ctrl+Space` where Windows does it); those stay as they were.
   `Shift`+key combinations are ordinary text input and never toggle, a right `Shift` only does something if you bind the
   setting to it, and holding `Shift` down does not repeat the switch. **Implemented and verified against the engine in isolation,
-  not yet verified in a real application; owner acceptance is pending** (plan R38): install the [current build](windows-stage6-plan.md#r61-package),
+  not yet verified in a real application; owner acceptance is pending** (plan R38): install the [current build](windows-stage6-plan.md#r62-package),
   click into a text field and tap the key the settings page shows. Whether a window is in the switched-off (English) state is
   judged by **that window's own input context**: a background window that is switched off passes its typed characters straight
   to the application even while another window is still composing in Chinese, and it is not read off whichever window most
