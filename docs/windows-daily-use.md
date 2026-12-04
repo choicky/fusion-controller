@@ -181,8 +181,9 @@ rather than as done.
   numbers sit on the row the keys act on, that clicking another row commits that candidate, that a page with one long
   candidate beside single characters draws one wide column instead of widening all of them (R42), and that a new word
   starts on one line again.
-- **English and mixed Chinese–English candidates.** The [R59 entry](windows-stage6-plan.md#r59) links the admission rule
-  and records the checked cases. The narrowed English inventory offers curated words such as Mac and FOB. Type
+- **English and mixed Chinese–English candidates.** The [R59 entry](windows-stage6-plan.md#r59) links the rule's
+  single statement — the `classifyMixedPlacement` doc comment in the fork's `im/pinyin/mixed/placement.h` — and records
+  the checked cases. The narrowed English inventory offers curated words such as Mac and FOB. Type
   woxiangmaiipho in full pinyin or woxdmlipho in Ziranma to bring 我想买iPhone into the first two entries.
   **显示英文候选** (SpellEnabled, 候选与输入 → 英文候选与混输) controls the English and mixed candidate layer.
   Full-pinyin letter candidates for leading i/u/v, such as I南特热水听 and I, come from the upstream
