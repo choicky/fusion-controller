@@ -86,12 +86,23 @@ resident RAM (~48–72 MiB per dictionary) scale strictly additively.
 
 ## M1(c) — Top-5 candidate effect (fixed 380-input full-pinyin corpus)
 
-**Corpus source:** Fixed 380-input everyday full-pinyin corpus combining
-pure-Chinese cases from `fcitx5-chinese-addons/test/testmixedcorpus.cpp`
-(`zhongguo`, `pingan`) with curated everyday words and phrases across seven
-categories: `daily` (60), `life` (50), `work_tech` (60), `modern` (50),
-`idiom` (40), `sentence` (40), and `proper` (80). Evaluated with pinned
-`PinyinIME` (`nbest=2`, `scoreFilter=1`, `zh_CN.lm` + `sc.dict`).
+**Corpus source and replay evidence:** Fixed 380-input everyday full-pinyin
+corpus committed in
+[`evidence/dictionary-v1.2.0-measurement-2026-12-05/m1c_corpus.tsv`](../evidence/dictionary-v1.2.0-measurement-2026-12-05/m1c_corpus.tsv)
+(combining pure-Chinese cases from `fcitx5-chinese-addons/test/testmixedcorpus.cpp`
+— `zhongguo`, `pingan` — with curated everyday words and phrases across seven
+categories: `daily` 60, `life` 50, `work_tech` 60, `modern` 50, `idiom` 40,
+`sentence` 40, and `proper` 80). The exact replay harness
+([`m1_bench.cpp`](../evidence/dictionary-v1.2.0-measurement-2026-12-05/m1_bench.cpp),
+[`CMakeLists.txt`](../evidence/dictionary-v1.2.0-measurement-2026-12-05/CMakeLists.txt),
+[`measure_overlap.py`](../evidence/dictionary-v1.2.0-measurement-2026-12-05/measure_overlap.py),
+[`run_m1bc.py`](../evidence/dictionary-v1.2.0-measurement-2026-12-05/run_m1bc.py))
+and raw outputs
+([`m1a_overlap.json`](../evidence/dictionary-v1.2.0-measurement-2026-12-05/m1a_overlap.json),
+[`m1b_cost.json`](../evidence/dictionary-v1.2.0-measurement-2026-12-05/m1b_cost.json),
+[`m1c_effect.json`](../evidence/dictionary-v1.2.0-measurement-2026-12-05/m1c_effect.json))
+are preserved in the same directory. Evaluated with pinned `PinyinIME`
+(`nbest=2`, `scoreFilter=1`, `zh_CN.lm` + `sc.dict`).
 
 | Comparison | Top-1 changed | Top-5 changed | Top-1 gains | Top-1 regressions | Top-1 lateral | Top-1 ref hits (A→B) | Top-5 ref hits (A→B) |
 |---|---:|---:|---:|---:|---:|---:|---:|
