@@ -612,7 +612,7 @@ No daily report is required, and no feedback is needed for a day without problem
   the box stayed dead because `SearchHost` keeps the same `ITfContext` when the box is closed and reopened. Notepad and
   Firefox were unaffected. **Recovery:** with the search box open, switch the Windows input method away from Fusion and
   back (`Win`+`Space`); if that does not work, end `SearchHost.exe` in Task Manager (详细信息) and reopen the box —
-  Windows starts a fresh process. The R55 owner-test build is [`+861e4eb` owner-test prerelease](https://github.com/choicky/fusion-windows/releases/tag/owner-test-0.0.0-winui3%2B861e4eb) — it is the build installed now and is superseded by the R56 build (see the R56 bullet below).
+  Windows starts a fresh process. For the current build, see the [Stage 6 plan](windows-stage6-plan.md#4-findings-register)'s packaged rows.
   See the [R55 packaged row](windows-stage6-plan.md#r55-package) for superseded releases. For a report, include the normal and AppContainer TSF logs by running the
   ZIP block in §6. The [R55 row](windows-stage6-plan.md#4-findings-register) records the search-box check
   and daily-use acceptance.
