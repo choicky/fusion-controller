@@ -167,11 +167,11 @@ Evaluated with pinned `PinyinIME` (`nbest=2`, `scoreFilter=1`, `zh_CN.lm` +
    - `general`: `rime-frost`, `rime-wanxiang`, `custom-pinyin`, `rime-ice`
    - `proper_noun`: `zhwiki`
 
-### Authoritative user recommendation wording (owner decision, 2026-12-05)
+### User recommendation wording for `dictionary-v1.2.0`
 
-Clients and other documents reference this single source. The list of general
-dictionaries comes from the `index.json` `category` field; the wording names
-them only as the current members.
+This wording was approved on 2026-12-05 as the authority for `dictionary-v1.2.0` and is retained here as release evidence. The list of general
+dictionaries came from that release's `index.json` `category` field. The
+[published v4 index](https://github.com/choicky/fusion-dictionaries/releases/download/dictionary-v2.0.0/index.json) is now the single source of the recommendation and Chinese attribution, modification, and limitation text.
 
 - **ZH:** 通用词库（雾凇、白霜、万象、自定义拼音词库）建议只启用其中一个。同时启用多个通用词库会多占内存、拖慢加载，而候选几乎没有改善。中文维基收录人名、地名、作品名等专有名词，可与一个通用词库同时启用，作为补充。
 - **EN:** Enable only one general dictionary (Rime Ice, Rime Frost, Wanxiang or CustomPinyinDictionary). Enabling several general dictionaries adds memory use and load time while barely changing candidates. zhwiki contains proper nouns such as people, places and works, and can be enabled alongside one general dictionary as a supplement.

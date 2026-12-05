@@ -12,18 +12,18 @@
 
 <a id="catalog-install-policy"></a>The cross-line dictionary rule is that a catalog download installs disabled, an update keeps the current enabled state, and a manual import is enabled. A downloaded dictionary must not change candidates before the user confirms enabling it, and installing disabled also prevents several large general dictionaries from loading at once ([M1 measurement](dictionary-v1.2.0-measurement.md#m1b--single-process-load-time-and-rss)). Windows follows this rule from `v0.1.0` (R63). Android follows this rule since `v0.1.3-fusion.17`.
 
-## 下一版词库目录索引设计（2026-12-06 已批准，尚未发布）
+## 下一版词库目录索引设计（2026-12-06 已发布为 `dictionary-v2.0.0`）
 
-<a id="catalog-index-next-design"></a>本节是 owner 于 2026-12-06 批准的下一版共享词库目录索引设计。待 `choicky/fusion-dictionaries` 发布新版 `index.json` 并按 §3 登记后，新索引作为两条线的**分类使用建议及单条词库中文署名、改动说明、使用限制**的唯一文案来源。发布并登记前，推荐文案以 [M1(d)](dictionary-v1.2.0-measurement.md#authoritative-user-recommendation-wording-owner-decision-2026-12-05) 为准。当前发布合同见 [v3 规范](https://github.com/choicky/fusion-dictionaries/blob/dictionary-v1.2.0/tools/dict-builder/INDEX_SCHEMA.md)，当前发布状态见 [ROADMAP](ROADMAP.md#shared-engine-pin-set)。
+<a id="catalog-index-next-design"></a>本设计于 2026-12-06 获 owner 批准。已发布的 [v4 规范](https://github.com/choicky/fusion-dictionaries/blob/dictionary-v2.0.0/tools/dict-builder/INDEX_SCHEMA.md) 定义目录合同。[发布索引](https://github.com/choicky/fusion-dictionaries/releases/download/dictionary-v2.0.0/index.json) 是两条线的分类使用建议及单条词库中文署名、改动说明、使用限制的唯一文案来源。发布登记与各线跟进状态见 [ROADMAP](ROADMAP.md#shared-engine-pin-set)。
 
-- **范围**：仅设计；本批次不发布新索引、不改动 Windows/Android 消费者代码、不改动共享引擎钉点（`fcitx5` / `LibIME` / `fcitx5-chinese-addons` 保持不变）、不修改 `docs/ROADMAP.md` 的 line-status 表。
+- **范围**：共享目录发布与登记。各产品线按 §3 独立跟进，继续使用现有共享引擎钉点及本文件开头的目录安装规则。
 - **影响范围**：同时影响 Windows 线与 Android 线（共享目录数据）；两条线各自独立跟进、独立验证并各自记录 release note。
 
-### 1. 现状事实与单一来源缺口
+### 1. v4 发布前的文案与 v3 消费基线
 
-1. **当前推荐、署名与声明的来源和展示位置**
+1. **v3 推荐、署名与声明的来源和展示位置**
    - `fusion-controller`：
-     - [`docs/dictionary-v1.2.0-measurement.md` M1(d)](dictionary-v1.2.0-measurement.md#authoritative-user-recommendation-wording-owner-decision-2026-12-05)（L150–L178）记录「至多启用一个通用词库」与中文维基的补充价值，含中英文全文和 Windows InfoBar 中文短文案（L170–L178）。本文件[开头的现行安装规则](#catalog-install-policy)只说明下载后默认禁用及其内存动机。历史 Phase 5 §3、§5 讨论候选与审计，也没有同款界面文案。
+     - [`docs/dictionary-v1.2.0-measurement.md` M1(d)](dictionary-v1.2.0-measurement.md#user-recommendation-wording-for-dictionary-v120)（L150–L178）记录「至多启用一个通用词库」与中文维基的补充价值，含中英文全文和 Windows InfoBar 中文短文案（L170–L178）。本文件[开头的现行安装规则](#catalog-install-policy)只说明下载后默认禁用及其内存动机。历史 Phase 5 §3、§5 讨论候选与审计，也没有同款界面文案。
      - [`docs/THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md#third-party-dictionary-permissions-obtained-october-2026-owner-confirmed-2026-12-05)（L21–L25、L76–L112）记录五个词库的公开许可、来源、署名义务及公开许可摘要。
    - `fusion-dictionaries`（`dictionary-v1.2.0`，`6f343b8`）：
      - `tools/dict-builder/INDEX_SCHEMA.md`（L75–L85）记载三个现有披露字段及分类建议的语义。`manifest.json`（L39–L41、L59–L61、L83–L85、L107–L109、L132–L144）与 `build.py`（L95–L113、L364–L366）提供英文目录文案与独立 `.NOTICE` 声明。声明含英文署名、改动、归一化及雾凇分源说明。v3 索引没有分类建议文案或这三个披露字段的中文版。
@@ -41,9 +41,9 @@
    - Android `v0.1.3-fusion.17` 的 `PinyinDictionaryCatalog.kt`（L63–L112、L126–L127、L177–L203）以 `Json { ignoreUnknownKeys = true }` 读取顶层和条目 DTO，也会忽略这些增补。此前的 `v0.1.3-fusion.16` 内置条目并固定旧发布下载地址（该 tag 的 `PinyinDictionaryCatalog.kt` L40、L65–L66、L94–L153）。
    - Windows 打包通过 `cmake/pins.cmake`（L8–L10）和 `tools/package/build-package.ps1`（L214–L227）固定 tag 与索引 SHA-256，Settings 从本地包加载（`DictionaryPageSession.cs` L24–L38）。Android 运行时从 APK 资产读取并验证 SHA-256（`PinyinDictionaryCatalog.kt` L115–L124、L172–L188、L305–L318）。核对到的已发布 v3 产品均继续使用原发布索引及其下载地址。
 
-3. **`fusion-dictionaries` 当前构建、校验与发布链路**
+3. **`dictionary-v1.2.0` 的构建、校验与发布链路**
    - `tools/dict-builder/manifest.json`（L2–L24 及各 `sources` 项）固定工具链、官方基线和五个来源。`build.py` 先核对工具链、输入及许可哈希（L167–L208、L233–L263），再按输入类型调用 `rime_deployer`、`convert.py`、`libime_pinyindict`，并核对物化、转换与回读结果（L270–L341）。索引由构建元数据、发布条目及其产物元数据组成（L212–L230、L343–L375、L402–L425）。
-   - 构建器校验分类、中文显示名称、`.dict` 大小及三个发布文件的哈希，从索引派生并校验 `SHA256SUMS`（L236–L240、L402–L415）。`test_converter.py` 检查转换行为（L22–L117）及 manifest/声明/校验和辅助函数（L119–L168）。当前 v3 字段契约写在 `INDEX_SCHEMA.md` 中，构建器没有通用 JSON Schema 或文案长度/字符检查。
+   - 构建器校验分类、中文显示名称、`.dict` 大小及三个发布文件的哈希，从索引派生并校验 `SHA256SUMS`（L236–L240、L402–L415）。`test_converter.py` 检查转换行为（L22–L117）及 manifest/声明/校验和辅助函数（L119–L168）。该 tag 的 v3 字段契约写在 `INDEX_SCHEMA.md` 中，构建器没有通用 JSON Schema 或文案长度/字符检查。
    - `.github/workflows/build-dictionaries.yml`（L3–L13、L19–L71）在 `ubuntu-24.04` 上双构建，比对 `.dict`、`.LICENSE`、`.NOTICE`、`SHA256SUMS`、`index.json`，运行 Python 和 LibIME 回归并校验发布包。验证与审计分别上传 CI artifact（L62–L86）。通过验证的 `dictionary-v*` tag 由发布 job 上传 release bundle（L88–L103）。[`dictionary-v1.2.0`](https://github.com/choicky/fusion-dictionaries/releases/tag/dictionary-v1.2.0) 的 17 个发布资产包含索引和校验和，`audit.json` 留在 CI 审计产物中。
 
 ### 2. 新增字段设计与消费者展示映射
@@ -97,13 +97,13 @@ owner 于 2026-12-06 选定 **方案 B（`fcitx5-moqi-dictionary-index-v4`）**�
 #### `min_client_versions` 语义说明
 
 - **Windows**：`DictionaryCatalog.cs`（L84–L87、L188–L189）要求 `min_client_versions.windows` 为三段数字版本并可由 `Version.TryParse` 读取，目录加载时拒绝低于该值的 Windows 客户端。
-- **Android**：`PinyinDictionaryCatalog.kt`（L199–L203）读取非空白的 `min_client_versions.android`。`PinyinDictionaryFragment.kt`（L561–L569）在下载时调用 `baseCompatible`，由后者按 `.` 与 `-` 切分、取数字段逐位比较（`PinyinDictionaryCatalog.kt` L151–L167）。因此 `0.1.3-fusion.17` 与 `0.1.3.17` 都按 `[0, 1, 3, 17]` 比较。新版索引的 Android 门槛只写三段或四段数字；发布时按 §6 确定具体值并测试边界。
+- **Android**：`PinyinDictionaryCatalog.kt`（L199–L203）读取非空白的 `min_client_versions.android`。`PinyinDictionaryFragment.kt`（L561–L569）在下载时调用 `baseCompatible`，由后者按 `.` 与 `-` 切分、取数字段逐位比较（`PinyinDictionaryCatalog.kt` L151–L167）。因此 `0.1.3-fusion.17` 与 `0.1.3.17` 都按 `[0, 1, 3, 17]` 比较。新版索引的 Android 门槛采用三段或四段数字。已发布门槛见 §6 的登记指针。
 
 #### 迁移步骤与双线完成条件
 
-1. **先发布并登记共享数据。** 由 `choicky/fusion-dictionaries` 在 owner 确定 §6 的发布参数后，按现有 tag 工作流发布新索引。随后先更新 Controller [ROADMAP「Shared engine pin set」](ROADMAP.md#shared-engine-pin-set) 的 **Shared data** 行，登记新 tag、索引 SHA-256、校验和及兼容性，完成后两条线才在各自仓库跟进（见 [AGENTS.md「修改边界」](../AGENTS.md#修改边界)）。
-   - 在登记时就地把 Shared data 行中指向 M1(d) 的现行文案引用改指新索引。将「For the next dictionary release」待办改为已发布的合同指针。`docs/dictionary-v1.2.0-measurement.md` M1(d) L170–L178 的原文作为 v1.2.0 证据保留，仅在该处标明原权威适用于该发布，并指向新索引。生产方同步在 `INDEX_SCHEMA.md` 与 builder README 原处协调现行合同，保留 v1.2.0 tag 的 v3 规范和发布资产。本文件 §1 的 v3 源码核对保留为发布前基线，届时在本设计开头指向已发布的合同。本文件开头的现行目录安装规则继续适用。
-   - 如需沿用字节相同的 `.dict`，现有 `--carry-forward-dir` 会先重建并比对 LibIME 头部及解压 DATrie 的 SHA-256（`build.py` L116–L142、L325–L340）。当前发布 workflow 没有传入该参数。采用前须把已核验的旧载荷作为同一发布工作流两次构建的固定输入。
+1. **先发布并登记共享数据。** 生产方已按 tag 工作流发布目录，发布身份、索引 SHA-256、校验和及兼容性登记于 [ROADMAP 的 Shared data 行](ROADMAP.md#shared-engine-pin-set)。两条线只在 owner 合入包含该登记的 Controller PR 后启动各自跟进（见 [AGENTS.md「修改边界」](../AGENTS.md#修改边界)）。
+   - [M1(d)](dictionary-v1.2.0-measurement.md#m1d--plain-conclusion-and-category-classification) 保留 v1.2.0 的实测与文案证据。§1 保留 v3 的源码核对基线。新文案从本设计开头所链的发布索引读取。
+   - v4 发布工作流将已核验的 v1.2.0 载荷作为两次构建的固定输入。两次重建均通过 `--carry-forward-dir` 核对 LibIME 头部与解压 DATrie 的 SHA-256，再沿用 v1.2.0 的 `.dict` 发布字节。
    - 暂时跟不上的线在自己的 line-status 行记录实际目录钉点、原因与目标。滞后期间各线仍按自己的实际钉点验证，一条线的结果不作为另一条线的证据。
 2. **各线独立跟进。** 以下两项没有先后依赖。每条线完成自己的验证并在自己的 release note 记录变更后，只更新自己在 ROADMAP 的 line-status 行（实际目录 tag、跟进版本和验证状态）。
    - **Windows** 在 `fusion-windows` 中更新 `cmake/pins.cmake` 的目录 tag 和索引 SHA-256，按 §2 调整读取和展示。通过 `FusionSettings.Core.Tests` 共享用例、`catalog-check` 及实际打包校验，并用该线实际钉点验证 Settings 中的分组建议、动态警告、中文披露及许可证与声明查看。
@@ -119,7 +119,7 @@ owner 于 2026-12-06 选定 **方案 B（`fcitx5-moqi-dictionary-index-v4`）**�
 - Windows 校验 `license_file` / `notice_file` 与 ID 的对应关系、ID 字符、40 位小写十六进制 `source_revision` 和 HTTPS 来源/许可链接（`DictionaryCatalog.cs` L104–L114、L120–L142、L175–L195）。Android 在 v3 DTO 中接收文件名，但未验证命名，对 ID、修订和链接要求非空。两端均校验已提供的 `entry_count` 为正，Android 允许省略（`PinyinDictionaryCatalog.kt` L211–L256）。
 - `sha256` 大小写：Windows 允许大写（`[0-9a-fA-F]{64}`），Android 仅允许小写（`^[0-9a-f]{64}$`）。
 
-建议在 `fusion-dictionaries` 随新目录 tag 发布以下两项，供构建器及两端现有测试入口复用。约束只适用于新版发布及其读取路径。
+`fusion-dictionaries` 已随 v4 目录发布以下两项，供构建器及两端现有测试入口复用。约束只适用于 v4 发布及其读取路径。
 
 1. **`index.schema.json`（JSON Schema Draft 2020-12）。** 表达必填键、类型、所支持的分类、字符串格式和范围。新版发布采用两端共同接受的旧字段约束，包括小写十六进制哈希。`INDEX_SCHEMA.md` 引用机读结构及同处记录的语义规则。递交给各语言已有读取器的扩展键不影响其他字段的检查。
 2. **`conformance-fixtures.json`。** 每个用例登记稳定 ID、原始目录输入、结构与语义验收结果，以及通过时应可见的词库 ID。索引语义校验覆盖 ID 唯一和文件名与 ID 一致。新版文案先拒绝控制字符（U+0000–001F、U+007F–009F）和行/段分隔符（U+2028、U+2029），再去除两端 Unicode `White_Space` 并按 Unicode 码点计长。版本用例记录传入的客户端版本，并单独断言版本比较。以下行为由用例锁定。
@@ -166,7 +166,7 @@ owner 于 2026-12-06 选定 **方案 B（`fcitx5-moqi-dictionary-index-v4`）**�
 
 1. **Schema** 采用 §3 选定的方案 B。
 2. **发布文案** 采用 §5 已确认的全部中文文案及 §5.1 的英文推荐文案。
-3. **跟进目标** Windows 在下一次功能发布中与 R66 一并跟进（计划版本 `0.3.0`），Android 在下一次 `fusion` 发布中跟进。两条线各自推进。共享目录发布 tag 与 `min_client_versions.windows`、`min_client_versions.android` 的确切值由 owner 在共享目录发布时确定。
+3. **跟进目标** Windows 在下一次功能发布中与 R66 一并跟进（目标 `0.3.0`），Android 在 `v0.1.3-fusion.18` 跟进。两条线在登记 PR 合入后各自推进。owner 已确定的共享目录 tag 与两条线的最低兼容版本见 [ROADMAP 的 Shared data 行](ROADMAP.md#shared-engine-pin-set)。
 
 ---
 
