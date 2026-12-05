@@ -6,7 +6,7 @@
 > with preserved Git history to [`choicky/fusion-dictionaries`](https://github.com/choicky/fusion-dictionaries);
 > current dictionary release status and pins live in [`docs/ROADMAP.md`](ROADMAP.md#shared-engine-pin-set).
 
-> 本文是词库研究、构建、审计和发布的方案落档；Android 词库管理器仍未实现。Phase 5B 已加入独立的固定输入构建/release workflow，但不包含管理器、更新 UI 或业务代码。
+> 本文是早期 Phase 5 的词库研究、构建、审计与发布方案落档。Android 与 Windows 词库管理器及目录发布均已落地，当前状态与钉点见 [`docs/ROADMAP.md`](ROADMAP.md#shared-engine-pin-set)。
 
 ## 1. 目标与边界
 
