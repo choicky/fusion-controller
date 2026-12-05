@@ -175,3 +175,4 @@ them only as the current members.
 
 - **ZH:** 通用词库（雾凇、白霜、万象、自定义拼音词库）建议只启用其中一个。同时启用多个通用词库会多占内存、拖慢加载，而候选几乎没有改善。中文维基收录人名、地名、作品名等专有名词，可与一个通用词库同时启用，作为补充。
 - **EN:** Enable only one general dictionary (Rime Ice, Rime Frost, Wanxiang or CustomPinyinDictionary). Enabling several general dictionaries adds memory use and load time while barely changing candidates. zhwiki contains proper nouns such as people, places and works, and can be enabled alongside one general dictionary as a supplement.
+- **Short Windows InfoBar wording (ZH):** 同时启用多个通用词库会多占内存、拖慢加载，候选几乎没有改善。
