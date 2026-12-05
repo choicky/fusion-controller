@@ -1,10 +1,9 @@
-本文件是 Windows 0.2.0 设置结构的设计记录。入口、分组、主副位置规则、依赖规则和暂不支持的设置清单以本文件为准，代码变更涉及这些内容时须同步更新本文件。界面显示名称及说明的准确措辞以 fusion-windows 的 `PresentationMap` 为准，仅改措辞时无需同步本文件。
 # Windows 设置程序信息架构（菜单梳理）
 
-状态：设计稿，owner 2026-12-05 确认方向；落地 PR 待开。
+状态：owner 于 2026-12-05 确认设计。实施与验收状态见 [R65](windows-stage6-plan.md#r65)。
 适用：Windows 线（fusion-windows 的 FusionSettings.App / FusionSettings.Core）。
-权威：本文件是 Windows 设置程序入口、分组、每个选项位置与显示文字的唯一设计依据；
-代码中的唯一实现位置是 `PresentationMap`（见第 3 节）。
+权威：本文件是 Windows 设置结构（入口、分组、主副位置规则、依赖规则和暂不支持的设置清单）的权威依据。
+界面显示名称和说明的准确措辞以 fusion-windows 的 `PresentationMap` 为准，仅在代码中修改措辞时无需更新本文件。
 
 ## 1. 依据
 
@@ -26,7 +25,8 @@
 5. 不可用的两种处理：
    - 暂时不可用（取决于另一个设置，如关闭联想时的联想数量）：显示但灰掉，写明原因；
    - 本版本不提供的功能（组件未打包、输入路径收不到）：不在各页显示，统一列在
-     “关于 → 本版本暂不支持的设置”，写明原因。
+     “关于 → 本版本暂不支持的设置”，写明原因。按键限制包括 Ctrl/Alt/Win 组合和单按其他修饰键，
+     单按 Shift 的中英文切换受支持。详见[使用指南](windows-daily-use.md#lone-shift)。
 6. 同一选项可以出现在多处（owner 2026-12-05 确认的四条规则）：
    1. 每个选项有且只有一个**主位置**，完整说明写在这里；
    2. 可以有至多两处**副位置**，只放在用户自然会找的地方（功能旁、快捷键总表），
@@ -42,9 +42,9 @@
   （入口、分组、顺序、可选的简短说明）、显示形式（普通、勾选式组合、二级页、仅状态）、
   依赖条件（何时灰掉及原因文字）。
 - 所有页面使用 0.1.1 引入的“设置行”控件；高级区与二级页使用同一控件的展开/导航形式。
-- 勾选式快捷键（翻页、选第二三个候选）是同一按键列表的另一种编辑方式：勾选 = 列表中
-  含有该组合；“自定义按键”展开区编辑同一列表。只提供不带 Ctrl/Alt/Win、非纯修饰键的组合
-  （当前 TSF 输入路径收不到修饰键组合与纯修饰键）。
+- 勾选式快捷键（中英文切换、翻页、选第二三个候选）与“自定义按键”展开区编辑同一份列表。
+  列表含有预设的全部按键时勾选。勾选时添加缺少的按键，取消勾选时仅移除预设按键，保留其余按键及顺序。
+  Ctrl/Alt/Win 组合与单按其他修饰键暂不支持。单按 Shift 的中英文切换受支持，详见[使用指南](windows-daily-use.md#lone-shift)。
 - 未登记在 `PresentationMap` 的新选项仍可见：显示在其所属入口的“高级 → 其他设置”。
 
 ## 4. 入口与选项去处
@@ -111,7 +111,7 @@
 |---|---|---|---|---|
 | 说明 | 功能介绍与示例 | — | — | 出现候选后按触发键，再输入辅助码收窄候选。 |
 | 辅助筛选 | 筛选方式 | `AuxiliaryFilter` | **主** | 关闭 / 笔画 / 墨奇。 |
-| 辅助筛选 | 触发键 | `FilterByStroke` | **主**（副在快捷键） | 选“关闭”时灰掉：“选择筛选方式后可用”。 |
+| 辅助筛选 | 辅助筛选触发键 | `FilterByStroke` | **主**（副在快捷键） | 选“关闭”时灰掉：“选择筛选方式后可用”。 |
 
 ### 4.5 词库（用哪些词、怎么学）
 
@@ -130,7 +130,7 @@
 
 | 分组 | 显示名称 | 配置 | 位置 | 说明文字 |
 |---|---|---|---|---|
-| 快捷短语 | 触发键 | `QuickPhraseKey` | **主**（副在快捷键） | |
+| 快捷短语 | 快捷短语触发键 | `QuickPhraseKey` | **主**（副在快捷键） | |
 | 快捷短语 | 用 v 触发 | `VAsQuickphrase` | **主** | |
 | 快捷短语（高级） | 触发规则 | `QuickPhraseTriggerRegex` | **主** | 每行一条正则表达式。 |
 | 快捷短语 | 编辑快捷短语 | `QuickPhrase` 外部工具 | 仅状态 | Windows 编辑器尚未提供。 |
@@ -141,15 +141,17 @@
 
 | 分组 | 显示名称 | 配置 | 位置 | 说明文字 |
 |---|---|---|---|---|
-| 说明 | 当前限制 | — | — | 带 Ctrl/Alt/Win 的组合与单按修饰键暂不支持（只写一次）。 |
-| 翻页（勾选） | 减号等号 / 左右中括号 / 逗号句号 / Tab 与 Shift+Tab | `PrevPage` + `NextPage` | **主** | 勾选即把这一对加入翻页键。（Shift+Tab 含修饰键，若当前路径收不到则不列出。） |
+| 中英文切换（勾选） | 使用 Shift | `Hotkey/AltTriggerKeys`（`Shift_L`） | **主** | 单按左 Shift 在中文和英文输入之间切换。详见[使用指南](windows-daily-use.md#lone-shift)。 |
+| 说明 | 当前限制 | — | — | Ctrl/Alt/Win 组合与单按其他修饰键暂不支持，单按 Shift 的中英文切换受支持。 |
+| 翻页（勾选） | 减号等号 / 左右中括号 / 逗号句号 / Tab 与 Shift+Tab | `PrevPage` + `NextPage` | **主** | 勾选即把这一对加入翻页键。 |
 | 选第二、三个候选（勾选） | 分号、引号 | `SecondCandidate` + `ThirdCandidate` | **主** | |
 | 功能键 | 辅助筛选触发键 | `FilterByStroke` | 副 | 也可在“辅助筛选”中设置。 |
 | 功能键 | 快捷短语触发键 | `QuickPhraseKey` | 副 | 也可在“短语与符号”中设置。 |
 | 功能键 | 忘记词语 | `ForgetWord` | 副 | 也可在“词库 → 自学习”中设置。 |
 | 切换输入法 | 切换输入法 | `Hotkey/TriggerKeys` | **主** | |
 | 自定义按键（展开） | 翻页、选候选、候选导航、原样上屏、以词定字 | `PrevPage` `NextPage` `PrevCandidate` `NextCandidate` `CurrentCandidate` `SecondCandidate` `ThirdCandidate` `CommitRawInput` `ChooseCharFromPhrase` `ChooseLastCharFromPhrase` `BackSpaceToUnselect` | 翻页/选候选为副，其余**主** | 自由录入完整按键列表；与上方勾选同步。 |
-| 自定义按键（展开） | 其他系统快捷键 | `Hotkey/AltTriggerKeys` `Hotkey/ActivateKeys` `Hotkey/DeactivateKeys` `Hotkey/ConsumeRedundantActivateKeys` `Hotkey/Enumerate*` `Hotkey/TogglePreedit` `Hotkey/ModifierOnlyKeyTimeout` | **主** | 大白话名称；“回退翻页”四项（`Hotkey/PrevPage` 等）说明为“其他候选列表的翻页键”。 |
+| 自定义按键（展开） | 使用 Shift | `Hotkey/AltTriggerKeys` | 副 | 编辑中英文切换的完整按键列表，与“使用 Shift”勾选框同步。 |
+| 自定义按键（展开） | 其他系统快捷键 | `Hotkey/ActivateKeys` `Hotkey/DeactivateKeys` `Hotkey/ConsumeRedundantActivateKeys` `Hotkey/Enumerate*` `Hotkey/TogglePreedit` `Hotkey/ModifierOnlyKeyTimeout` | **主** | 大白话名称；“回退翻页”四项（`Hotkey/PrevPage` 等）说明为“其他候选列表的翻页键”。 |
 
 ### 4.8 关于
 
@@ -157,7 +159,7 @@
 |---|---|
 | 版本 | 版本号（含构建标识）、输入法后台连接状态（“已连接 / 未连接”） |
 | 诊断 | 本次运行的诊断记录；技术信息（端点、incarnation 等） |
-| 本版本暂不支持的设置 | 切换时的输入法提示 4 项（`Behavior/ShowInputMethodInformation`、`showInputMethodInformationWhenFocusIn`、`CompactInputMethodInformation`、`ShowFirstInputMethodInformation`：未打包 notifications 组件）；简繁转换（未打包 chttrans）；云拼音；搜狗 .scel 导入；带修饰键的快捷键与纯修饰键（TSF 路径限制）；快捷短语、自定义短语编辑器（尚未提供，“短语与符号”页同步显示状态） |
+| 本版本暂不支持的设置 | 切换时的输入法提示 4 项（`Behavior/ShowInputMethodInformation`、`showInputMethodInformationWhenFocusIn`、`CompactInputMethodInformation`、`ShowFirstInputMethodInformation`：未打包 notifications 组件）；简繁转换（未打包 chttrans）；云拼音；搜狗 .scel 导入；Ctrl/Alt/Win 组合与单按其他修饰键（Windows 输入路径限制，单按 Shift 的中英文切换受支持，见[使用指南](windows-daily-use.md#lone-shift)）；快捷短语、自定义短语编辑器（尚未提供，“短语与符号”页同步显示状态） |
 
 ## 5. 不在本次范围
 

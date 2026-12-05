@@ -815,7 +815,7 @@ No daily report is required, and no feedback is needed for a day without problem
   `Ctrl`/`Alt`/`Win` combination to the engine, and a lone modifier only as the 临时切换输入法 binding below, `Ctrl+Space`
   is Windows input switching, there is no Fcitx panel, and the
   Windows input-scope policy applies first) — the page says so in one sentence. `Shift`+`Return` commits raw input only
-  because the Pinyin `CommitRawInput` option lists it. **A lone `Shift` is the "temporarily switch input method" key.** That
+  because the Pinyin `CommitRawInput` option lists it. <a id="lone-shift"></a>**A lone `Shift` is the "temporarily switch input method" key.** That
   is the official setting "系统快捷键 → 临时切换输入法" (`Hotkey/AltTriggerKeys`, `Shift_L` unless you change it): tap it
   once and the keys go to the application — English, nothing composed — and tap it again and you are back in the input
   method you were using, Shuangpin or Pinyin, without changing any scheme. It is not a way to rotate between schemes and
