@@ -77,7 +77,7 @@ It does not start a second engine, restart the Host, or register anything. If th
 stays usable; if it disconnects, times out or refuses the settings API version, the operation is reported as unsuccessful
 rather than as done.
 
-**The five pages.**
+**The five pages in 0.1.1.** The [0.2.0 settings design record](windows-settings-ia.md) describes the eight-entry layout planned for the next release.
 
 - **输入方式** — the ordered list of methods, with the first entry marked **当前** because that is the method a bound
   context follows. **上移 / 下移** reorder, **移除** leaves the group, and **添加** takes a method from the available list.
