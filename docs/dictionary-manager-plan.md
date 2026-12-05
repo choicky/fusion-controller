@@ -8,6 +8,10 @@
 
 > 本文是早期 Phase 5 的词库研究、构建、审计与发布方案落档。Android 与 Windows 词库管理器及目录发布均已落地，当前状态与钉点见 [`docs/ROADMAP.md`](ROADMAP.md#shared-engine-pin-set)。
 
+## 当前目录安装规则
+
+<a id="catalog-install-policy"></a>The cross-line dictionary rule is that a catalog download installs disabled, an update keeps the current enabled state, and a manual import is enabled. A downloaded dictionary must not change candidates before the user confirms enabling it, and installing disabled also prevents several large general dictionaries from loading at once ([M1 measurement](dictionary-v1.2.0-measurement.md#m1b--single-process-load-time-and-rss)). Windows follows this rule from `v0.1.0` (R63). Android follows this rule since `v0.1.3-fusion.17`.
+
 ## 1. 目标与边界
 
 词库负责词语、读音、词频/权重和候选排序；MoQi 码表只负责辅助筛选，不能把词库更新与用户输入历史上传绑定。方案优先复用 LibIME 的 `pinyindict` 格式、编译器、运行时和用户学习能力，不重新实现拼音解码或候选排序器。
