@@ -1,6 +1,6 @@
 # Windows 设置程序信息架构（菜单梳理）
 
-状态：owner 于 2026-12-05 确认设计。实施与验收状态见 [R65](windows-stage6-plan.md#r65)。
+状态：owner 于 2026-12-05 确认 [R65](windows-stage6-plan.md#r65) 的设置结构。后续短语编辑器的设计与状态见 §4.6。
 适用：Windows 线（fusion-windows 的 FusionSettings.App / FusionSettings.Core）。
 权威：本文件是 Windows 设置结构（入口、分组、主副位置规则、依赖规则和暂不支持的设置清单）的权威依据。
 界面显示名称和说明的准确措辞以 fusion-windows 的 `PresentationMap` 为准，仅在代码中修改措辞时无需更新本文件。
@@ -26,7 +26,8 @@
    - 暂时不可用（取决于另一个设置，如关闭联想时的联想数量）：显示但灰掉，写明原因；
    - 本版本不提供的功能（组件未打包、输入路径收不到）：不在各页显示，统一列在
      “关于 → 本版本暂不支持的设置”，写明原因。按键限制包括 Ctrl/Alt/Win 组合和单按其他修饰键，
-     单按 Shift 的中英文切换受支持。详见[使用指南](windows-daily-use.md#lone-shift)。
+     单按 Shift 的中英文切换受支持。已规划的短语编辑器在其主入口保留状态行，见 §4.6。
+     按键送达详见[使用指南](windows-daily-use.md#lone-shift)。
 6. 同一选项可以出现在多处（owner 2026-12-05 确认的四条规则）：
    1. 每个选项有且只有一个**主位置**，完整说明写在这里；
    2. 可以有至多两处**副位置**，只放在用户自然会找的地方（功能旁、快捷键总表），
@@ -134,9 +135,92 @@
 | 快捷短语 | 快捷短语触发键 | `QuickPhraseKey` | **主**（副在快捷键） | |
 | 快捷短语 | 用 v 触发 | `VAsQuickphrase` | **主** | |
 | 快捷短语（高级） | 触发规则 | `QuickPhraseTriggerRegex` | **主** | 每行一条正则表达式。 |
-| 快捷短语 | 编辑快捷短语 | `QuickPhrase` 外部工具 | 仅状态 | Windows 编辑器尚未提供。 |
-| 自定义短语 | 编辑自定义短语 | `CustomPhrase` 外部工具 | 仅状态 | 相当于其他输入法的“常用语”；Windows 编辑器尚未提供，提供后在此编辑。 |
+| 快捷短语 | 编辑快捷短语 | `QuickPhrase` 外部入口 | 仅状态 | Windows 编辑器已列入 [R67](windows-stage6-plan.md#r67) 计划。 |
+| 自定义短语 | 编辑自定义短语 | `CustomPhrase` 外部入口对应的 Host 短语操作 | **主**（R66 二级页） | 编辑常用语。R66 发布前显示计划状态。 |
 | 标点 | 标点映射 | 现有标点映射编辑页 | **主** | 编辑中文标点的对应关系。 |
+
+#### R66 自定义短语编辑器（待 owner 批准）
+
+**页面。** 每行显示输入码（key）、顺序（order）、短语内容（value）和启用状态（enabled）。
+支持新增、编辑、删除和切换启用状态。内容用多行编辑框。停用项留在列表内，取消勾选“启用”并显示“已停用”，仍可编辑。
+顺序列显示正整数，符号由启用状态决定。更改进入窗口的保存与放弃流程。加载失败、写入冲突或遇到未完成的输入时，
+在页内说明原因并保留草稿。冲突时提供“重新加载”，读取新基线前由用户确认如何处理未保存的编辑。
+
+**上游格式与复用。** Host 使用钉点中的 `CustomPhraseDict` 公开 C++ 方法
+`load(stream, true)`、`foreach`、`addPhrase` 和 `save`。库已随静态 `pinyin.lib` 链入 Host，
+Windows 构建只需从同一钉点暂存该库对应的声明头 `customphrase.h`，与现有标点头的暂存方式相同。
+文件记录为 `key,order=value`，输入码只用 ASCII 字母，顺序非零，负值表示停用。
+上游支持引号转义和多行值。Qt 顺序控件的上限是 100，Windows 允许上游解析器可读的完整正顺序范围
+（1 至有符号 32 位整数上限），编辑已有文件时可保留大于 100 的合法顺序。
+Host 校验字段的基本约束和 UTF-8，用 `addPhrase` 构造字典并 `save`，
+再用 `load(stream, true)` 和 `foreach` 核对序列化结果与提交的行。按上游排序比较，保留同键同顺序条目的相对顺序和重复条数。
+上游读取会跳过部分无法识别的内容，保存会重写为规范格式。Host 若发现加载的用户原文与规范序列化不同，
+先提示重写可能影响注释、排版或被跳过的内容，由用户选择是否保存。
+[钉点头文件](https://github.com/choicky/fcitx5-chinese-addons/blob/051c59475a6d74837ac454b5d6be8410da822146/im/pinyin/customphrase.h#L48-L72) ·
+[语法与读取](https://github.com/choicky/fcitx5-chinese-addons/blob/051c59475a6d74837ac454b5d6be8410da822146/im/pinyin/customphrase.cpp#L75-L132) ·
+[多行与停用项](https://github.com/choicky/fcitx5-chinese-addons/blob/051c59475a6d74837ac454b5d6be8410da822146/im/pinyin/customphrase.cpp#L390-L458) ·
+[Qt 顺序控件](https://github.com/fcitx/fcitx5-chinese-addons/blob/b3f3e7710f4a7f76361399833075c3a8f185590d/gui/customphraseeditor/customphraseeditor.cpp#L38-L45) ·
+[Windows 已链接的 addon](https://github.com/choicky/fusion-windows/blob/130b2e9680c075b1dc23c9429b9d0f5bddc698e8/cmake/FcitxBackend.cmake#L32-L38) ·
+[已有头文件暂存](https://github.com/choicky/fusion-windows/blob/130b2e9680c075b1dc23c9429b9d0f5bddc698e8/tools/fcitx/build-native.ps1#L154-L165)。
+
+**读取与保存。**
+
+1. Host 按 `StandardPaths::PkgData` 优先级读取首个 `pinyin/customphrase`，Windows 包未提供默认文件。
+   读取缺失时返回空列表，读失败时报告错误。保存目标由 Host 固定为
+   `userDirectory(PkgData)/pinyin/customphrase`。系统或安装路径只读，有系统回退时首次保存创建用户覆盖文件。
+   不能确认用户目标时拒绝写入。加载响应携带用户文件原始字节的 SHA-256（使用 Windows 自带的 CNG），区分缺失与空文件。
+   Core 原样保留修订标记，保存时回传。用户文件缺失而有系统回退时，修订标记也含有效来源的标识和散列。
+   [Windows 路径优先级](https://github.com/fcitx/fcitx5/blob/a7f2528773ebfec98a20c49b6eea2333110b1c88/src/lib/fcitx-utils/standardpaths_p_win.cpp#L267-L287) ·
+   [Pinyin 读取](https://github.com/choicky/fcitx5-chinese-addons/blob/051c59475a6d74837ac454b5d6be8410da822146/im/pinyin/pinyin.cpp#L1223-L1238) ·
+   [打包的数据来源](https://github.com/choicky/fusion-windows/blob/130b2e9680c075b1dc23c9429b9d0f5bddc698e8/tools/fcitx/build-native.ps1#L154-L190)。
+2. Pinyin 能在输入中置顶或移除短语并保存。每次编辑器加载由一个 Host 事件循环回调读文件、算散列并解析同一份字节。
+   保存时，沿用词库操作的 `invoke_settings` 调度，在**同一个**事件循环回调内检查组合态、读取当前文件并比对修订标记、
+   校验提交、执行原子替换并重载。该回调与同一 Host 的 Pinyin 写入及其他 Settings 写入串行。
+   有 preedit 或未处理的严格顺序事件时先返回 `Busy`，用户文件保持原样。文件自加载后被创建、修改或删除时返回
+   `Conflict` 并请用户重读，旧草稿不得覆盖新文件。每次尝试替换前重新比对该修订标记，覆盖有界等待期间
+   已发生的外部改动。外部进程在最后一次比对与替换之间写入时，Host 事件循环无法为它串行化。
+   [Pinyin 写入调用](https://github.com/choicky/fcitx5-chinese-addons/blob/051c59475a6d74837ac454b5d6be8410da822146/im/pinyin/pinyin.cpp#L2095-L2127) ·
+   [词库回调](https://github.com/choicky/fusion-windows/blob/130b2e9680c075b1dc23c9429b9d0f5bddc698e8/src/fcitx/backend.cpp#L1704-L1726) ·
+   [组合态门](https://github.com/choicky/fusion-windows/blob/130b2e9680c075b1dc23c9429b9d0f5bddc698e8/src/fcitx/backend.cpp#L1831-L1851)。
+3. 往返校验通过后才准备同目录临时文件，检查写入和关闭结果，先确认 Pinyin addon 可用，再复用词库的
+   `MoveFileExW` 有界等待路径做原子替换。必要时在 `src/fcitx` 提取通用替换逻辑，保留词库调用方的行为。
+   保存前同时检查规范化响应能否在载荷上界内编码。校验、写入、锁超时或替换失败均保留原用户文件。
+   替换成功后在该回调中调用
+   `setSubConfig("customphrase", RawConfig{})`，对应 `fcitx://config/addon/pinyin/customphrase`。
+   上游调用返回 `void`，成功提交表示文件已替换且已调用重载，响应返回落盘的行和新修订标记。
+   提交后若结果无法确认，沿用 `Indeterminate` 语义，客户端重读对账，避免自动重复写入。
+   [有界替换](https://github.com/choicky/fusion-windows/blob/130b2e9680c075b1dc23c9429b9d0f5bddc698e8/src/fcitx/dictionary_file_ops.cpp#L11-L55) ·
+   [上游重载](https://github.com/choicky/fcitx5-chinese-addons/blob/051c59475a6d74837ac454b5d6be8410da822146/im/pinyin/pinyin.cpp#L2736-L2748) ·
+   [现有客户端写入结果契约](https://github.com/choicky/fusion-windows/blob/130b2e9680c075b1dc23c9429b9d0f5bddc698e8/src/settings-winui3/FusionSettings.Core/Client/SettingsClient.cs#L23-L37)。
+
+**[D072](windows-architecture.md) 分层。**
+
+- **后端与 Host**（`src/fcitx`、`src/host`）分别负责文件操作、格式校验和引擎重载，以及设置请求的路由。
+- **设置协议**（`include/fusion` 与 Core 的 IPC 编解码）新增读取和保存自定义短语的请求/响应，
+  只传有界的结构化行、修订标记及状态。`Conflict` 只用于新版短语请求。
+  `settings_api_version` 与 C# 的 `WireLimits.SettingsApiVersion` 从 3 同步升到 4。
+  沿用现有握手，v4 Settings 遇到 v3 Host 返回 `VersionMismatch` 并提示需要匹配的 Host，握手后无设置请求。
+  v4 Host 继续服务 v1–v3 Settings 的已有消息，新短语消息只在 v4 握手后可用。底层 `protocol_version` 保持原值。
+  [C++ 版本常量](https://github.com/choicky/fusion-windows/blob/130b2e9680c075b1dc23c9429b9d0f5bddc698e8/include/fusion/settings_protocol.hpp#L15-L30) ·
+  [C# 版本常量](https://github.com/choicky/fusion-windows/blob/130b2e9680c075b1dc23c9429b9d0f5bddc698e8/src/settings-winui3/FusionSettings.Core/Ipc/Wire.cs#L48-L65) ·
+  [Host 握手](https://github.com/choicky/fusion-windows/blob/130b2e9680c075b1dc23c9429b9d0f5bddc698e8/src/host/host_server.cpp#L578-L609)。
+- **Core**（`FusionSettings.Core`）管理结构化草稿、修订标记和保存结果。**App**（`FusionSettings.App`）
+  展示二级页及错误。C# 客户端只编解码协议数据，文件语法的解析和校验由 Host 使用引擎代码完成。
+  实现依赖自 App 向 Core、随协议到 Host，Host 依赖后端，后端依赖引擎。均使用现有顶层目录。
+
+**验证证据。** 在隔离 profile 上记录 Windows 实现 head、钉点、包标识和 SHA-256、每组实际检查数及结果。
+
+- 原生协议与 Core 互操作，覆盖边界及拒绝路径，检查两端版本常量一致。记录 v4/v4 读写、v4 Settings 对 v3 Host
+  的握手拒绝，以及 v1–v3 Settings 对 v4 Host 的既有配置、列表与词库请求（按对应版本的功能集）。
+- 用上下游可读的夹具覆盖启用与停用互切、停用值回读、引号与转义、多行值及顺序大于 100 的条目。
+  无效输入和超出载荷上界时保存被拒。记录各用例的回读值与文件存在状态。
+- 加载后由真实 Pinyin 置顶或移除短语，让 Settings 旧草稿保存得到 `Conflict`。记录拒绝前后新版本文件 SHA-256 相同。
+  用两个编辑会话验证过期修订被拒，并覆盖缺失用户文件在另一会话创建的情形。用含系统回退文件的夹具记录
+  创建用户覆盖文件前后系统文件的 SHA-256。
+- 在有组合态时保存，验证 `Busy`、无写入且草稿可重试。用允许读取、拒绝替换的句柄占用用户文件，
+  分别验证限时释放后成功、超出等待预算时原文件 SHA-256 不变，以及等待期间已被修改时返回 `Conflict`。
+  包内 Host 在同一进程中保存后，用真实应用输入验证新增或修改的短语上屏、
+  停用短语不再出现。记录前后 Host 进程身份及候选、提交结果。
 
 ### 4.7 快捷键（所有按键一处可查）
 
@@ -160,11 +244,10 @@
 |---|---|
 | 版本 | 版本号（含构建标识）、输入法后台连接状态（“已连接 / 未连接”） |
 | 诊断 | 本次运行的诊断记录；技术信息（端点、incarnation 等） |
-| 本版本暂不支持的设置 | 切换时的输入法提示 4 项（`Behavior/ShowInputMethodInformation`、`showInputMethodInformationWhenFocusIn`、`CompactInputMethodInformation`、`ShowFirstInputMethodInformation`：未打包 notifications 组件）；简繁转换（未打包 chttrans）；云拼音；搜狗 .scel 导入；Ctrl/Alt/Win 组合与单按其他修饰键（Windows 输入路径限制，单按 Shift 的中英文切换受支持，见[使用指南](windows-daily-use.md#lone-shift)）；快捷短语、自定义短语编辑器（尚未提供，“短语与符号”页同步显示状态） |
+| 本版本暂不支持的设置 | 切换时的输入法提示 4 项（`Behavior/ShowInputMethodInformation`、`showInputMethodInformationWhenFocusIn`、`CompactInputMethodInformation`、`ShowFirstInputMethodInformation`：未打包 notifications 组件）；简繁转换（未打包 chttrans）；云拼音；搜狗 .scel 导入；Ctrl/Alt/Win 组合与单按其他修饰键（Windows 输入路径限制，单按 Shift 的中英文切换受支持，见[使用指南](windows-daily-use.md#lone-shift)）；自定义短语编辑器（[R66](windows-stage6-plan.md#r66) 计划）；快捷短语编辑器（[R67](windows-stage6-plan.md#r67) 计划）。两个编辑器各自在发布后从本清单移除。 |
 
 ## 5. 不在本次范围
 
-- 自定义短语、快捷短语编辑器的实现（单独的功能任务）。
 - 改为“立即生效”模式（需先测量 Host 重载开销，另行决定）。
 - 与安卓版设置结构的完全对齐：本次只统一共用概念的名称（双拼方案、模糊拼音、词库、
   中英混输、快捷短语、辅助筛选）。
