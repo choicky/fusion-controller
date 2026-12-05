@@ -313,7 +313,7 @@ chinese-addons with `ENABLE_TOOLS=OFF` so it is not packaged, and the tool does 
 (`<sys/endian.h>`); libime exposes no conversion for that format, and no second parser was written. Text and `.dict` do not
 depend on it.
 
-<a id="catalog-install-policy"></a>The cross-line dictionary rule is that a catalog download installs disabled, an update keeps the current enabled state, and a manual import is enabled. A downloaded dictionary must not change candidates before the user confirms enabling it, and installing disabled also prevents several large general dictionaries from loading at once ([M1 measurement](dictionary-v1.2.0-measurement.md#m1b--single-process-load-time-and-rss)). Windows follows this rule from `v0.1.0` (R63). Android is pending. It currently installs a fresh catalog download enabled and reloads when the user leaves the page. The Android target is to install a fresh catalog download as `<id>.dict.disable`.
+<a id="catalog-install-policy"></a>The cross-line dictionary rule is that a catalog download installs disabled, an update keeps the current enabled state, and a manual import is enabled. A downloaded dictionary must not change candidates before the user confirms enabling it, and installing disabled also prevents several large general dictionaries from loading at once ([M1 measurement](dictionary-v1.2.0-measurement.md#m1b--single-process-load-time-and-rss)). Windows follows this rule from `v0.1.0` (R63). Android follows this rule since `v0.1.3-fusion.17`.
 
 With the fork's MoQi filter and mixed English input inside the Windows
 runtime, the remaining Windows work is user-facing, in this order: (1) an online
