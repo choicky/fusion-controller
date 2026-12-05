@@ -12,9 +12,9 @@
 
 <a id="catalog-install-policy"></a>The cross-line dictionary rule is that a catalog download installs disabled, an update keeps the current enabled state, and a manual import is enabled. A downloaded dictionary must not change candidates before the user confirms enabling it, and installing disabled also prevents several large general dictionaries from loading at once ([M1 measurement](dictionary-v1.2.0-measurement.md#m1b--single-process-load-time-and-rss)). Windows follows this rule from `v0.1.0` (R63). Android follows this rule since `v0.1.3-fusion.17`.
 
-## 下一版词库目录索引设计（提案，待 owner 决策）
+## 下一版词库目录索引设计（2026-12-06 已批准，尚未发布）
 
-<a id="catalog-index-next-design"></a>本节提议由 `choicky/fusion-dictionaries` 发布下一版共享词库目录索引（`index.json`），作为两条线的**分类使用建议及单条词库中文署名、改动说明、使用限制**的唯一文案来源。当前发布合同仍见 [v3 规范](https://github.com/choicky/fusion-dictionaries/blob/dictionary-v1.2.0/tools/dict-builder/INDEX_SCHEMA.md)，当前发布状态见 [ROADMAP](ROADMAP.md#shared-engine-pin-set)。以下字段、验收条件与迁移步骤均待 owner 决策。
+<a id="catalog-index-next-design"></a>本节是 owner 于 2026-12-06 批准的下一版共享词库目录索引设计。待 `choicky/fusion-dictionaries` 发布新版 `index.json` 并按 §3 登记后，新索引作为两条线的**分类使用建议及单条词库中文署名、改动说明、使用限制**的唯一文案来源。发布并登记前，推荐文案以 [M1(d)](dictionary-v1.2.0-measurement.md#authoritative-user-recommendation-wording-owner-decision-2026-12-05) 为准。当前发布合同见 [v3 规范](https://github.com/choicky/fusion-dictionaries/blob/dictionary-v1.2.0/tools/dict-builder/INDEX_SCHEMA.md)，当前发布状态见 [ROADMAP](ROADMAP.md#shared-engine-pin-set)。
 
 - **范围**：仅设计；本批次不发布新索引、不改动 Windows/Android 消费者代码、不改动共享引擎钉点（`fcitx5` / `LibIME` / `fcitx5-chinese-addons` 保持不变）、不修改 `docs/ROADMAP.md` 的 line-status 表。
 - **影响范围**：同时影响 Windows 线与 Android 线（共享目录数据）；两条线各自独立跟进、独立验证并各自记录 release note。
@@ -48,11 +48,11 @@
 
 ### 2. 新增字段设计与消费者展示映射
 
-提议从各线采用的新版 `index.json` 读取下列文案。各线在自己的跟进版本中移除本地副本。许可、来源修订及 `.NOTICE` / `.LICENSE` 仍按原有职责和完整性校验路径提供。
+各线从自己采用的新版 `index.json` 读取下列文案，并在各自的跟进版本中移除本地副本。许可、来源修订及 `.NOTICE` / `.LICENSE` 仍按原有职责和完整性校验路径提供。
 
 #### 2.1 顶层分类建议对象（`categories`）
 
-为新版发布提议必填的顶层 `categories` 对象。本版支持 `"general"` 与 `"proper_noun"`，两个键均必填，并须覆盖 `dictionaries[]` 的分类。
+新版索引的顶层 `categories` 对象为必填。本版支持 `"general"` 与 `"proper_noun"`，两个键均必填，并须覆盖 `dictionaries[]` 的分类。
 
 | 字段路径 | 类型 | 必填 | 长度上限（trim 后 Unicode 字符数） | 格式约束 | 消费者展示位置 |
 |---|---|---:|---|---|---|
@@ -64,7 +64,7 @@
 
 #### 2.2 单条词库中文署名、改动与限制字段（`dictionaries[]`）
 
-提议每条 `dictionaries[]` 记录提供三个必填中文字段，沿用 `display_name_zh` 命名方式。保留现有英文字段，供非中文 UI 使用。英文署名、改动说明及归一化规则继续进入独立 `.NOTICE`。
+每条 `dictionaries[]` 记录提供三个必填中文字段，沿用 `display_name_zh` 命名方式。保留现有英文字段，供非中文 UI 使用。英文署名、改动说明及归一化规则继续进入独立 `.NOTICE`。
 
 | 字段 | 类型 | 必填 | 长度上限（trim 后 Unicode 字符数） | 格式约束 | 消费者展示位置 |
 |---|---|---:|---|---|---|
@@ -81,11 +81,11 @@
   - 删除 `values/dictionary_ui_v2.xml` L7–L10 与 `values-zh-rCN/dictionary_ui_v2.xml` L7–L10 的 `dictionary_general_recommendation`，以及 `DictionaryPresentation.kt` L63–L78 的 `generalDictionaryNames()`；`DictionaryManagerUi.kt` 在 `CatalogGeneral` 与 `CatalogProperNoun` 分组标题下分别读取 `categories["general"]` / `categories["proper_noun"]` 的按 locale 选择的 `recommendation_*`。
   - `PinyinDictionaryFragment.kt` L327–L330 与 L552–L555 改用按 locale 选择的 `attribution*` / `modificationStatement*` / `limitations*`。确认两种语言的改动说明保留官方负值规则后，从目录详情、下载确认及两份字符串资源移除重复的 `dictionary_normalization_notice`。
 
-### 3. Schema 版本选择与迁移方案（待 owner 决策）
+### 3. Schema 版本与迁移方案
 
-两种方案都以新发布 tag 交付，现有 tag 的索引、载荷及校验信息原样保留。建议采用 **方案 B（`v4`）**，由 owner 决定。下表的解析器对照只讨论 JSON 读取行为。每条产品线实际跟进时须同时更新 tag、索引及校验值。
+owner 于 2026-12-06 选定 **方案 B（`fcitx5-moqi-dictionary-index-v4`）**。新版以新 tag 交付，现有 tag 的索引、载荷及校验信息原样保留。下表保留对方案 A 的评估，解析器对照仅涉及 JSON 读取行为。每条产品线实际跟进时须同时更新 tag、索引及校验值。
 
-| 维度 | 方案 A：`fcitx5-moqi-dictionary-index-v3` 增补 | 方案 B：`fcitx5-moqi-dictionary-index-v4`（推荐） |
+| 维度 | 方案 A：`fcitx5-moqi-dictionary-index-v3` 增补（已评估） | 方案 B：`fcitx5-moqi-dictionary-index-v4`（已选定） |
 |---|---|---|
 | `schema` 字符串 | 保持 `"fcitx5-moqi-dictionary-index-v3"` | 升级为 `"fcitx5-moqi-dictionary-index-v4"` |
 | 已发布客户端 | 继续按原 tag、索引与哈希使用 `dictionary-v1.2.0` | 同方案 A |
@@ -97,12 +97,12 @@
 #### `min_client_versions` 语义说明
 
 - **Windows**：`DictionaryCatalog.cs`（L84–L87、L188–L189）要求 `min_client_versions.windows` 为三段数字版本并可由 `Version.TryParse` 读取，目录加载时拒绝低于该值的 Windows 客户端。
-- **Android**：`PinyinDictionaryCatalog.kt`（L199–L203）读取非空白的 `min_client_versions.android`。`PinyinDictionaryFragment.kt`（L561–L569）在下载时调用 `baseCompatible`，由后者按 `.` 与 `-` 切分、取数字段逐位比较（`PinyinDictionaryCatalog.kt` L151–L167）。因此 `0.1.3-fusion.17` 与 `0.1.3.17` 都按 `[0, 1, 3, 17]` 比较。提议新版索引只写三段或四段数字，按发布版本冻结各线门槛并测试边界。
+- **Android**：`PinyinDictionaryCatalog.kt`（L199–L203）读取非空白的 `min_client_versions.android`。`PinyinDictionaryFragment.kt`（L561–L569）在下载时调用 `baseCompatible`，由后者按 `.` 与 `-` 切分、取数字段逐位比较（`PinyinDictionaryCatalog.kt` L151–L167）。因此 `0.1.3-fusion.17` 与 `0.1.3.17` 都按 `[0, 1, 3, 17]` 比较。新版索引的 Android 门槛只写三段或四段数字；发布时按 §6 确定具体值并测试边界。
 
 #### 迁移步骤与双线完成条件
 
-1. **先发布并登记共享数据。** 由 `choicky/fusion-dictionaries` 在 owner 确认 schema、门槛和文案后，按现有 tag 工作流发布新索引。随后先更新 Controller [ROADMAP「Shared engine pin set」](ROADMAP.md#shared-engine-pin-set) 的 **Shared data** 行，登记新 tag、索引 SHA-256、校验和及兼容性，完成后两条线才在各自仓库跟进（见 [AGENTS.md「修改边界」](../AGENTS.md#修改边界)）。
-   - 在登记时就地把 Shared data 行中指向 M1(d) 的现行文案引用改指新索引。将「For the next dictionary release」待办改为已发布的合同指针。`docs/dictionary-v1.2.0-measurement.md` M1(d) L170–L178 的原文作为 v1.2.0 证据保留，仅在该处标明原权威适用于该发布，并指向新索引。生产方同步在 `INDEX_SCHEMA.md` 与 builder README 原处协调现行合同，保留 v1.2.0 tag 的 v3 规范和发布资产。本文件 §1 的 v3 源码核对随提案保留为发布前基线，届时在本节开头指向已发布的合同。本文件开头的现行目录安装规则继续适用。
+1. **先发布并登记共享数据。** 由 `choicky/fusion-dictionaries` 在 owner 确定 §6 的发布参数后，按现有 tag 工作流发布新索引。随后先更新 Controller [ROADMAP「Shared engine pin set」](ROADMAP.md#shared-engine-pin-set) 的 **Shared data** 行，登记新 tag、索引 SHA-256、校验和及兼容性，完成后两条线才在各自仓库跟进（见 [AGENTS.md「修改边界」](../AGENTS.md#修改边界)）。
+   - 在登记时就地把 Shared data 行中指向 M1(d) 的现行文案引用改指新索引。将「For the next dictionary release」待办改为已发布的合同指针。`docs/dictionary-v1.2.0-measurement.md` M1(d) L170–L178 的原文作为 v1.2.0 证据保留，仅在该处标明原权威适用于该发布，并指向新索引。生产方同步在 `INDEX_SCHEMA.md` 与 builder README 原处协调现行合同，保留 v1.2.0 tag 的 v3 规范和发布资产。本文件 §1 的 v3 源码核对保留为发布前基线，届时在本设计开头指向已发布的合同。本文件开头的现行目录安装规则继续适用。
    - 如需沿用字节相同的 `.dict`，现有 `--carry-forward-dir` 会先重建并比对 LibIME 头部及解压 DATrie 的 SHA-256（`build.py` L116–L142、L325–L340）。当前发布 workflow 没有传入该参数。采用前须把已核验的旧载荷作为同一发布工作流两次构建的固定输入。
    - 暂时跟不上的线在自己的 line-status 行记录实际目录钉点、原因与目标。滞后期间各线仍按自己的实际钉点验证，一条线的结果不作为另一条线的证据。
 2. **各线独立跟进。** 以下两项没有先后依赖。每条线完成自己的验证并在自己的 release note 记录变更后，只更新自己在 ROADMAP 的 line-status 行（实际目录 tag、跟进版本和验证状态）。
@@ -127,46 +127,46 @@
    - 分开覆盖缺键、错类型、未知分类、非法哈希/来源/版本、空白/超长/控制字符文案、重复 ID、文件名不符及非正的大小或词条数。文案用例包含代理对表示的字符和长度边界。对照旧索引、适用 schema、新旧版本门槛和索引哈希失败的行为。
    - 发布 CI 复用结构和语义检查验证真实输出。两条线采用新目录时，分别在 `FusionSettings.Core.Tests` 与 `PinyinDictionaryCatalogTest` 中按同一 tag 和 SHA-256 固定共享用例，通过各自读取入口断言结构/语义错误及可见条目。Windows 断言加载时的版本门槛，Android 同时断言下载入口使用的版本门槛。
 
-### 5. 中文文案草案（仅基于公开记录，逐项待 owner 确认）
+### 5. 已批准的目录文案
 
-以下草案只采用已公开的测量、来源、转换规则和许可记录。原始通信及个人联系信息始终由 owner 私下保管。**每一项均标记为「待 owner 确认 / owner to confirm」，未经确认不进入待发布 manifest。**
+以下文案以已公开的测量、来源、转换规则和许可记录为依据，供新版索引发布时使用。原始通信及个人联系信息始终由 owner 私下保管。
 
 #### 5.1 分类建议文案（`categories`）
 
-| 分类与字段 | 草案文案 | 公开依据 | 状态 |
+| 分类与字段 | 已批准文案 | 公开依据 | 状态 |
 |---|---|---|---|
-| `general.recommendation_zh` | `通用词库（雾凇、白霜、万象、自定义拼音词库）建议只启用其中一个。同时启用多个通用词库会多占内存、拖慢加载，而候选几乎没有改善。` | `docs/dictionary-v1.2.0-measurement.md` M1(d) L176（通用词库部分） | 待 owner 确认 / owner to confirm |
-| `general.recommendation_en` | `Enable only one general dictionary (Rime Ice, Rime Frost, Wanxiang or CustomPinyinDictionary). Enabling several general dictionaries adds memory use and load time while barely changing candidates.` | `docs/dictionary-v1.2.0-measurement.md` M1(d) L177（通用词库部分） | 待 owner 确认 / owner to confirm |
-| `general.short_recommendation_zh` | `通用词库建议只启用一个。同时启用多个通用词库会多占内存、拖慢加载，候选几乎没有改善。` | `docs/dictionary-v1.2.0-measurement.md` M1(d) L176、L178 | 待 owner 确认 / owner to confirm |
-| `proper_noun.recommendation_zh` | `专有名词词库（中文维基）收录人名、地名、作品名等专有名词，可与一个通用词库同时启用，作为补充。` | `docs/dictionary-v1.2.0-measurement.md` M1(d) L176（专有名词部分） | 待 owner 确认 / owner to confirm |
-| `proper_noun.recommendation_en` | `zhwiki contains proper nouns such as people, places and works, and can be enabled alongside one general dictionary as a supplement.` | `docs/dictionary-v1.2.0-measurement.md` M1(d) L177（专有名词部分） | 待 owner 确认 / owner to confirm |
-| `proper_noun.short_recommendation_zh` | `收录人名、地名、作品名等专有名词，可与一个通用词库同时启用作为补充。` | `docs/dictionary-v1.2.0-measurement.md` M1(d) L176 | 待 owner 确认 / owner to confirm |
+| `general.recommendation_zh` | `通用词库（雾凇、白霜、万象、自定义拼音词库）建议只启用其中一个。同时启用多个通用词库会多占内存、拖慢加载，而候选几乎没有改善。` | `docs/dictionary-v1.2.0-measurement.md` M1(d) L176（通用词库部分） | owner 已确认（2026-12-06） |
+| `general.recommendation_en` | `Enable only one general dictionary (Rime Ice, Rime Frost, Wanxiang or CustomPinyinDictionary). Enabling several general dictionaries adds memory use and load time while barely changing candidates.` | `docs/dictionary-v1.2.0-measurement.md` M1(d) L177（通用词库部分） | owner 已确认（2026-12-06） |
+| `general.short_recommendation_zh` | `通用词库建议只启用一个。同时启用多个通用词库会多占内存、拖慢加载，候选几乎没有改善。` | `docs/dictionary-v1.2.0-measurement.md` M1(d) L176、L178 | owner 已确认（2026-12-06） |
+| `proper_noun.recommendation_zh` | `专有名词词库（中文维基）收录人名、地名、作品名等专有名词，可与一个通用词库同时启用，作为补充。` | `docs/dictionary-v1.2.0-measurement.md` M1(d) L176（专有名词部分） | owner 已确认（2026-12-06） |
+| `proper_noun.recommendation_en` | `zhwiki contains proper nouns such as people, places and works, and can be enabled alongside one general dictionary as a supplement.` | `docs/dictionary-v1.2.0-measurement.md` M1(d) L177（专有名词部分） | owner 已确认（2026-12-06） |
+| `proper_noun.short_recommendation_zh` | `收录人名、地名、作品名等专有名词，可与一个通用词库同时启用作为补充。` | `docs/dictionary-v1.2.0-measurement.md` M1(d) L176 | owner 已确认（2026-12-06） |
 
 #### 5.2 单条词库中文署名、改动说明与使用限制（`dictionaries[]`）
 
-| 词库 `id` | 字段 | 草案文案 | 公开依据 | 状态 |
+| 词库 `id` | 字段 | 已批准文案 | 公开依据 | 状态 |
 |---|---|---|---|---|
-| `rime-frost`（白霜） | `attribution_zh` | `Rime-Frost（白霜拼音）贡献者（gaboolic/rime-frost）；来源修订版本见上方固定提交记录。` | `manifest.json` L40、`THIRD_PARTY_LICENSES.md` L21/L101 | 待 owner 确认 / owner to confirm |
-| `rime-frost` | `modification_statement_zh` | `已从 Rime 词库格式转换为 Fcitx5/LibIME 格式并按官方基础词库归一化；词语和完整拼音均与官方词条一致且官方值为负时，保留该负值，其余词条权重置为 0。` | `manifest.json` L22/L41 | 待 owner 确认 / owner to confirm |
-| `rime-frost` | `limitations_zh` | `由固定版本的 Rime 源词库转换为 LibIME pinyindict 格式，不保留原 Rime 词频权重。` | `manifest.json` L22、L39 | 待 owner 确认 / owner to confirm |
-| `rime-wanxiang`（万象） | `attribution_zh` | `Rime-Wanxiang（万象拼音）贡献者（amzxyz/rime-wanxiang）；仅包含固定的 jichu 基础词表。` | `manifest.json` L60、`THIRD_PARTY_LICENSES.md` L22/L102 | 待 owner 确认 / owner to confirm |
-| `rime-wanxiang` | `modification_statement_zh` | `已从 Rime 词库格式转换为 Fcitx5/LibIME 格式并按官方基础词库归一化；词语和完整拼音均与官方词条一致且官方值为负时，保留该负值，其余词条权重置为 0。` | `manifest.json` L22/L61 | 待 owner 确认 / owner to confirm |
-| `rime-wanxiang` | `limitations_zh` | `仅收录固定提交中的 jichu 基础词表。` | `manifest.json` L59 | 待 owner 确认 / owner to confirm |
-| `custom-pinyin`（自定义拼音词库） | `attribution_zh` | `wuhgit/CustomPinyinDictionary；其上游 README 列出的第三方数据来源（含 FREEMDICT、Administrative-divisions-of-China、wgii、customs.gov.cn、国家统计局等）各自权利与署名继续适用。` | `manifest.json` L84、`THIRD_PARTY_LICENSES.md` L23/L103 | 待 owner 确认 / owner to confirm |
-| `custom-pinyin` | `modification_statement_zh` | `已为适配 Fcitx5/LibIME 转换并按官方基础词库归一化；词语和完整拼音均与官方词条一致且官方值为负时，保留该负值，其余词条权重置为 0。` | `manifest.json` L22、L85 | 待 owner 确认 / owner to confirm |
-| `custom-pinyin` | `limitations_zh` | `已按固定官方 LibIME 基础词库归一化；上游 README 所列第三方词源的各自署名与条款继续适用。` | `manifest.json` L83 | 待 owner 确认 / owner to confirm |
-| `zhwiki`（中文维基） | `attribution_zh` | `felixonmars/fcitx5-pinyin-zhwiki；词条数据派生自维基媒体（Wikimedia）转储，保留维基媒体署名、GFDL-1.3-or-later 与 CC-BY-SA-4.0 声明、适用使用条款及来源与修改说明。` | `manifest.json` L108、`THIRD_PARTY_LICENSES.md` L24/L89–L97/L104 | 待 owner 确认 / owner to confirm |
-| `zhwiki` | `modification_statement_zh` | `基于 fcitx5-pinyin-zhwiki / 维基媒体数据转换并按官方基础词库归一化以适配 Fcitx5/LibIME；词语和完整拼音均与官方词条一致且官方值为负时，保留该负值，其余词条权重置为 0。` | `manifest.json` L22/L109 | 待 owner 确认 / owner to confirm |
-| `zhwiki` | `limitations_zh` | `派生自维基媒体数据，受适用使用条款、例外规定、署名及相同方式共享（ShareAlike）与来源披露义务约束；主要用于人名、地名、作品名等专有名词补充。` | `manifest.json` L107、`dictionary-v1.2.0-measurement.md` M1(d) L159–L165 | 待 owner 确认 / owner to confirm |
-| `rime-ice`（雾凇） | `attribution_zh` | `Rime-Ice（雾凇拼音）贡献者（iDvel/rime-ice）；包含 8105、base、ext、tencent、others 词表，所引上游来源含维基词典、北语字频表、华宇野风系统词库、THUOCL、indiejoseph Gist、腾讯词向量及 rime-essay-simp（简化字八股文）。请保留雾凇及各上游数据来源署名，详见声明全文（NOTICE）。` | `manifest.json` L133/L135–L144、`THIRD_PARTY_LICENSES.md` L25/L105–L112 | 待 owner 确认 / owner to confirm |
-| `rime-ice` | `modification_statement_zh` | `通过固定版本 Librime（388911c5）从 Rime-Ice 固定提交（3aea6d36）物化词表后，转换为 Fcitx5/LibIME 格式并按官方基础词库归一化；词语和完整拼音均与官方词条一致且官方值为负时，保留该负值，其余词条权重置为 0。` | `manifest.json` L22/L134 | 待 owner 确认 / owner to confirm |
-| `rime-ice` | `limitations_zh` | `由固定版本 Librime（388911c5）物化后转换为 LibIME pinyindict 格式，不保留原 Rime 词频权重。所含词表及其来源见随发布提供的 NOTICE。` | `manifest.json` L22、L132–L144 | 待 owner 确认 / owner to confirm |
+| `rime-frost`（白霜） | `attribution_zh` | `Rime-Frost（白霜拼音）贡献者（gaboolic/rime-frost）；来源版本见声明全文（NOTICE）。` | `manifest.json` L40、`build.py` L99–L104、`THIRD_PARTY_LICENSES.md` L21/L101 | owner 已确认（2026-12-06） |
+| `rime-frost` | `modification_statement_zh` | `已从 Rime 词库格式转换为 Fcitx5/LibIME 格式并按官方基础词库归一化；词语和完整拼音均与官方词条一致且官方值为负时，保留该负值，其余词条权重置为 0。` | `manifest.json` L22/L41 | owner 已确认（2026-12-06） |
+| `rime-frost` | `limitations_zh` | `由固定版本的 Rime 源词库转换为 LibIME pinyindict 格式，不保留原 Rime 词频权重。` | `manifest.json` L22、L39 | owner 已确认（2026-12-06） |
+| `rime-wanxiang`（万象） | `attribution_zh` | `Rime-Wanxiang（万象拼音）贡献者（amzxyz/rime-wanxiang）；仅包含固定的 jichu 基础词表。` | `manifest.json` L60、`THIRD_PARTY_LICENSES.md` L22/L102 | owner 已确认（2026-12-06） |
+| `rime-wanxiang` | `modification_statement_zh` | `已从 Rime 词库格式转换为 Fcitx5/LibIME 格式并按官方基础词库归一化；词语和完整拼音均与官方词条一致且官方值为负时，保留该负值，其余词条权重置为 0。` | `manifest.json` L22/L61 | owner 已确认（2026-12-06） |
+| `rime-wanxiang` | `limitations_zh` | `仅收录固定提交中的 jichu 基础词表。` | `manifest.json` L59 | owner 已确认（2026-12-06） |
+| `custom-pinyin`（自定义拼音词库） | `attribution_zh` | `wuhgit/CustomPinyinDictionary；其上游 README 列出的第三方数据来源（含 FREEMDICT、Administrative-divisions-of-China、wgii、customs.gov.cn、国家统计局等）各自权利与署名继续适用。` | `manifest.json` L84、`THIRD_PARTY_LICENSES.md` L23/L103 | owner 已确认（2026-12-06） |
+| `custom-pinyin` | `modification_statement_zh` | `已为适配 Fcitx5/LibIME 转换并按官方基础词库归一化；词语和完整拼音均与官方词条一致且官方值为负时，保留该负值，其余词条权重置为 0。` | `manifest.json` L22、L85 | owner 已确认（2026-12-06） |
+| `custom-pinyin` | `limitations_zh` | `收录内容以上游固定版本为准；上游 README 所列第三方词源的署名与条款继续适用。` | `manifest.json` L74–L84、`THIRD_PARTY_LICENSES.md` L23/L103 | owner 已确认（2026-12-06） |
+| `zhwiki`（中文维基） | `attribution_zh` | `felixonmars/fcitx5-pinyin-zhwiki；词条数据派生自维基媒体（Wikimedia）转储，保留维基媒体署名、GFDL-1.3-or-later 与 CC-BY-SA-4.0 声明、适用使用条款及来源与修改说明。` | `manifest.json` L108、`THIRD_PARTY_LICENSES.md` L24/L89–L97/L104 | owner 已确认（2026-12-06） |
+| `zhwiki` | `modification_statement_zh` | `基于 fcitx5-pinyin-zhwiki / 维基媒体数据转换并按官方基础词库归一化以适配 Fcitx5/LibIME；词语和完整拼音均与官方词条一致且官方值为负时，保留该负值，其余词条权重置为 0。` | `manifest.json` L22/L109 | owner 已确认（2026-12-06） |
+| `zhwiki` | `limitations_zh` | `派生自维基媒体数据，受适用使用条款、例外规定、署名及相同方式共享（ShareAlike）与来源披露义务约束；主要用于人名、地名、作品名等专有名词补充。` | `manifest.json` L107、`dictionary-v1.2.0-measurement.md` M1(d) L159–L165 | owner 已确认（2026-12-06） |
+| `rime-ice`（雾凇） | `attribution_zh` | `Rime-Ice（雾凇拼音）贡献者（iDvel/rime-ice）；包含 8105、base、ext、tencent、others 词表，所引上游来源含维基词典、北语字频表、华宇野风系统词库、THUOCL、indiejoseph Gist、腾讯词向量及 rime-essay-simp（简化字八股文）。请保留雾凇及各上游数据来源署名，详见声明全文（NOTICE）。` | `manifest.json` L133/L135–L144、`THIRD_PARTY_LICENSES.md` L25/L105–L112 | owner 已确认（2026-12-06） |
+| `rime-ice` | `modification_statement_zh` | `通过固定版本 Librime（388911c5）从 Rime-Ice 固定提交（3aea6d36）物化词表后，转换为 Fcitx5/LibIME 格式并按官方基础词库归一化；词语和完整拼音均与官方词条一致且官方值为负时，保留该负值，其余词条权重置为 0。` | `manifest.json` L22/L134 | owner 已确认（2026-12-06） |
+| `rime-ice` | `limitations_zh` | `由固定版本 Librime（388911c5）物化后转换为 LibIME pinyindict 格式，不保留原 Rime 词频权重。所含词表及其来源见随发布提供的 NOTICE。` | `manifest.json` L22、L132–L144 | owner 已确认（2026-12-06） |
 
-### 6. 待 owner 决策事项
+### 6. Owner 决策记录（2026-12-06）
 
-1. **Schema 版本选择**：采用方案 A（`v3` 增补）还是方案 B（`v4`，推荐）。
-2. **全部中文文案确认**：逐项确认第 5 节表 5.1 与表 5.2 中的所有中（及配套英）文案措辞。
-3. **双线跟进节奏与目标版本**：分别确认 Windows 和 Android 的跟进时间、目标版本和 `min_client_versions`，并确认共享目录发布 tag。
+1. **Schema** 采用 §3 选定的方案 B。
+2. **发布文案** 采用 §5 已确认的全部中文文案及 §5.1 的英文推荐文案。
+3. **跟进目标** Windows 在下一次功能发布中与 R66 一并跟进（计划版本 `0.3.0`），Android 在下一次 `fusion` 发布中跟进。两条线各自推进。共享目录发布 tag 与 `min_client_versions.windows`、`min_client_versions.android` 的确切值由 owner 在共享目录发布时确定。
 
 ---
 
