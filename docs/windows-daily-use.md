@@ -6,23 +6,23 @@ This is the owner-facing guide for the Stage 6 WP7 daily-use period. The durable
 
 ## 1. Install, upgrade, uninstall
 
-**The installer is one EXE.** Download `fusion-<version>-setup.exe` and run it; nothing has to be unpacked first and
-nothing is downloaded while it installs — the whole product travels inside the EXE. It is owner-only and **unsigned**, so
+**The installer is one EXE.** Download `fusion-windows-<version>-setup.exe` and run it; nothing has to be unpacked first and
+nothing is downloaded while it installs — the whole product travels inside the EXE. It is an **unsigned** owner-test installer, so
 Windows shows the usual "unknown publisher" prompt, and it asks for administrator rights once because the persistent
 registration of the input-method component writes `HKLM`. The wizard is in Chinese, shows the version it is about to
 install, and reports what happened at the end.
 
 | step | what to do |
 |---|---|
-| install | run `fusion-<version>-setup.exe`, accept the elevation prompt, follow the wizard |
-| upgrade | run the newer `fusion-<version>-setup.exe`; it names the version already installed, then closes the tray, stops the running Host in order, installs the new version directory, re-registers the TIP, refreshes the logon tasks and starts the new Host and tray |
+| install | run `fusion-windows-<version>-setup.exe`, accept the elevation prompt, follow the wizard |
+| upgrade | run the newer `fusion-windows-<version>-setup.exe`; it names the version already installed, then closes the tray, stops the running Host in order, installs the new version directory, re-registers the TIP, refreshes the logon tasks and starts the new Host and tray |
 | same version again | run it again; it says this version is already installed and re-applies the install. Files whose SHA-256 already match are skipped, so nothing is rewritten |
 | uninstall, keeping user data | **设置 → 应用 → 已安装的应用 → Fusion 输入法 → 卸载** (or `C:\Program Files\Fcitx5 Fusion\uninstall.exe`), answering 否 to the user-data question |
 | uninstall, removing user data | the same uninstaller, answering 是 — it also deletes `%APPDATA%\Fcitx5` and `%LOCALAPPDATA%\Fcitx5` |
 
 The wizard runs the package's own `install.ps1` / `uninstall.ps1`; the progress page shows the same phase-by-phase output
 those scripts print, and both write a transcript to `%LOCALAPPDATA%\fusion-installer\`. The progress page ends with
-`清理临时安装文件…`, which deletes the payload the wizard unpacked (about 285 MB in 658 files) **before** the 完成 page
+`清理临时安装文件…`, which deletes the payload the wizard unpacked **before** the 完成 page
 appears, so 完成 closes the wizard instead of leaving it deleting files behind a page that already says the install
 finished. A failed install aborts the wizard with the exit code and that path instead of finishing as if it had worked, and
 re-running the EXE retries it from the start; a failed uninstall keeps the "已安装的应用" entry so it can be retried.
@@ -36,11 +36,10 @@ default reference to that file — and, as the paragraph above says, nothing on 
 entry, no registration. **The next attempt, `+3325514`, is the accepted installer build:** installing (over the
 zip-installed `0.0.0-winui3+43a832f`), Chinese input in Notepad, the "已安装的应用" entry with that version,
 uninstalling from it while keeping user data, and a reinstall that kept learning data and settings were all carried
-out and all passed. The build named in §7 is newer than it and is the one to install now.
+out and all passed. The [current installer](windows-stage6-plan.md#r65-package) is recorded in the R65 plan row.
 
-**The zip is the fallback, not the normal route.** Every version is also published as `fusion-<version>.zip` for the cases
-the EXE does not serve: a machine where an unsigned EXE may not run, a scripted or unattended install, and rolling back to
-an older version. Extract it and run `install.ps1` **elevated** (`-PackageDir <extracted folder>`, default is the script's
+**ZIP fallback.** The 0.2.0 pre-release publishes only the installer. If you have a local package ZIP for a scripted
+install or rollback, extract it and run `install.ps1` **elevated** (`-PackageDir <extracted folder>`, default is the script's
 own folder); run `uninstall.ps1` **elevated** from the installed version directory to remove it, with `-RemoveUserData` to
 delete the user data as well, and `-VerifyOnly` to check the manifest and hashes without changing anything. Two differences
 are worth knowing: a zip-based install does **not** create the "已安装的应用" entry, and a zip-based upgrade *after* an EXE
@@ -77,156 +76,118 @@ It does not start a second engine, restart the Host, or register anything. If th
 stays usable; if it disconnects, times out or refuses the settings API version, the operation is reported as unsuccessful
 rather than as done.
 
-**The five pages.**
+**The eight entries in 0.2.0.** See the [settings design record](windows-settings-ia.md) for where each option lives.
 
-- **输入方式** — the ordered list of methods, with the first entry marked **当前** because that is the method a bound
-  context follows. **上移 / 下移** reorder, **移除** leaves the group, and **添加** takes a method from the available list.
-  Removing an entry never deletes a method definition or learning data. The fallback method (`DefaultIM`) is shown but not
-  edited here. The 正在编辑 selector at the bottom chooses *which* method's settings you are editing — it does **not** switch
-  the active input method.
-- **按键** — one row per action, each holding the alternative bindings for it. Three tags are shown with **N 个更多** for the
-  rest; **编辑** reveals the per-tag **替换** and remove buttons; **添加按键** records a new binding (press the keys, **Esc**
-  cancels and changes nothing). **恢复默认** writes the Host's own default for that action into the draft — nothing reaches the
-  Host until Save. A binding this build cannot interpret is shown in italics and kept as it is, not replaced. A repeated or
-  cross-action binding is reported in a warning line and left alone: which one wins is the engine's business. The **，/。**
-  preset edits the same `PrevPage`/`NextPage` lists and asks whether to replace or extend them. **系统快捷键** and
-  **系统回退翻页** are separate sections: the first is the system's own shortcuts, the second is the core's fallback paging,
-  and neither is the Pinyin engine's paging keys. **辅助筛选** holds **辅助筛选触发键** — the keys that start filtering a
-  candidate list with 辅助码; whether that filtering is 笔画 or 墨奇 is chosen on 候选与输入, so the key has one home and
-  the page states which one it is.
-- **候选与输入** — the candidate window itself, then candidates, **英文候选与混输**, **辅助筛选**, preedit, learning,
-  模糊音, the Shuangpin-only fields, and 系统输入行为. The **候选窗口** section at the top holds **候选排列方向** — **竖排** (one candidate per row), **横排** (this
-  page's candidates on one row) or **自动卷轴** (below), shown in Chinese rather than as the stored
-  `Vertical`/`Horizontal`/`AutoScroll` — plus **候选字体** and
-  **字号（磅）** — 候选字体 is a searchable list of the fonts this Windows session has; opening it puts the font in
-  effect at the top **and marks that row — a tinted background and a short accent bar at its left edge**, so the list
-  starts at the current family instead of at "A" and says which one it is. The same mark, in the same place, is what
-  every other selection list in this window uses for the value in effect: the closed-set dropdowns (候选排列方向,
-  上屏方式, 候选字号 …) and the 拼音/双拼 selector draw it the same way, and it moves when the selection changes. The
-  mark follows what the control holds — an unsaved choice included — it is a row style rather than part of the name,
-  and opening any of these lists changes nothing. Any name the font list does not contain can still be typed — with a small preview of the candidate window's own typography and **恢复默认字体** to put both back to the
-  Host schema's defaults — and it now rebuilds the page so the two editors show the reset values straight away, not only the preview. They save with the same **保存** button as everything else — there is no separate apply — and they
-  take effect from the next candidate page, so the popup already on screen does not move under the pointer. A profile that
-  never touched them keeps the vertical list and the Microsoft YaHei UI look this product has always drawn, so upgrading
-  changes nothing. The size is in **points**, so the same setting stays the same physical size on a 150 % or 200 % display;
-  the list is the system's own font collection, so a name you pick is one the popup can draw, and a name that is *not*
-  installed is never rewritten on your behalf: the stored name stays, the row says Windows will substitute its default, and
-  missing characters are filled in by the system font linking. When an
-  input method asks for a particular direction for one list (quick phrase, Unicode and the input-method selector do), the
-  input method's choice wins over this setting. The 外部工具 section lists the upstream tools this package does not ship,
-  with the reason — except **词库管理**, which is implemented in this window and opens its own page (see below).
+- **输入** — Choose full Pinyin or a Shuangpin scheme and adjust how typing behaves. Open the Chinese **模糊拼音** subpage here.
+- **外观** — Set the candidate layout, font, size and number of candidates per page. The preview updates as you edit.
+- **中英混输** — Control English candidates and spacing in mixed Chinese–English text.
+- **辅助筛选** — Choose stroke or MoQi filtering and set the key that starts filtering candidates.
+- **词库** — Manage built-in and third-party dictionaries, import your own, and adjust learning.
+- **短语与符号** — Set the quick-phrase trigger and edit punctuation mappings. The phrase editor rows show what is available.
+- **快捷键** — Set the left Shift Chinese/English switch, paging and other bindings. Rows warn when Windows cannot deliver a binding.
+- **关于** — Check the version and Host connection, view diagnostics, and see which features this build does not support.
 
-  **自动卷轴** is the third arrangement, and it is about how much of the list is on screen at once rather than about a
-  direction. A new word starts on **one line**, exactly like 横排. The first time you press the configured "next page" key
-  the panel grows: each row is one page of candidates — the number of columns is the input method's own page size, so a
-  page of seven gives seven columns — and the rows you get are the rows your screen holds, up to five. A short screen simply
-  turns shorter pages (three visible rows page three at a time), so "next page" always means the next row you can see, and
-  the font is never shrunk to make more fit. From there each "next page" moves down **one row** and **keeps the column you
-  were on**; when the next page has fewer candidates than that, the highlight lands on its last candidate instead of jumping
-  back to the first. On the last row of what is on screen it moves to the first row of the next screenful, "previous page"
-  goes back the same way, into the last row of the previous screenful, and it stops at the ends instead of wrapping around.
-  **Each column is as wide as its own widest candidate**, so a page with one long candidate and single characters
-  beside it draws one wide column and narrow ones instead of widening all of them; the columns still line up from row
-  to row, and the widths are taken from every row of the scroll window so the grid does not shift while you move.
-  The **numbers** are drawn only on the row the keys act on — that row is the engine's current page — so pressing `3`
-  selects the candidate labelled 3 on that row and nothing else — and with no candidate list on screen a number key is
-  just a number, on the top row and on the keypad alike, instead of being claimed and dropped; the same holds for the
-  **symbols** — `/`, `-`, `+`, `=`, `@` and the keypad operators type through when the input method has nothing to do
-  with them, while the punctuation it does convert (`,`, `.`, `?` …) still comes out as `，` `。` `？`; the **mouse**
-  can click any visible row, and that candidate is what gets committed. **Left and right arrows** move the highlight between candidates in this window — the highlight is
-  the engine's own cursor — **space** commits the one it is on, and up/down keep the row navigation described above. At the
-  first or the last candidate the arrows stop instead of wrapping, and there the key goes back to the input method, which is
-  how the caret inside the pinyin string is moved; so editing what has been typed stays possible, and 竖排 and 横排 keep the
-  arrow keys they have always had. Type anything new, pick a partial candidate, or switch input method, and the panel is back to one
-  line. If an input method does not publish its pages (or asks for a particular direction itself), this setting simply
-  leaves its usual arrangement in place; and if the list cannot be read in full — a page whose candidates exceed what one
-  update may carry, or a list that refuses a candidate — the window stays the ordinary single row or column rather than
-  showing a grid with a hole in it.
+**自动卷轴** is the third arrangement, and it is about how much of the list is on screen at once rather than about a
+direction. A new word starts on **one line**, exactly like 横排. The first time you press the configured "next page" key
+the panel grows: each row is one page of candidates — the number of columns is the input method's own page size, so a
+page of seven gives seven columns — and the rows you get are the rows your screen holds, up to five. A short screen simply
+turns shorter pages (three visible rows page three at a time), so "next page" always means the next row you can see, and
+the font is never shrunk to make more fit. From there each "next page" moves down **one row** and **keeps the column you
+were on**; when the next page has fewer candidates than that, the highlight lands on its last candidate instead of jumping
+back to the first. On the last row of what is on screen it moves to the first row of the next screenful, "previous page"
+goes back the same way, into the last row of the previous screenful, and it stops at the ends instead of wrapping around.
+**Each column is as wide as its own widest candidate**, so a page with one long candidate and single characters
+beside it draws one wide column and narrow ones instead of widening all of them; the columns still line up from row
+to row, and the widths are taken from every row of the scroll window so the grid does not shift while you move.
+The **numbers** are drawn only on the row the keys act on — that row is the engine's current page — so pressing `3`
+selects the candidate labelled 3 on that row and nothing else — and with no candidate list on screen a number key is
+just a number, on the top row and on the keypad alike, instead of being claimed and dropped; the same holds for the
+**symbols** — `/`, `-`, `+`, `=`, `@` and the keypad operators type through when the input method has nothing to do
+with them, while the punctuation it does convert (`,`, `.`, `?` …) still comes out as `，` `。` `？`; the **mouse**
+can click any visible row, and that candidate is what gets committed. **Left and right arrows** move the highlight between candidates in this window — the highlight is
+the engine's own cursor — **space** commits the one it is on, and up/down keep the row navigation described above. At the
+first or the last candidate the arrows stop instead of wrapping, and there the key goes back to the input method, which is
+how the caret inside the pinyin string is moved; so editing what has been typed stays possible, and 竖排 and 横排 keep the
+arrow keys they have always had. Type anything new, pick a partial candidate, or switch input method, and the panel is back to one
+line. If an input method does not publish its pages (or asks for a particular direction itself), this setting simply
+leaves its usual arrangement in place; and if the list cannot be read in full — a page whose candidates exceed what one
+update may carry, or a list that refuses a candidate — the window stays the ordinary single row or column rather than
+showing a grid with a hole in it.
 
-  A candidate is drawn whole whenever it fits — one character, two characters and ordinary short words are no longer
-  shortened (an earlier build measured them one way and drew them another, so every 横排 cell lost a little text and the
-  full-text box never appeared for the case that needed it). A cell shows at most **eight characters' worth of
-  candidate text** — eight 汉字 measured in your candidate font, with the number (`1.`) and the cell's own padding
-  added on top rather than taken out of the eight — and only a candidate genuinely longer than that is shortened
-  with an ellipsis instead of widening the window past the screen. The eight belongs to the **cell**, not to the
-  column or the row: a candidate on an unnumbered row of the grid (the rows above and below the engine's own page)
-  gets the same eight, without the numbering allowance a numbered cell carries — hover it,
-  or leave the keyboard highlight on it, and the full text appears beside the panel. That popup never takes focus and never
-  changes what is selected, and what is committed is always the engine's own full string, not the shortened one. If the text
-  is taller than the box, the box scrolls: move the pointer *into* it — across the gap as well, since a pointer on its way
-  from the candidate to the box no longer dismisses it — then use the wheel and the end of the text is reachable, with a
-  scrollbar showing where you are. The box closes when the pointer leaves both the candidates and the box, and a pointer that
-  simply stops beside them leaves nothing behind. The box is placed in the largest space beside the panel that does not
-  overlap it, so a scrollable full-text box never covers the candidates; if no such space exists at all it is not shown
-  rather than shown over them. A text short enough to fit does not scroll and lets the pointer through, so it can never get in the
-  way of a click on a candidate. The panel itself opens below the caret and moves above it when there is no room, staying
-  inside the display's work area; moving the caret to another monitor re-measures for that monitor's scaling instead of
-  reusing the old size. A vertical list stays **one column**: when it is taller than the space it is given, the list keeps
-  the highlighted candidate in view and the rows before it as context, a shaded bar at the top or the bottom of the candidate
-  area shows that more candidates are hidden that way, and the paging keys walk the list one row at a time — no candidate is
-  dropped, the font is never shrunk, and the list never continues into a second column. **Implemented and verified in
-  isolation** (fusion-windows PR #36, head `ff3bd8f`: real-window geometry checks including the
-  continuous candidate → gap → box path, the measure-at-the-width-it-is-drawn check and the never-overlap-the-panel cases,
-  and 恢复默认字体 refreshing both font editors); **not yet verified in a real application**, and the non-default-DPI visual
-  check is still unobserved (`WM_DPICHANGED` is unit-tested only); owner acceptance is pending (plan R39). Three
-  arrangements are implemented in isolation and verified against the real engine and the real popup, and **not yet in a
-  real application**: 竖排 and 横排 are D088 (PR #33, documented in PR #56), the geometry, font, DPI and full-text work is
-  R39 (PR #36), and 自动卷轴 is R40 (PR #37: real-engine one-line → expansion, row and scroll-page steps with the column
-  kept, a click on another row committing that candidate). The check counts for each round are in the plan's round
-  paragraphs rather than repeated here. **Install the build this batch packages** — the package and single EXE named in
-  the plan's *State by level* table, not repeated here — before checking any of it: the version installed on this
-  machine predates it, and a settings window opened before that upgrade keeps showing the build it was started from —
-  and note that installing is not acceptance. The 自动卷轴 pass is
-  yours to make: select it, type a syllable, press the configured next-page once and check the panel grows, that the
-  numbers sit on the row the keys act on, that clicking another row commits that candidate, that a page with one long
-  candidate beside single characters draws one wide column instead of widening all of them (R42), and that a new word
-  starts on one line again.
-- **English and mixed Chinese–English candidates.** The [R59 entry](windows-stage6-plan.md#r59) links the rule's
-  single statement — the `classifyMixedPlacement` doc comment in the fork's `im/pinyin/mixed/placement.h` — and records
-  the checked cases. The narrowed English inventory offers curated words such as Mac and FOB. Type
-  woxiangmaiipho in full pinyin or woxdmlipho in Ziranma to bring 我想买iPhone into the first two entries.
-  **英文词汇 / Fusion 英文基础词库** (SpellEnabled, 词库管理 → 中英混合输入) controls the English and mixed candidate layer.
-  Full-pinyin letter candidates for leading i/u/v, such as I南特热水听 and I, come from the upstream
-  **小写时匹配字母** (LowerCaseMatchLetter) fuzzy-pinyin option. Turn that option off to hide those
-  letter candidates. **混输候选自动加空格** (MixedAutoSpacing, same group) adds a space between the Chinese and English
-  segments in a mixed candidate on commit when enabled. **辅助筛选方式** (`AuxiliaryFilter`, 候选与输入 →
-  辅助筛选) still defaults to 笔画: with a candidate list on screen press the auxiliary-filter key — **辅助筛选触发键**, bound
-  on the 按键 page in the same 辅助筛选 group — and the band above the candidates says `[Stroke Filtering]`. Set the option
-  to **墨奇** and the same key says `[MoQi Filtering]`; then type the two letters of a character’s 墨奇 code — `nz` for 好,
-  `rx` for 你 — and the list narrows to what that code names, with the first candidate committing. Both the table and the
-  English word list travel inside the package, so this works with no network. The English, 墨奇 and mixed candidates above
-  are verified on the real engine in isolation. **The owner reports the mixed-input fix passing the test it was given** —
-  双拼 mixed candidates on the first screen — and that is the whole confirmed scope: it is not an acceptance of 墨奇 inside
-  a running application, and it says nothing about the Android build.
-- **词库管理** — open the page from the left navigation or from 候选与输入 › 外部工具. Under **基础词库**, the Simplified Chinese base dictionary is required and the CJK 扩展 B switch controls the optional extension. The packaged English lexicon is under **中英混合输入**.
-  Under **第三方词库**, expand **许可证与来源** for the license, verified notice and source. Choose **下载** and confirm the license the first time. Use **暂停** to keep the partial download, **继续** to resume after reopening Settings, and **取消** to discard it. Use the row's switch to enable or disable an installed dictionary and **删除** to remove it after confirmation. **更新** replaces the catalog artifact when an update is available. See the [dictionary install policy](dictionary-manager-plan.md#catalog-install-policy).
-  Under **自行导入的词库**, **导入词库…** accepts one or more LibIME `.dict` or `.txt` files. Text dictionaries use `汉字 拼音 [权重]` per line, for example `墨珂 mo'ke 1000`. Import validates the file before placing it, and a same-name conflict asks whether to **覆盖** or **跳过**. If the input method is composing, finish or cancel the composition and retry. If it is still loading a dictionary, wait briefly and retry the import, update, or delete. The window's **重新加载** refreshes the list after files change outside Settings. 拼音 and 双拼 share the same dictionaries.
-- **关于与诊断** — version, endpoint, connection state, the known limits, and a technical trace.
+A candidate is drawn whole whenever it fits — one character, two characters and ordinary short words are no longer
+shortened (an earlier build measured them one way and drew them another, so every 横排 cell lost a little text and the
+full-text box never appeared for the case that needed it). A cell shows at most **eight characters' worth of
+candidate text** — eight 汉字 measured in your candidate font, with the number (`1.`) and the cell's own padding
+added on top rather than taken out of the eight — and only a candidate genuinely longer than that is shortened
+with an ellipsis instead of widening the window past the screen. The eight belongs to the **cell**, not to the
+column or the row: a candidate on an unnumbered row of the grid (the rows above and below the engine's own page)
+gets the same eight, without the numbering allowance a numbered cell carries — hover it,
+or leave the keyboard highlight on it, and the full text appears beside the panel. That popup never takes focus and never
+changes what is selected, and what is committed is always the engine's own full string, not the shortened one. If the text
+is taller than the box, the box scrolls: move the pointer *into* it — across the gap as well, since a pointer on its way
+from the candidate to the box no longer dismisses it — then use the wheel and the end of the text is reachable, with a
+scrollbar showing where you are. The box closes when the pointer leaves both the candidates and the box, and a pointer that
+simply stops beside them leaves nothing behind. The box is placed in the largest space beside the panel that does not
+overlap it, so a scrollable full-text box never covers the candidates; if no such space exists at all it is not shown
+rather than shown over them. A text short enough to fit does not scroll and lets the pointer through, so it can never get in the
+way of a click on a candidate. The panel itself opens below the caret and moves above it when there is no room, staying
+inside the display's work area; moving the caret to another monitor re-measures for that monitor's scaling instead of
+reusing the old size. A vertical list stays **one column**: when it is taller than the space it is given, the list keeps
+the highlighted candidate in view and the rows before it as context, a shaded bar at the top or the bottom of the candidate
+area shows that more candidates are hidden that way, and the paging keys walk the list one row at a time — no candidate is
+dropped, the font is never shrunk, and the list never continues into a second column. **Implemented and verified in
+isolation** (fusion-windows PR #36, head `ff3bd8f`: real-window geometry checks including the
+continuous candidate → gap → box path, the measure-at-the-width-it-is-drawn check and the never-overlap-the-panel cases,
+and 恢复默认字体 refreshing both font editors); **not yet verified in a real application**, and the non-default-DPI visual
+check is still unobserved (`WM_DPICHANGED` is unit-tested only); owner acceptance is pending (plan R39). Three
+arrangements are implemented in isolation and verified against the real engine and the real popup, and **not yet in a
+real application**: 竖排 and 横排 are D088 (PR #33, documented in PR #56), the geometry, font, DPI and full-text work is
+R39 (PR #36), and 自动卷轴 is R40 (PR #37: real-engine one-line → expansion, row and scroll-page steps with the column
+kept, a click on another row committing that candidate). The check counts for each round are in the plan's round
+paragraphs rather than repeated here. To check 自动卷轴 on 0.2.0, select it in 外观, type a syllable, then press the
+configured next-page key once. Check that the panel grows, numbers appear on the active row, and clicking another row
+commits that candidate. A long candidate should widen its own column (R42). A new word starts on one line again.
 
-**Saving.** Edits are held in a draft, one per underlying configuration: 拼音 and 双拼 share one because they are one
-configuration, and the global configuration has its own. The bar at the bottom always shows whether anything is pending.
-**保存** sends only what changed, one request per configuration, and reports each result separately — a refusal on one does
-not discard the other, and an unapplied edit stays in the draft. **放弃修改** throws the draft away. Closing the window with
-unsaved edits asks first. Changing pages never loses edits.
+**English and mixed Chinese–English candidates.** The [R59 entry](windows-stage6-plan.md#r59) links the rule's
+single statement — the `classifyMixedPlacement` doc comment in the fork's `im/pinyin/mixed/placement.h` — and records
+the checked cases. The narrowed English inventory offers curated words such as Mac and FOB. Type
+woxiangmaiipho in full pinyin or woxdmlipho in Ziranma to bring 我想买iPhone into the first two entries.
+**英文词汇** in **中英混输**, also available under **词库 → 中英混合输入**, controls English and mixed candidates.
+Full-pinyin letter candidates for leading i/u/v, such as I南特热水听 and I, come from the upstream
+**小写时匹配字母** option under **输入 → 模糊拼音**. Turn it off to hide those letter candidates.
+**中文与英文之间自动加空格** in **中英混输** adds a space between the Chinese and English segments when committing a
+mixed candidate. **筛选方式** under **辅助筛选** defaults to 笔画. With candidates on screen, press **辅助筛选触发键**,
+which you can edit in **辅助筛选** or **快捷键**, and the band above the candidates says `[Stroke Filtering]`. Set the option
+to **墨奇** and the same key says `[MoQi Filtering]`; then type the two letters of a character’s 墨奇 code — `nz` for 好,
+`rx` for 你 — and the list narrows to what that code names, with the first candidate committing. Both the table and the
+English word list travel inside the package, so this works with no network. The English, 墨奇 and mixed candidates above
+are verified on the real engine in isolation. **The owner reports the mixed-input fix passing the test it was given** —
+双拼 mixed candidates on the first screen — and that is the whole confirmed scope: it is not an acceptance of 墨奇 inside
+a running application, and it says nothing about the Android build.
+
+Under **第三方词库**, expand **许可证与来源** for the license, verified notice and source. Choose **下载** and confirm the license the first time. Use **暂停** to keep the partial download, **继续** to resume after reopening Settings, and **取消** to discard it. Use the row's switch to enable or disable an installed dictionary and **删除** to remove it after confirmation. **更新** replaces the catalog artifact when an update is available. See the [dictionary install policy](dictionary-manager-plan.md#catalog-install-policy).
+Under **自行导入的词库**, **导入词库…** accepts one or more LibIME `.dict` or `.txt` files. Text dictionaries use `汉字 拼音 [权重]` per line, for example `墨珂 mo'ke 1000`. Import validates the file before placing it, and a same-name conflict asks whether to **覆盖** or **跳过**. If the input method is composing, finish or cancel the composition and retry. If it is still loading a dictionary, wait briefly and retry the import, update, or delete. The window's **重新加载** refreshes the list after files change outside Settings. 拼音 and 双拼 share the same dictionaries.
+
+**Saving.** Edited rows show **未保存**. When the same setting appears in two places, the rows share the edit and the
+status bar counts it once in **有 N 项未保存**. Use **保存** once for the changes across pages. After a successful save the
+bar shows **已保存**. If part of a save is refused, the remaining edits stay in the draft and the details are in **关于**.
+**放弃修改** discards pending edits. Closing the window with unsaved edits asks first, and navigating keeps them.
 
 A save that changes nothing sends no request at all. Clearing every binding of an action, or emptying a rule list, is a
 change and saves like any other.
 
-**Saving while you are still typing.** You never have to finish a word twice. The **候选窗口** page (排列方向, 字体, 字号) and
-the **全局** page are written immediately: the panel already on screen keeps its size and place, and the new value is used from
-the next candidate page. The **拼音/双拼** configuration and the **输入方式列表** cannot be applied without ending the
-composition that is running — the input method's own setter clears its buffer, and reordering the list switches the method a
-context uses — so the Host refuses that save and says it wrote nothing. The window then does the waiting for you: the bar says
-`尚未保存，等待当前输入结束或 Host 空闲后自动重试`, keeps your edit, and submits it again by itself as soon as the word is
-finished. 停止等待 stops that; the edit then stays unsaved until you save again. Only a refusal is retried — a timeout, a
-dropped connection or an uncertain write is reported and left to you, and a page that already saved is not sent again.
+**Saving while you are still typing.** Layout, font and size in **外观**, and settings stored in the global configuration,
+can be saved during typing. The panel already on screen keeps its size and place until the next candidate page. Changes
+to the shared Pinyin/Shuangpin configuration or the input-method list in **输入 → 高级** wait for active composition
+to finish. The bar shows **等待后台空闲**, keeps your edits and retries the refused save after you commit or cancel.
+**停止等待** leaves those edits unsaved. A timeout, dropped connection or uncertain write requires your attention.
+A configuration that already saved is left alone.
 
 **Who the wait is waiting for, and why it no longer has to wait forever (R51).** The build the owner first ran could say it
-was waiting and nothing more, which left no window to go back and finish. From fusion-windows PR #56 the same bar also names
-the process: `等待：SearchHost.exe (pid 16772) 还有未完成的输入` when that application still holds a composition, and
-`… 还有未处理完的按键` when the Host is still working through its keystrokes; a process the Host cannot name is shown by
-pid alone. The identity comes from the pipe connection that bound that context, and nothing about what was typed travels
-with it — no preedit, no keys, no candidates. The **other half** of the report was that the wait had no end at all: on the
+was waiting and nothing more, which left no window to go back and finish. From fusion-windows PR #56 the Host reply
+identifies the application holding a composition or unfinished key events. Older Settings builds could show, for example,
+`等待：SearchHost.exe (pid 16772) 还有未完成的输入`. In 0.2.0 the status bar shows **等待后台空闲**.
+The identity comes from the pipe connection that bound the input context and carries only the process details. The **other half** of the report was that the wait had no end at all: on the
 owner's 2026-10-29 run the bar named Firefox for a composition the browser had already finished, and only closing Firefox
 released it. The reason is in the TIP — when the application ends a composition, the TIP recorded "the Host context must be
 reset" and the only thing that ever ran that note was the **next key in that document**; leave the field first and no such
@@ -234,16 +195,14 @@ key ever arrives. From PR #57 the TIP performs that reset as soon as it is allow
 document, so it only leaves the note and wakes its own message-only window), and the four doors a context leaves through —
 focus out, pop, teardown, deactivate — each run a note that is still armed, so **no context is left with a pending reset**,
 and each reset writes `BACKEND_RESET reason=… cid=… ok=…` in that process's TIP log. What still waits is a composition you
-are genuinely in the middle of: nothing here takes an application's composition away from it, so the bar keeps naming that
-process until you commit or cancel in that field — and pressing Esc there makes the pending save go through by itself.
+are genuinely in the middle of. Commit or cancel in that field to let the pending save go through.
 What focus by itself does is nothing more than that: **focus leaving a field is not the application ending the
-composition.** An application that keeps its preedit behind a lost focus keeps it — nothing is armed, no
-`BACKEND_RESET` line is written for that focus change, and a save that names that process is a save waiting for a real
-thing to end.
+composition.** An application that keeps its preedit behind a lost focus keeps it. No `BACKEND_RESET` line is written
+for that focus change, and the pending save still waits for that composition to end.
 
-**Both halves are on the machine now, and the owner's run of 2026-10-30 on `0.0.0-winui3+8c37702` (installed that day at
-11:40:32) is what says so.** The machine has since moved through `0.0.0-winui3+6d03ac1` (2026-11-01), `+a496c84` (2026-11-26) and
-`+6a571bb` (2026-11-29 afternoon) to the currently installed `0.0.0-winui3+02bdfdb`; all of them carry them. First test: a 双拼 syllable typed in Firefox and left
+**The owner verified both halves on 2026-10-30 on `0.0.0-winui3+8c37702` (installed that day at 11:40:32).**
+The later recorded builds `+6d03ac1` (2026-11-01), `+a496c84` (2026-11-26), `+6a571bb` (2026-11-29 afternoon) and
+`0.0.0-winui3+02bdfdb` also carried them. First test: a 双拼 syllable typed in Firefox and left
 uncommitted, focus then moved to another field, then the 按键 page saved — the save went through at once, the bar never
 said `等待`, and the next syllable typed back in that field was clean, so a wait no longer outlives an input the
 application ended; on the build before #57 the same sequence waited until that browser exited. The second test, in
@@ -274,15 +233,14 @@ retry keeps your pending edits; only an explicit reload discards them. A part of
 Host instead: if the input-method order changed elsewhere, a retry shows the Host's order rather than presenting the old one
 as an unsaved change you would later save back.
 
-**What the pages do not claim.** A binding stored here is a configuration value; whether that key reaches the engine depends
-on the input path. Combinations with Ctrl/Alt/Win, modifier-only keys and keypad Enter are not delivered on this path, so
-those bindings can be saved but will not fire. The 按键 page says so where it matters. The 关于与诊断 page repeats it.
+**Key delivery.** Shortcut rows warn when Windows cannot deliver a saved binding. **快捷键** links to the
+[Shift and modifier limits below](#lone-shift), and **关于** lists the unsupported settings.
 
 Packages before this one shipped the Qt client with a different layout (Pinyin/Shuangpin/Global pages and an apply-per-page
 button). This package does **not** contain it: the build has the Qt client switched off, so the only settings entry is the
 one described above, and going back to the Qt client means going back to an earlier package.
 
-See the [Windows packaging section in the fusion-windows README](https://github.com/choicky/fusion-windows/blob/v0.1.0/README.md#stage-6-wp4--packaging-and-lifecycle) for the version scheme. The current package is an owner-test artifact only. Implementation, isolated validation, packaging, owner installation and
+See the [Windows packaging section in the fusion-windows README](https://github.com/choicky/fusion-windows/blob/v0.2.0/README.md#stage-6-wp4--packaging-and-lifecycle) for the version scheme. The [0.2.0 pre-release](https://github.com/choicky/fusion-windows/releases/tag/v0.2.0) is the current owner-test package. Implementation, isolated validation, packaging, owner installation and
 owner acceptance are separate status claims, and this guide does not imply the last two.
 
 ## 3. Restarting the Host
@@ -639,7 +597,7 @@ No daily report is required, and no feedback is needed for a day without problem
   loads and libime ranks without it; the 5700X and 7700 worked only because that path exists there. **Workaround used:** copy
   the package's `lib\libime` to that exact path and restart the Host (learning data collected while the order was wrong was then
   discarded). **The R58 build removes the dependency** and loads the package's own `lib\libime\zh_CN.lm`; install the
-  [current build](windows-stage6-plan.md#r62-package) and follow the history reset and — only on the machine where
+  [current build](windows-stage6-plan.md#r65-package) and follow the history reset and — only on the machine where
   that workaround folder exists — the cleanup instruction in §1. See the [R58 row](windows-stage6-plan.md#r58).
 - **Typing can switch to English or stop producing text** (R54).
   In Excel and Notepad--, keys can do nothing at all. One application that has used many fields can
@@ -810,19 +768,16 @@ No daily report is required, and no feedback is needed for a day without problem
   Host. It also does not restart anything by itself: **Restart FusionHost** is always your action. Its first installed
   run, the fault balloon and the install/upgrade/uninstall handling are described in §5 "The Fusion tray", including what
   has not been observed yet.
-- **Fusion Settings changes less than the schema shows.** 全局设置 renders Fcitx's whole global schema, but the hotkey,
-  input-status/panel and password-field categories have no effect on this product (Fusion never gives a
-  `Ctrl`/`Alt`/`Win` combination to the engine, and a lone modifier only as the 临时切换输入法 binding below, `Ctrl+Space`
-  is Windows input switching, there is no Fcitx panel, and the
-  Windows input-scope policy applies first) — the page says so in one sentence. `Shift`+`Return` commits raw input only
-  because the Pinyin `CommitRawInput` option lists it. **A lone `Shift` is the "temporarily switch input method" key.** That
-  is the official setting "系统快捷键 → 临时切换输入法" (`Hotkey/AltTriggerKeys`, `Shift_L` unless you change it): tap it
+- **Windows shortcut limits.** Fusion does not deliver `Ctrl`/`Alt`/`Win` combinations or lone modifiers other than
+  Shift to the engine. The Windows input-scope policy still applies. `Shift`+`Return` commits raw input only because the
+  Pinyin `CommitRawInput` option lists it. <a id="lone-shift"></a>**A lone `Shift` is the "temporarily switch input method" key.**
+  In **快捷键 → 中英文切换**, **使用左 Shift** selects the default binding (`Hotkey/AltTriggerKeys`, `Shift_L`): tap it
   once and the keys go to the application — English, nothing composed — and tap it again and you are back in the input
   method you were using, Shuangpin or Pinyin, without changing any scheme. It is not a way to rotate between schemes and
   not the Windows input-method switch (`Win+Space`, or `Ctrl+Space` where Windows does it); those stay as they were.
   `Shift`+key combinations are ordinary text input and never toggle, a right `Shift` only does something if you bind the
   setting to it, and holding `Shift` down does not repeat the switch. **Implemented and verified against the engine in isolation,
-  not yet verified in a real application; owner acceptance is pending** (plan R38): install the [current build](windows-stage6-plan.md#r62-package),
+  not yet verified in a real application; owner acceptance is pending** (plan R38): install the [current build](windows-stage6-plan.md#r65-package),
   click into a text field and tap the key the settings page shows. Whether a window is in the switched-off (English) state is
   judged by **that window's own input context**: a background window that is switched off passes its typed characters straight
   to the application even while another window is still composing in Chinese, and it is not read off whichever window most
