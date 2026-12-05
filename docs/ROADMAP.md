@@ -119,6 +119,7 @@ explicitly open/deferred items are:
 - Self-hosted real endpoint/device checkpoint, deferred and non-blocking until suitable environment/conditions exist.
 - Optional realtime partial-transcript preedit UX, future and not a current requirement.
 - Larger or exhaustive mixed-input corpora / cross-English-LM research, future unless a specific accepted gate reopens it.
+- Shared Pinyin language-model improvement, deferred by the owner on 2026-12-06. See the [sentence-conversion measurement](sentence-conversion-measurement-2026-12-06.md).
 - Release- or feature-specific work only when authorized by a new decision or concrete regression; do not reopen closed Local, Model Manager, Voice, Toolbar, D035, Qwen/Tencent, MoQi, Dictionary Manager, or Phase 11 gates.
 
 These are not release blockers. Stopped Local-LLM work, generic Voice revalidation, generic Managed Cloud expansion, MoQi upstream contribution, and old Architecture A/A' or Android-integration “NEXT” entries are not current tasks.
