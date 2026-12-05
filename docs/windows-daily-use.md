@@ -185,7 +185,7 @@ rather than as done.
   single statement — the `classifyMixedPlacement` doc comment in the fork's `im/pinyin/mixed/placement.h` — and records
   the checked cases. The narrowed English inventory offers curated words such as Mac and FOB. Type
   woxiangmaiipho in full pinyin or woxdmlipho in Ziranma to bring 我想买iPhone into the first two entries.
-  **显示英文候选** (SpellEnabled, 候选与输入 → 英文候选与混输) controls the English and mixed candidate layer.
+  **英文词汇 / Fusion 英文基础词库** (SpellEnabled, 词库管理 → 中英混合输入) controls the English and mixed candidate layer.
   Full-pinyin letter candidates for leading i/u/v, such as I南特热水听 and I, come from the upstream
   **小写时匹配字母** (LowerCaseMatchLetter) fuzzy-pinyin option. Turn that option off to hide those
   letter candidates. **混输候选自动加空格** (MixedAutoSpacing, same group) adds a space between the Chinese and English
@@ -198,24 +198,9 @@ rather than as done.
   are verified on the real engine in isolation. **The owner reports the mixed-input fix passing the test it was given** —
   双拼 mixed candidates on the first screen — and that is the whole confirmed scope: it is not an acceptance of 墨奇 inside
   a running application, and it says nothing about the Android build.
-- **词库管理** — reached from 候选与输入 › 外部工具 › **词库管理**, and from the left navigation. The list is what the engine
-  itself can load: every `.dict` in your own data folder (**用户词库**) or in the package (**随包提供**), whether it is
-  enabled, and its file size — no word counts, because nothing on disk knows one without loading the dictionary.
-  Under **可下载的词库**, choose **下载** and review the license and notice, or choose **更新** and confirm replacement.
-  To remove a downloaded dictionary, use **删除** beside it in **词库**.
-  **导入词库…** takes several files at once. A `.dict` is loaded first to prove it is a pinyin dictionary; a `.txt` is a
-  text dictionary in libime's own format — `汉字 拼音 [权重]` per line, e.g. `墨珂 mo'ke 1000` — and is converted before it is
-  placed. Either way the file is validated first — and a file that holds no real entry at all is refused: an empty file, or
-  ordinary prose, is not an empty dictionary, so the window says why instead of placing it, while a line libime cannot read
-  beside valid ones still imports. The validated file is then moved into your dictionary folder, so a file that fails
-  leaves the dictionaries you already had untouched. When the name is already taken the window asks **覆盖** or **跳过**;
-  nothing is replaced silently. **停用** writes the engine's own `<file>.dict.disable` marker and **启用** removes it — a
-  dictionary that came with the package can be disabled but not deleted, and **删除** (after a confirmation) removes only a
-  user dictionary and its marker, never `user.dict`, the learning history or the system dictionary. Each change reloads the
-  engine through its own dictionary-manager entry, so a new word appears without restarting anything; while a word is being
-  composed the change is refused and nothing is written — finish or cancel it and repeat. **重新加载** re-reads the folder,
-  which is also what to press after dropping a file there by hand. 搜狗 `.scel` cannot be imported: its converter is not
-  part of this Windows runtime. 拼音 and 双拼 share one set of dictionaries; there is no second copy to keep in step.
+- **词库管理** — open the page from the left navigation or from 候选与输入 › 外部工具. Under **基础词库**, the Simplified Chinese base dictionary is required and the CJK 扩展 B switch controls the optional extension. The packaged English lexicon is under **中英混合输入**.
+  Under **第三方词库**, expand **许可证与来源** for the license, verified notice and source. Choose **下载** and confirm the license the first time. Use **暂停** to keep the partial download, **继续** to resume after reopening Settings, and **取消** to discard it. Use the row's switch to enable or disable an installed dictionary and **删除** to remove it after confirmation. **更新** replaces the catalog artifact when an update is available. See the [dictionary install policy](windows-stage6-plan.md#catalog-install-policy).
+  Under **自行导入的词库**, **导入词库…** accepts one or more LibIME `.dict` or `.txt` files. Text dictionaries use `汉字 拼音 [权重]` per line, for example `墨珂 mo'ke 1000`. Import validates the file before placing it, and a same-name conflict asks whether to **覆盖** or **跳过**. If the Host is composing, finish or cancel the composition and retry. The window's **重新加载** refreshes the list after files change outside Settings. 拼音 and 双拼 share the same dictionaries.
 - **关于与诊断** — version, endpoint, connection state, the known limits, and a technical trace.
 
 **Saving.** Edits are held in a draft, one per underlying configuration: 拼音 and 双拼 share one because they are one
@@ -297,7 +282,7 @@ Packages before this one shipped the Qt client with a different layout (Pinyin/S
 button). This package does **not** contain it: the build has the Qt client switched off, so the only settings entry is the
 one described above, and going back to the Qt client means going back to an earlier package.
 
-The current package is an owner-test artifact only. Implementation, isolated validation, packaging, owner installation and
+See the [Windows packaging section in the fusion-windows README](https://github.com/choicky/fusion-windows/blob/v0.1.0/README.md#stage-6-wp4--packaging-and-lifecycle) for the version scheme. The current package is an owner-test artifact only. Implementation, isolated validation, packaging, owner installation and
 owner acceptance are separate status claims, and this guide does not imply the last two.
 
 ## 3. Restarting the Host
