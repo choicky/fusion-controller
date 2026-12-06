@@ -135,7 +135,7 @@
 | 快捷短语 | 快捷短语触发键 | `QuickPhraseKey` | **主**（副在快捷键） | |
 | 快捷短语 | 用 v 触发 | `VAsQuickphrase` | **主** | |
 | 快捷短语（高级） | 触发规则 | `QuickPhraseTriggerRegex` | **主** | 每行一条正则表达式。 |
-| 快捷短语 | 编辑快捷短语 | `QuickPhrase` 外部入口 | 仅状态 | Windows 编辑器已列入 [R67](windows-stage6-plan.md#r67) 计划。 |
+| 快捷短语 | 编辑快捷短语 | `QuickPhrase` 外部入口 | 仅状态（规划为 **主**，R67 二级页） | 设计待 owner 批准，见 [R67 设计](#r67-快捷短语编辑器设计待-owner-批准)。 |
 | 自定义短语 | 编辑自定义短语 | `CustomPhrase` 外部入口对应的 Host 短语操作 | **主**（R66 二级页） | 编辑常用语。 |
 | 标点 | 标点映射 | 现有标点映射编辑页 | **主** | 编辑中文标点的对应关系。 |
 
@@ -222,6 +222,37 @@ Host 校验字段的基本约束和 UTF-8，用 `addPhrase` 构造字典并 `sav
   包内 Host 在同一进程中保存后，用真实应用输入验证新增或修改的短语上屏、
   停用短语不再出现。记录前后 Host 进程身份及候选、提交结果。
 
+#### R67 快捷短语编辑器（设计待 owner 批准）
+
+**范围与文件集。** 2026-12-06 owner 决定采用方案 A（Windows 端按上游规则实现独立读取器，不改任何 fork、上游或共享引擎钉点，不引入新依赖，Android 线本次不动）。管理上游 `quickphrase` 模块的内置与用户短语集：
+- `data/QuickPhrase.mb`（按 `StandardPaths::PkgData` 优先级取首个匹配文件；Windows 安装包未默认附带，用户保存后生成用户副本）与 `data/quickphrase.d/*.mb`（`fcitx5` 随包安装在 `data/fcitx5/data/quickphrase.d/*.mb`）。
+- 同名用户文件（`userDirectory(PkgData)/data/QuickPhrase.mb` 或 `userDirectory(PkgData)/data/quickphrase.d/<name>.mb`）覆盖安装目录的只读系统文件；`userDirectory(PkgData)/data/quickphrase.d/<name>.mb.disable` 停用对应短语集。
+- 编辑操作只写用户副本，绝不修改安装目录文件；“恢复默认”先将用户副本备份至 `%LOCALAPPDATA%\fusion-installer\`（或同级备份策略）再删除用户副本，回退到安装集；“停用/启用”沿用上游 `.mb.disable` 标记文件机制。
+
+**读取器与写入器（方案 A，基于规则实现）。**
+- **读取器**：在 `src/fcitx/` 新增独立源文件（如 `quickphrase_settings.hpp` / `.cpp`），仅调用公开 `fcitx-utils` 函数按钉点 [`a7f2528`](https://github.com/fcitx/fcitx5/blob/a7f2528773ebfec98a20c49b6eea2333110b1c88/src/modules/quickphrase/quickphraseprovider.cpp#L73-L103) 中 `BuiltInQuickPhraseProvider::load` 的规则实现，**不复制上游源码文本**：
+  1. 按行读取后仅用 `FCITX_WHITESPACE` 修剪首尾（`stringutils::trimView`，保留如 `U+3000` 等非 `FCITX_WHITESPACE` 的 Unicode 空白）；空行跳过。
+  2. `utf8::validate` 校验整行 UTF-8，非法行跳过。
+  3. 在首个 `FCITX_WHITESPACE` 处切分输入码（`find_first_of(FCITX_WHITESPACE)`），无分隔空白行跳过；再跳过分隔空白（`find_first_not_of(FCITX_WHITESPACE, pos)`），无短语正文行跳过。
+  4. 对短语正文调用 `stringutils::unescapeForValue` 解码，解码失败跳过。
+  5. 重复输入码按文件原始出现顺序保留，不合并或重排。
+- **写入器**：按构造产生合法记录——校验输入码非空、合法 UTF-8 且不含任何 `FCITX_WHITESPACE`；短语正文校验合法 UTF-8 并用 `stringutils::escapeForValue` 转义后以制表符分隔输出，保证每条写出内容都能被读取器原样读回。
+- **用户数据与非规范行提示**：统计并向前端展示被读取器跳过的行数（空行/非法 UTF-8/缺分隔空白/缺正文/转义失败）；若加载的文件存在被跳过行或与规范序列化形式不一致，保存前向用户发出提示，由用户选择是否覆盖重写（与 R66 一致）。
+
+**复用 R66 机制与上游重载。**
+- 沿用 Host 端基于 Windows CNG 的 SHA-256 修订标记（区分缺失与空文件；用户文件缺失而有系统回退时含有效来源标识与散列）。
+- 沿用 `invoke_settings` 串行回调与组合态门（有 preedit 或未处理严格顺序事件时返回 `Busy`、不写盘）；保存前及 `src/fcitx/file_ops.hpp` 有界等待替换的每次尝试前重新核对修订标记，发生外部改动则返回 `Conflict` 拒绝覆盖。
+- 写入或恢复/停用操作结果无法确认时沿用 `Indeterminate` 语义，客户端重读对账，不自动重试写入。
+- 落盘后在同一回调内通过上游子配置路径 `setSubConfig("editor", RawConfig{})`（对应 `fcitx://config/addon/quickphrase/editor`，在钉点 [`quickphrase.h`](https://github.com/fcitx/fcitx5/blob/a7f2528773ebfec98a20c49b6eea2333110b1c88/src/modules/quickphrase/quickphrase.h#L70-L75) 中调用 `QuickPhrase::reloadConfig()`）触发引擎重载。
+
+**协议与 D072 分层。**
+- **协议**：在 `include/fusion/settings_protocol.hpp` 与 `FusionSettings.Core/Ipc/Wire.cs` 新增快捷短语集列表、读取、保存、恢复默认与停用切换消息，同步提升 `max_message_type`，并将 `settings_api_version` 与 `WireLimits.SettingsApiVersion` 从 4 同步升至 5。v5 Settings 遇到 v4 Host 在握手阶段返回 `VersionMismatch` 并提示需匹配的 Host；v5 Host 继续兼容服务 v1–v4 Settings 的既有消息，新快捷短语消息仅在 v5 握手后可用。同步扩展跨语言常量一致测试，并在同一变更中更新 `tests/stage_a_settings.cpp` 末尾消息的 `static_assert`（汲取 PR #81 教训）。
+- **D072 分层**：`src/fcitx/quickphrase_settings.*`（文件读写、SHA-256 修订、规则解析与重载）→ `src/host`（请求路由）→ `include/fusion/settings_protocol.hpp` 与 `FusionSettings.Core/Ipc`（有界编解码）→ `FusionSettings.Core`（草稿、修订与结果状态）→ `FusionSettings.App`（由 `短语与符号` 进入的二级页）。依赖严格单向向下，不新增顶层目录，不新增库。
+
+**一致性硬性验证与测试计划。**
+- **一致性硬性测试**：同一份字节夹具同时交给 Host 读取器与运行在隔离 `PkgData` 中的钉点 `quickphrase` addon，通过测试上下文调用公开 [`trigger` 与 `setBuffer`](https://github.com/fcitx/fcitx5/blob/a7f2528773ebfec98a20c49b6eea2333110b1c88/src/modules/quickphrase/quickphrase_public.h#L48-L64) 观察候选列表与提交文本，任何差异即判失败。夹具必须覆盖：无空白行、非法 UTF-8、引号与转义值、重复输入码、行尾含 `U+3000` 等 Unicode 空白、以及重读写入器自身输出。
+- **验收证据要求**：记录 v5/v4 混合版本拒绝与 v1–v4 向后兼容检查、跨语言常量测试、一致性测试条目与计数、`Conflict`/`Busy`/文件锁定超时用例、安装目录 `.mb` 文件 SHA-256 前后不变、隔离验证环境中通过真实输入法路径的输入检查、完整 Core 测试集，以及 Release CTest 的 `Failed`、`Skipped` 与 `Not Run` 计数（`Not Run` 必须为 0）。
+
 ### 4.7 快捷键（所有按键一处可查）
 
 | 分组 | 显示名称 | 配置 | 位置 | 说明文字 |
@@ -244,7 +275,7 @@ Host 校验字段的基本约束和 UTF-8，用 `addPhrase` 构造字典并 `sav
 |---|---|
 | 版本 | 版本号（含构建标识）、输入法后台连接状态（“已连接 / 未连接”） |
 | 诊断 | 本次运行的诊断记录；技术信息（端点、incarnation 等） |
-| 本版本暂不支持的设置 | 切换时的输入法提示 4 项（`Behavior/ShowInputMethodInformation`、`showInputMethodInformationWhenFocusIn`、`CompactInputMethodInformation`、`ShowFirstInputMethodInformation`：未打包 notifications 组件）；简繁转换（未打包 chttrans）；云拼音；搜狗 .scel 导入；Ctrl/Alt/Win 组合与单按其他修饰键（Windows 输入路径限制，单按 Shift 的中英文切换受支持，见[使用指南](windows-daily-use.md#lone-shift)）；快捷短语编辑器（[R67](windows-stage6-plan.md#r67) 计划）。 |
+| 本版本暂不支持的设置 | 切换时的输入法提示 4 项（`Behavior/ShowInputMethodInformation`、`showInputMethodInformationWhenFocusIn`、`CompactInputMethodInformation`、`ShowFirstInputMethodInformation`：未打包 notifications 组件）；简繁转换（未打包 chttrans）；云拼音；搜狗 .scel 导入；Ctrl/Alt/Win 组合与单按其他修饰键（Windows 输入路径限制，单按 Shift 的中英文切换受支持，见[使用指南](windows-daily-use.md#lone-shift)）；快捷短语编辑器（[R67](windows-stage6-plan.md#r67) 计划，[设计待 owner 批准](#r67-快捷短语编辑器设计待-owner-批准)）。 |
 
 ## 5. 不在本次范围
 
