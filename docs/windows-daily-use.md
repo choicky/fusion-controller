@@ -36,9 +36,9 @@ default reference to that file — and, as the paragraph above says, nothing on 
 entry, no registration. **The next attempt, `+3325514`, is the accepted installer build:** installing (over the
 zip-installed `0.0.0-winui3+43a832f`), Chinese input in Notepad, the "已安装的应用" entry with that version,
 uninstalling from it while keeping user data, and a reinstall that kept learning data and settings were all carried
-out and all passed. The [current installer](windows-stage6-plan.md#r65-package) is recorded in the R65 plan row.
+out and all passed. The [current installer](windows-stage6-plan.md#r66-package) is recorded in the Stage 6 plan.
 
-**ZIP fallback.** The 0.2.0 pre-release publishes only the installer. If you have a local package ZIP for a scripted
+**ZIP fallback.** The 0.3.0 pre-release publishes only the installer. If you have a local package ZIP for a scripted
 install or rollback, extract it and run `install.ps1` **elevated** (`-PackageDir <extracted folder>`, default is the script's
 own folder); run `uninstall.ps1` **elevated** from the installed version directory to remove it, with `-RemoveUserData` to
 delete the user data as well, and `-VerifyOnly` to check the manifest and hashes without changing anything. Two differences
@@ -76,14 +76,14 @@ It does not start a second engine, restart the Host, or register anything. If th
 stays usable; if it disconnects, times out or refuses the settings API version, the operation is reported as unsuccessful
 rather than as done.
 
-**The eight entries in 0.2.0.** See the [settings design record](windows-settings-ia.md) for where each option lives.
+**The eight entries in 0.3.0.** See the [settings design record](windows-settings-ia.md) for where each option lives.
 
 - **输入** — Choose full Pinyin or a Shuangpin scheme and adjust how typing behaves. Open the Chinese **模糊拼音** subpage here.
 - **外观** — Set the candidate layout, font, size and number of candidates per page. The preview updates as you edit.
 - **中英混输** — Control English candidates and spacing in mixed Chinese–English text.
 - **辅助筛选** — Choose stroke or MoQi filtering and set the key that starts filtering candidates.
 - **词库** — Manage built-in and third-party dictionaries, import your own, and adjust learning.
-- **短语与符号** — Set the quick-phrase trigger and edit punctuation mappings. The phrase editor rows show what is available.
+- **短语与符号** — Set the quick-phrase trigger and edit punctuation mappings. Open **自定义短语** and choose **新增短语** or edit an existing row. You can enter multiple lines, enable or disable a phrase, or delete it. Click **保存** to apply the changes without restarting. If the custom phrase file changed elsewhere, Settings keeps your draft and asks you to reload before saving.
 - **快捷键** — Set the left Shift Chinese/English switch, paging and other bindings. Rows warn when Windows cannot deliver a binding.
 - **关于** — Check the version and Host connection, view diagnostics, and see which features this build does not support.
 
@@ -144,7 +144,7 @@ arrangements are implemented in isolation and verified against the real engine a
 real application**: 竖排 and 横排 are D088 (PR #33, documented in PR #56), the geometry, font, DPI and full-text work is
 R39 (PR #36), and 自动卷轴 is R40 (PR #37: real-engine one-line → expansion, row and scroll-page steps with the column
 kept, a click on another row committing that candidate). The check counts for each round are in the plan's round
-paragraphs rather than repeated here. To check 自动卷轴 on 0.2.0, select it in 外观, type a syllable, then press the
+paragraphs rather than repeated here. To check 自动卷轴 on 0.3.0, select it in 外观, type a syllable, then press the
 configured next-page key once. Check that the panel grows, numbers appear on the active row, and clicking another row
 commits that candidate. A long candidate should widen its own column (R42). A new word starts on one line again.
 
@@ -165,7 +165,7 @@ are verified on the real engine in isolation. **The owner reports the mixed-inpu
 双拼 mixed candidates on the first screen — and that is the whole confirmed scope: it is not an acceptance of 墨奇 inside
 a running application, and it says nothing about the Android build.
 
-Under **第三方词库**, expand **许可证与来源** for the license, verified notice and source. Choose **下载** and confirm the license the first time. Use **暂停** to keep the partial download, **继续** to resume after reopening Settings, and **取消** to discard it. Use the row's switch to enable or disable an installed dictionary and **删除** to remove it after confirmation. **更新** replaces the catalog artifact when an update is available. See the [dictionary install policy](dictionary-manager-plan.md#catalog-install-policy).
+Under **第三方词库**, the catalog provides Chinese recommendations for each group. Open **许可证与来源** for the Chinese attribution, modification notes and usage limitations, alongside the verified license and notice. Choose **下载** and confirm the license the first time. Use **暂停** to keep the partial download, **继续** to resume after reopening Settings, and **取消** to discard it. Use the row's switch to enable or disable an installed dictionary and **删除** to remove it after confirmation. **更新** replaces the catalog artifact when an update is available. If the input method is busy after a verified download, the row shows **已下载，等待安装**. Select **重试安装** to use that download again, including after reopening Settings. See the [dictionary install policy](dictionary-manager-plan.md#catalog-install-policy) and [catalog design](dictionary-manager-plan.md#catalog-index-next-design).
 Under **自行导入的词库**, **导入词库…** accepts one or more LibIME `.dict` or `.txt` files. Text dictionaries use `汉字 拼音 [权重]` per line, for example `墨珂 mo'ke 1000`. Import validates the file before placing it, and a same-name conflict asks whether to **覆盖** or **跳过**. If the input method is composing, finish or cancel the composition and retry. If it is still loading a dictionary, wait briefly and retry the import, update, or delete. The window's **重新加载** refreshes the list after files change outside Settings. 拼音 and 双拼 share the same dictionaries.
 
 **Saving.** Edited rows show **未保存**. When the same setting appears in two places, the rows share the edit and the
@@ -186,7 +186,7 @@ A configuration that already saved is left alone.
 **Who the wait is waiting for, and why it no longer has to wait forever (R51).** The build the owner first ran could say it
 was waiting and nothing more, which left no window to go back and finish. From fusion-windows PR #56 the Host reply
 identifies the application holding a composition or unfinished key events. Older Settings builds could show, for example,
-`等待：SearchHost.exe (pid 16772) 还有未完成的输入`. In 0.2.0 the status bar shows **等待后台空闲**.
+`等待：SearchHost.exe (pid 16772) 还有未完成的输入`. In 0.3.0 the status bar shows **等待后台空闲**.
 The identity comes from the pipe connection that bound the input context and carries only the process details. The **other half** of the report was that the wait had no end at all: on the
 owner's 2026-10-29 run the bar named Firefox for a composition the browser had already finished, and only closing Firefox
 released it. The reason is in the TIP — when the application ends a composition, the TIP recorded "the Host context must be
@@ -240,7 +240,7 @@ Packages before this one shipped the Qt client with a different layout (Pinyin/S
 button). This package does **not** contain it: the build has the Qt client switched off, so the only settings entry is the
 one described above, and going back to the Qt client means going back to an earlier package.
 
-See the [Windows packaging section in the fusion-windows README](https://github.com/choicky/fusion-windows/blob/v0.2.0/README.md#stage-6-wp4--packaging-and-lifecycle) for the version scheme. The [0.2.0 pre-release](https://github.com/choicky/fusion-windows/releases/tag/v0.2.0) is the current owner-test package. Implementation, isolated validation, packaging, owner installation and
+See the [Windows packaging section in the fusion-windows README](https://github.com/choicky/fusion-windows/blob/v0.3.0/README.md#stage-6-wp4--packaging-and-lifecycle) for the version scheme. The [0.3.0 pre-release](https://github.com/choicky/fusion-windows/releases/tag/v0.3.0) is the current owner-test package. Implementation, isolated validation, packaging, owner installation and
 owner acceptance are separate status claims, and this guide does not imply the last two.
 
 ## 3. Restarting the Host
@@ -597,7 +597,7 @@ No daily report is required, and no feedback is needed for a day without problem
   loads and libime ranks without it; the 5700X and 7700 worked only because that path exists there. **Workaround used:** copy
   the package's `lib\libime` to that exact path and restart the Host (learning data collected while the order was wrong was then
   discarded). **The R58 build removes the dependency** and loads the package's own `lib\libime\zh_CN.lm`; install the
-  [current build](windows-stage6-plan.md#r65-package) and follow the history reset and — only on the machine where
+  [current build](windows-stage6-plan.md#r66-package) and follow the history reset and — only on the machine where
   that workaround folder exists — the cleanup instruction in §1. See the [R58 row](windows-stage6-plan.md#r58).
 - **Typing can switch to English or stop producing text** (R54).
   In Excel and Notepad--, keys can do nothing at all. One application that has used many fields can
@@ -777,7 +777,7 @@ No daily report is required, and no feedback is needed for a day without problem
   not the Windows input-method switch (`Win+Space`, or `Ctrl+Space` where Windows does it); those stay as they were.
   `Shift`+key combinations are ordinary text input and never toggle, a right `Shift` only does something if you bind the
   setting to it, and holding `Shift` down does not repeat the switch. **Implemented and verified against the engine in isolation,
-  not yet verified in a real application; owner acceptance is pending** (plan R38): install the [current build](windows-stage6-plan.md#r65-package),
+  not yet verified in a real application; owner acceptance is pending** (plan R38): install the [current build](windows-stage6-plan.md#r66-package),
   click into a text field and tap the key the settings page shows. Whether a window is in the switched-off (English) state is
   judged by **that window's own input context**: a background window that is switched off passes its typed characters straight
   to the application even while another window is still composing in Chinese, and it is not read off whichever window most

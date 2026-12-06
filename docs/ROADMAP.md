@@ -39,7 +39,7 @@ Both product lines follow the shared engine pins below. The line-status table re
 | Line | Follows the set | Since | Current pins (while pending) | Dictionary delivery / pending work |
 |---|---|---|---|---|
 | Android | Engine yes. Catalog yes. | Engine v0.1.3-fusion.16, catalog v0.1.3-fusion.18 | — | Embeds the verified v4 index from `dictionary-v2.0.0`. |
-| Windows | Engine yes. Catalog pending. | [`v0.1.1`](windows-stage6-plan.md#r64-package) | `dictionary-v1.2.0` | Packages the pinned v3 index since `v0.1.0`. The v4 follow-up has yet to be released. Target `0.3.0`. |
+| Windows | Engine yes. Catalog follows `dictionary-v2.0.0` since [`0.3.0`](windows-stage6-plan.md#r66-package). | [`v0.1.1`](windows-stage6-plan.md#r64-package) | — | Packages the verified v4 index. |
 
 ## Completed phases
 
