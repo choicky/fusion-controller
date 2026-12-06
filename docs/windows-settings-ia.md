@@ -227,7 +227,7 @@ Host 校验字段的基本约束和 UTF-8，用 `addPhrase` 构造字典并 `sav
 **范围与文件集。** 2026-12-06 owner 决定采用方案 A（Windows 端按上游规则实现独立读取器，不改任何 fork、上游或共享引擎钉点，不引入新依赖，Android 线本次不动）。管理上游 `quickphrase` 模块的内置与用户短语集：
 - `data/QuickPhrase.mb`（按 `StandardPaths::PkgData` 优先级取首个匹配文件；Windows 安装包未默认附带，用户保存后生成用户副本）与 `data/quickphrase.d/*.mb`（`fcitx5` 随包安装在 `data/fcitx5/data/quickphrase.d/*.mb`）。
 - 同名用户文件（`userDirectory(PkgData)/data/QuickPhrase.mb` 或 `userDirectory(PkgData)/data/quickphrase.d/<name>.mb`）覆盖安装目录的只读系统文件；`userDirectory(PkgData)/data/quickphrase.d/<name>.mb.disable` 停用对应短语集。
-- 编辑操作只写用户副本，绝不修改安装目录文件；“恢复默认”先将用户副本备份至 `%LOCALAPPDATA%\fusion-installer\`（或同级备份策略）再删除用户副本，回退到安装集；“停用/启用”沿用上游 `.mb.disable` 标记文件机制。
+- 编辑操作只写用户副本，绝不修改安装目录文件；“恢复默认”先将用户副本备份至 Settings 自有的固定目录 `%LOCALAPPDATA%\fusion-settings\backups\quickphrase\`（文件名含短语集名称与时间戳，如 `<set-name>.<timestamp>.bak`；按短语集保留最新 5 份，写入新备份时清理更早副本；备份只写在该目录内），再删除用户副本，回退到安装集；“停用/启用”沿用上游 `.mb.disable` 标记文件机制。
 
 **读取器与写入器（方案 A，基于规则实现）。**
 - **读取器**：在 `src/fcitx/` 新增独立源文件（如 `quickphrase_settings.hpp` / `.cpp`），仅调用公开 `fcitx-utils` 函数按钉点 [`a7f2528`](https://github.com/fcitx/fcitx5/blob/a7f2528773ebfec98a20c49b6eea2333110b1c88/src/modules/quickphrase/quickphraseprovider.cpp#L73-L103) 中 `BuiltInQuickPhraseProvider::load` 的规则实现，**不复制上游源码文本**：
@@ -235,9 +235,9 @@ Host 校验字段的基本约束和 UTF-8，用 `addPhrase` 构造字典并 `sav
   2. `utf8::validate` 校验整行 UTF-8，非法行跳过。
   3. 在首个 `FCITX_WHITESPACE` 处切分输入码（`find_first_of(FCITX_WHITESPACE)`），无分隔空白行跳过；再跳过分隔空白（`find_first_not_of(FCITX_WHITESPACE, pos)`），无短语正文行跳过。
   4. 对短语正文调用 `stringutils::unescapeForValue` 解码，解码失败跳过。
-  5. 重复输入码按文件原始出现顺序保留，不合并或重排。
-- **写入器**：按构造产生合法记录——校验输入码非空、合法 UTF-8 且不含任何 `FCITX_WHITESPACE`；短语正文校验合法 UTF-8 并用 `stringutils::escapeForValue` 转义后以制表符分隔输出，保证每条写出内容都能被读取器原样读回。
-- **用户数据与非规范行提示**：统计并向前端展示被读取器跳过的行数（空行/非法 UTF-8/缺分隔空白/缺正文/转义失败）；若加载的文件存在被跳过行或与规范序列化形式不一致，保存前向用户发出提示，由用户选择是否覆盖重写（与 R66 一致）。
+  5. 重复输入码按文件原始出现顺序保留，不合并或重排；解码结果为空字符串的条目（如 `key ""`）上游加载器会保留（不同于 Qt 编辑器将其丢弃），Windows 读取器遵循加载器并在保存时原样保留此类已有条目，但 UI 不允许新建空短语条目。
+- **写入器**：按构造产生合法记录——校验输入码非空、合法 UTF-8 且不含任何 `FCITX_WHITESPACE`；短语正文校验合法 UTF-8（允许已有空短语条目按 `""` 写回，UI 新建项须非空）并用 `stringutils::escapeForValue` 转义后以制表符分隔输出，保证每条写出内容都能被读取器原样读回。
+- **用户数据与非规范行提示**：统计并向前端展示被读取器跳过的行数（空行/非法 UTF-8/缺分隔空白/缺正文/转义失败）。仅当会丢失内容时（即加载的文件存在被读取器跳过的行）才在保存前弹窗提示用户选择；若仅是格式差异（分隔空白与转义方式规范化为上游 Qt 编辑器写出的制表符分隔规范形式），保存前不弹窗，仅在页面内以一行说明提示“保存将规范化文件格式”（与 R66 不同之处在于：快捷短语文件没有注释语法，仅做格式规范化不会丢失任何内容）。
 
 **复用 R66 机制与上游重载。**
 - 沿用 Host 端基于 Windows CNG 的 SHA-256 修订标记（区分缺失与空文件；用户文件缺失而有系统回退时含有效来源标识与散列）。
@@ -250,7 +250,7 @@ Host 校验字段的基本约束和 UTF-8，用 `addPhrase` 构造字典并 `sav
 - **D072 分层**：`src/fcitx/quickphrase_settings.*`（文件读写、SHA-256 修订、规则解析与重载）→ `src/host`（请求路由）→ `include/fusion/settings_protocol.hpp` 与 `FusionSettings.Core/Ipc`（有界编解码）→ `FusionSettings.Core`（草稿、修订与结果状态）→ `FusionSettings.App`（由 `短语与符号` 进入的二级页）。依赖严格单向向下，不新增顶层目录，不新增库。
 
 **一致性硬性验证与测试计划。**
-- **一致性硬性测试**：同一份字节夹具同时交给 Host 读取器与运行在隔离 `PkgData` 中的钉点 `quickphrase` addon，通过测试上下文调用公开 [`trigger` 与 `setBuffer`](https://github.com/fcitx/fcitx5/blob/a7f2528773ebfec98a20c49b6eea2333110b1c88/src/modules/quickphrase/quickphrase_public.h#L48-L64) 观察候选列表与提交文本，任何差异即判失败。夹具必须覆盖：无空白行、非法 UTF-8、引号与转义值、重复输入码、行尾含 `U+3000` 等 Unicode 空白、以及重读写入器自身输出。
+- **一致性硬性测试**：同一份字节夹具同时交给 Host 读取器与运行在隔离 `PkgData` 中的钉点 `quickphrase` addon，通过测试上下文调用公开 [`trigger` 与 `setBuffer`](https://github.com/fcitx/fcitx5/blob/a7f2528773ebfec98a20c49b6eea2333110b1c88/src/modules/quickphrase/quickphrase_public.h#L48-L64) 观察候选列表与提交文本，任何差异即判失败。夹具必须覆盖：无空白行、非法 UTF-8、空短语条目（如 `key ""`）、引号与转义值、重复输入码、行尾含 `U+3000` 等 Unicode 空白、以及重读写入器自身输出。
 - **验收证据要求**：记录 v5/v4 混合版本拒绝与 v1–v4 向后兼容检查、跨语言常量测试、一致性测试条目与计数、`Conflict`/`Busy`/文件锁定超时用例、安装目录 `.mb` 文件 SHA-256 前后不变、隔离验证环境中通过真实输入法路径的输入检查、完整 Core 测试集，以及 Release CTest 的 `Failed`、`Skipped` 与 `Not Run` 计数（`Not Run` 必须为 0）。
 
 ### 4.7 快捷键（所有按键一处可查）
