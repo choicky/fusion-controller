@@ -36,9 +36,9 @@ default reference to that file — and, as the paragraph above says, nothing on 
 entry, no registration. **The next attempt, `+3325514`, is the accepted installer build:** installing (over the
 zip-installed `0.0.0-winui3+43a832f`), Chinese input in Notepad, the "已安装的应用" entry with that version,
 uninstalling from it while keeping user data, and a reinstall that kept learning data and settings were all carried
-out and all passed. The [current installer](windows-stage6-plan.md#r66-package) is recorded in the Stage 6 plan.
+out and all passed. The [current installer](windows-stage6-plan.md#r67-package) is recorded in the Stage 6 plan.
 
-**ZIP fallback.** The 0.3.0 pre-release publishes only the installer. If you have a local package ZIP for a scripted
+**ZIP fallback.** The 0.4.0 pre-release publishes only the installer. If you have a local package ZIP for a scripted
 install or rollback, extract it and run `install.ps1` **elevated** (`-PackageDir <extracted folder>`, default is the script's
 own folder); run `uninstall.ps1` **elevated** from the installed version directory to remove it, with `-RemoveUserData` to
 delete the user data as well, and `-VerifyOnly` to check the manifest and hashes without changing anything. Two differences
@@ -56,7 +56,7 @@ nothing in that process (no candidates, no composition, keys typed raw) until it
 help because nothing is listening for it. Signing out and back in, or restarting Explorer, is what loads the new one.
 R48 records the measurement behind that: the mismatch is confirmed, and the owner restarted Explorer on 2026-10-26 and reports 双拼 working again and the machine usable overall. The occasional stalls were not reproduced and the restart is not evidence about them — their cause is still undetermined.
 
-**Only the taskbar search box types Chinese (R57).** If Chinese works in the search box but normal application windows type English directly, or show an underlined pinyin string whose Space commits the raw letters and shows no candidates, the machine registration is not what those processes load. Windows COM resolves a per-user class (`HKCU\Software\Classes`) before the machine class for normal desktop processes; an old or development build can leave such a key pointing at its own `FusionTsf.dll`, while the search box — an AppContainer — uses the machine class. Check read-only with `host-diagnostics.ps1 -Status`, which prints the HKLM DLL, the HKCU DLL or "none", and the DLL a desktop process resolves; `tasklist /m FusionTsf.dll` plus the module path (for example `Get-Process -Name notepad | ForEach-Object { $_.Modules | Where-Object ModuleName -eq 'FusionTsf.dll' })` shows the same thing per process. **Fix:** re-run the installer as the affected user, or back up and delete the per-user key with `reg.exe export "HKCU\Software\Classes\CLSID\{8B7C4A90-5E2D-4B1F-9A31-6C0F42D1E7A4}" "%USERPROFILE%\fusion-user-com.reg" /y` and `reg.exe delete "HKCU\Software\Classes\CLSID\{8B7C4A90-5E2D-4B1F-9A31-6C0F42D1E7A4}" /f`, then sign out and back in. The installer from R57 onward performs that cleanup itself, after backing the key up to `%LOCALAPPDATA%\fusion-installer\`; until that package is installed, use the manual pair above. The [R57 row](windows-stage6-plan.md#r57) keeps the history.
+**Only the taskbar search box types Chinese (R57).** If Chinese works in the search box but normal application windows type English directly, or show an underlined pinyin string whose Space commits the raw letters and shows no candidates, the machine registration is not what those processes load. Windows COM resolves a per-user class (`HKCU\Software\Classes`) before the machine class for normal desktop processes; an old or development build can leave such a key pointing at its own `FusionTsf.dll`, while the search box — an AppContainer — uses the machine class. Check read-only with `host-diagnostics.ps1 -Status`, which prints the HKLM DLL, the HKCU DLL or "none", and the DLL a desktop process resolves; `tasklist /m FusionTsf.dll` plus the module path (for example `Get-Process -Name notepad | ForEach-Object { $_.Modules | Where-Object ModuleName -eq 'FusionTsf.dll' })` shows the same thing per process. **Fix:** as the affected user, back up and delete the per-user key with `reg.exe export "HKCU\Software\Classes\CLSID\{8B7C4A90-5E2D-4B1F-9A31-6C0F42D1E7A4}" "%USERPROFILE%\fusion-user-com.reg" /y` and `reg.exe delete "HKCU\Software\Classes\CLSID\{8B7C4A90-5E2D-4B1F-9A31-6C0F42D1E7A4}" /f`, then sign out and back in. Windows 0.4.0 keeps the detection and `-Status` warning. The affected user performs the backup and removal. The [R57 row](windows-stage6-plan.md#r57) keeps the history.
 
 **R58 workaround on 14XPRO removed (2026-12-03).** On the second PC (14XPRO), the owner had copied the package's `lib\libime` to `C:\Users\choicky\worktmp\fusion-windows\r53-runtime\runtime-release\lib\libime` as a temporary workaround (where that path is not a user profile), and removed `…\lib\libime\zh_CN.lm` and those empty folders one by one on 2026-12-03 after read-only checks confirming `C:\Users\choicky` was not a profile. **Nothing may be created or removed under `C:\Users\choicky` on the 5700X, where it is the real user profile** (the 5700X never had the R58 workaround folder). If the Shuangpin order was wrong before, any learning data collected then may be discarded by stopping the Host and moving `%APPDATA%\Fcitx5\pinyin\user.history` aside (the new Host starts a fresh history). The R58 Host logs `LANGUAGE_MODEL lang=zh_CN loaded=1 path=…\lib\libime\zh_CN.lm`; see the [R58 row](windows-stage6-plan.md#r58).
 
@@ -76,7 +76,7 @@ It does not start a second engine, restart the Host, or register anything. If th
 stays usable; if it disconnects, times out or refuses the settings API version, the operation is reported as unsuccessful
 rather than as done.
 
-**The eight entries in 0.3.0.** See the [settings design record](windows-settings-ia.md) for where each option lives.
+**The eight entries in 0.4.0.** See the [settings design record](windows-settings-ia.md) for where each option lives.
 
 - **输入** — Choose full Pinyin or a Shuangpin scheme and adjust how typing behaves. Open the Chinese **模糊拼音** subpage here.
 - **外观** — Set the candidate layout, font, size and number of candidates per page. The preview updates as you edit.
@@ -84,6 +84,7 @@ rather than as done.
 - **辅助筛选** — Choose stroke or MoQi filtering and set the key that starts filtering candidates.
 - **词库** — Manage built-in and third-party dictionaries, import your own, and adjust learning.
 - **短语与符号** — Set the quick-phrase trigger and edit punctuation mappings. Open **自定义短语** and choose **新增短语** or edit an existing row. You can enter multiple lines, enable or disable a phrase, or delete it. Click **保存** to apply the changes without restarting. If the custom phrase file changed elsewhere, Settings keeps your draft and asks you to reload before saving.
+  For **快捷短语**, choose **编辑快捷短语**, select a set, and add, edit, or delete rows. Click **保存** to apply the changes to your copy. **恢复默认** saves a backup under `%LOCALAPPDATA%\fusion-settings\backups\quickphrase` before removing the user copy. Settings keeps the newest five backups per set.
 - **快捷键** — Set the left Shift Chinese/English switch, paging and other bindings. Rows warn when Windows cannot deliver a binding.
 - **关于** — Check the version and Host connection, view diagnostics, and see which features this build does not support.
 
@@ -597,7 +598,7 @@ No daily report is required, and no feedback is needed for a day without problem
   loads and libime ranks without it; the 5700X and 7700 worked only because that path exists there. **Workaround used:** copy
   the package's `lib\libime` to that exact path and restart the Host (learning data collected while the order was wrong was then
   discarded). **The R58 build removes the dependency** and loads the package's own `lib\libime\zh_CN.lm`; install the
-  [current build](windows-stage6-plan.md#r66-package) and follow the history reset and — only on the machine where
+  [current build](windows-stage6-plan.md#r67-package) and follow the history reset and — only on the machine where
   that workaround folder exists — the cleanup instruction in §1. See the [R58 row](windows-stage6-plan.md#r58).
 - **Typing can switch to English or stop producing text** (R54).
   In Excel and Notepad--, keys can do nothing at all. One application that has used many fields can
@@ -777,7 +778,7 @@ No daily report is required, and no feedback is needed for a day without problem
   not the Windows input-method switch (`Win+Space`, or `Ctrl+Space` where Windows does it); those stay as they were.
   `Shift`+key combinations are ordinary text input and never toggle, a right `Shift` only does something if you bind the
   setting to it, and holding `Shift` down does not repeat the switch. **Implemented and verified against the engine in isolation,
-  not yet verified in a real application; owner acceptance is pending** (plan R38): install the [current build](windows-stage6-plan.md#r66-package),
+  not yet verified in a real application; owner acceptance is pending** (plan R38): install the [current build](windows-stage6-plan.md#r67-package),
   click into a text field and tap the key the settings page shows. Whether a window is in the switched-off (English) state is
   judged by **that window's own input context**: a background window that is switched off passes its typed characters straight
   to the application even while another window is still composing in Chinese, and it is not read off whichever window most
