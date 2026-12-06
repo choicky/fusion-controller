@@ -107,7 +107,7 @@ owner 于 2026-12-06 选定 **方案 B（`fcitx5-moqi-dictionary-index-v4`）**�
    - 暂时跟不上的线在自己的 line-status 行记录实际目录钉点、原因与目标。滞后期间各线仍按自己的实际钉点验证，一条线的结果不作为另一条线的证据。
 2. **各线独立跟进。** 以下两项没有先后依赖。每条线完成自己的验证并在自己的 release note 记录变更后，只更新自己在 ROADMAP 的 line-status 行（实际目录 tag、跟进版本和验证状态）。
    - **Windows** 在 `fusion-windows` 中更新 `cmake/pins.cmake` 的目录 tag 和索引 SHA-256，按 §2 调整读取和展示。通过 `FusionSettings.Core.Tests` 共享用例、`catalog-check` 及实际打包校验，并用该线实际钉点验证 Settings 中的分组建议、动态警告、中文披露及许可证与声明查看。
-   - **Android** 在 `fcitx5-android` 的 `fusion` 分支嵌入新索引，同时更新 `PinyinDictionaryCatalog.kt` 的目录 tag 和索引 SHA-256，按 §2 调整读取和展示。通过 `PinyinDictionaryCatalogTest` 的同份共享用例、独立构建和该线设备验收，检查中英文分组建议、详情及下载确认。
+   - **Android 已完成。** `fcitx5-android` 自 `v0.1.3-fusion.18` 内嵌 `dictionary-v2.0.0` 索引，同时更新了 `PinyinDictionaryCatalog.kt` 的目录 tag 和索引 SHA-256，并按 §2 调整了读取和展示。`PinyinDictionaryCatalogTest` 共享用例、独立构建和所有者真机验收均已通过。验收日期见 [ROADMAP](ROADMAP.md#current-state)。
 3. **最后收口。** 两条线各自跟进后，Controller 核对 Shared data 行、两条已独立登记的 line-status 行、release notes 与验证证据的一致性。保留 `dictionary-v1.2.0` 的完整发布资产供仍在用的旧客户端，另由 owner 决定任何退役时点。
 
 ### 4. 跨语言一致性校验设计
