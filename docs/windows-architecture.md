@@ -586,7 +586,7 @@ UWP/AppContainer 支持**。
 `0x80070005`，默认作用域/持久 `RegisterProfile` 与 legacy `Register` 返回 `E_FAIL`（`0x80004005`）；HKCU COM +
 process-local `RegisterProfile(TF_RP_LOCALPROCESS)` / `TF_IPPMF_FORPROCESS` 只在自身进程内可用，不会让 Notepad 等其他
 进程加载。经用户授权的 UAC 提权后，公开 API 的持久注册（RegisterProfile、EnableLanguageProfile、category 注册）+
-HKLM/HKCU COM 使跨进程加载生效。这是安装/拓扑输入，**不是**“所有 TIP 都必须提权”的结论；P0-D 仍 OPEN。桌面进程会先解析 per-user COM 类（`HKCU\Software\Classes`）；由旧或开发构建留下的 per-user 类会遮蔽 HKLM，安装器现在会在 `reg.exe export` 备份后删除这种过期覆盖（R57）。
+HKLM/HKCU COM 使跨进程加载生效。这是安装/拓扑输入，**不是**“所有 TIP 都必须提权”的结论；P0-D 仍 OPEN。桌面进程会先解析 per-user COM 类（`HKCU\Software\Classes`）；由旧或开发构建留下的 per-user 类会遮蔽 HKLM，Windows 0.4.0 保留安装时的检测和 `host-diagnostics.ps1 -Status` 警告。受影响的用户按[使用指南 §1](windows-daily-use.md#1-install-upgrade-uninstall)备份并手动删除覆盖。旧版安装器的自动备份与删除已退役，历史见 [R57](windows-stage6-plan.md#r57)。
 
 **启动机制：已实现基线（WP4，U2 (b) Accepted 2026-10-18）。** 在 §3 目标场景（Windows 11 x64、单个交互会话、标准
 用户 Medium IL）内，`FusionHost.exe` 由**每用户登录计划任务**启动：principal 为安装用户、interactive token、
