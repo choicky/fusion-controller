@@ -136,7 +136,7 @@
 | 快捷短语 | 用 v 触发 | `VAsQuickphrase` | **主** | |
 | 快捷短语（高级） | 触发规则 | `QuickPhraseTriggerRegex` | **主** | 每行一条正则表达式。 |
 | 快捷短语 | 编辑快捷短语 | `QuickPhrase` 外部入口 | 仅状态 | Windows 编辑器已列入 [R67](windows-stage6-plan.md#r67) 计划。 |
-| 自定义短语 | 编辑自定义短语 | `CustomPhrase` 外部入口对应的 Host 短语操作 | **主**（R66 二级页） | 编辑常用语。R66 发布前显示计划状态。 |
+| 自定义短语 | 编辑自定义短语 | `CustomPhrase` 外部入口对应的 Host 短语操作 | **主**（R66 二级页） | 编辑常用语。 |
 | 标点 | 标点映射 | 现有标点映射编辑页 | **主** | 编辑中文标点的对应关系。 |
 
 #### R66 自定义短语编辑器（设计已于 2026-12-06 批准，目标 Windows 0.3.0）
@@ -244,7 +244,7 @@ Host 校验字段的基本约束和 UTF-8，用 `addPhrase` 构造字典并 `sav
 |---|---|
 | 版本 | 版本号（含构建标识）、输入法后台连接状态（“已连接 / 未连接”） |
 | 诊断 | 本次运行的诊断记录；技术信息（端点、incarnation 等） |
-| 本版本暂不支持的设置 | 切换时的输入法提示 4 项（`Behavior/ShowInputMethodInformation`、`showInputMethodInformationWhenFocusIn`、`CompactInputMethodInformation`、`ShowFirstInputMethodInformation`：未打包 notifications 组件）；简繁转换（未打包 chttrans）；云拼音；搜狗 .scel 导入；Ctrl/Alt/Win 组合与单按其他修饰键（Windows 输入路径限制，单按 Shift 的中英文切换受支持，见[使用指南](windows-daily-use.md#lone-shift)）；自定义短语编辑器（[R66](windows-stage6-plan.md#r66) 计划）；快捷短语编辑器（[R67](windows-stage6-plan.md#r67) 计划）。两个编辑器各自在发布后从本清单移除。 |
+| 本版本暂不支持的设置 | 切换时的输入法提示 4 项（`Behavior/ShowInputMethodInformation`、`showInputMethodInformationWhenFocusIn`、`CompactInputMethodInformation`、`ShowFirstInputMethodInformation`：未打包 notifications 组件）；简繁转换（未打包 chttrans）；云拼音；搜狗 .scel 导入；Ctrl/Alt/Win 组合与单按其他修饰键（Windows 输入路径限制，单按 Shift 的中英文切换受支持，见[使用指南](windows-daily-use.md#lone-shift)）；快捷短语编辑器（[R67](windows-stage6-plan.md#r67) 计划）。 |
 
 ## 5. 不在本次范围
 
