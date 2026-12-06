@@ -39,7 +39,7 @@ Both product lines follow the shared engine pins below. The line-status table re
 | Line | Follows the set | Since | Current pins (while pending) | Dictionary delivery / pending work |
 |---|---|---|---|---|
 | Android | Engine yes. Catalog yes. | Engine v0.1.3-fusion.16, catalog v0.1.3-fusion.18 | — | Embeds the verified v4 index from `dictionary-v2.0.0`. |
-| Windows | Engine yes. Catalog follows `dictionary-v2.0.0` since [`0.3.0`](windows-stage6-plan.md#r66-package). | [`v0.1.1`](windows-stage6-plan.md#r64-package) | — | Packages the verified v4 index. |
+| Windows | Engine yes. Current release [`0.4.0`](windows-stage6-plan.md#r67-package). Catalog follows `dictionary-v2.0.0`. | [`v0.1.1`](windows-stage6-plan.md#r64-package) | — | Packages the verified v4 index. |
 
 ## Completed phases
 
@@ -120,6 +120,7 @@ explicitly open/deferred items are:
 - Optional realtime partial-transcript preedit UX, future and not a current requirement.
 - Larger or exhaustive mixed-input corpora / cross-English-LM research, future unless a specific accepted gate reopens it.
 - Shared Pinyin language-model improvement, deferred by the owner on 2026-12-06. See the [sentence-conversion measurement](sentence-conversion-measurement-2026-12-06.md).
+- Windows unified isolated test runner (`tools/test`). Redirect TEMP and TMP, log locale and head, accept the .NET SDK path for package-resources, and keep cursor-sensitive tests such as `candidate_window_layout` free of live mouse input or retry them in isolation.
 - Release- or feature-specific work only when authorized by a new decision or concrete regression; do not reopen closed Local, Model Manager, Voice, Toolbar, D035, Qwen/Tencent, MoQi, Dictionary Manager, or Phase 11 gates.
 
 These are not release blockers. Stopped Local-LLM work, generic Voice revalidation, generic Managed Cloud expansion, MoQi upstream contribution, and old Architecture A/A' or Android-integration “NEXT” entries are not current tasks.

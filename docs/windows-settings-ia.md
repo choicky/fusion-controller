@@ -135,7 +135,7 @@
 | 快捷短语 | 快捷短语触发键 | `QuickPhraseKey` | **主**（副在快捷键） | |
 | 快捷短语 | 用 v 触发 | `VAsQuickphrase` | **主** | |
 | 快捷短语（高级） | 触发规则 | `QuickPhraseTriggerRegex` | **主** | 每行一条正则表达式。 |
-| 快捷短语 | 编辑快捷短语 | `QuickPhrase` 外部入口 | 仅状态（规划为 **主**，R67 二级页） | 设计已于 2026-12-06 批准，目标 Windows 0.4.0，见 [R67 设计](#r67-快捷短语编辑器设计已于-2026-12-06-批准目标-windows-040)。 |
+| 快捷短语 | 编辑快捷短语 | `QuickPhrase` 外部入口 | **主**（R67 二级页） | Windows 0.4.0 已发布，见 [R67 设计](#r67-快捷短语编辑器设计已于-2026-12-06-批准目标-windows-040)。 |
 | 自定义短语 | 编辑自定义短语 | `CustomPhrase` 外部入口对应的 Host 短语操作 | **主**（R66 二级页） | 编辑常用语。 |
 | 标点 | 标点映射 | 现有标点映射编辑页 | **主** | 编辑中文标点的对应关系。 |
 
@@ -222,7 +222,8 @@ Host 校验字段的基本约束和 UTF-8，用 `addPhrase` 构造字典并 `sav
   包内 Host 在同一进程中保存后，用真实应用输入验证新增或修改的短语上屏、
   停用短语不再出现。记录前后 Host 进程身份及候选、提交结果。
 
-#### R67 快捷短语编辑器（设计已于 2026-12-06 批准，目标 Windows 0.4.0）
+<a id="r67-快捷短语编辑器设计已于-2026-12-06-批准目标-windows-040"></a>
+#### R67 快捷短语编辑器（Windows 0.4.0 已发布）
 
 **范围与文件集。** 2026-12-06 owner 决定采用方案 A（Windows 端按上游规则实现独立读取器，不改任何 fork、上游或共享引擎钉点，不引入新依赖，Android 线本次不动）。管理上游 `quickphrase` 模块的内置与用户短语集：
 - `data/QuickPhrase.mb`（按 `StandardPaths::PkgData` 优先级取首个匹配文件；Windows 安装包未默认附带，用户保存后生成用户副本）与 `data/quickphrase.d/*.mb`（`fcitx5` 随包安装在 `data/fcitx5/data/quickphrase.d/*.mb`）。
@@ -247,6 +248,7 @@ Host 校验字段的基本约束和 UTF-8，用 `addPhrase` 构造字典并 `sav
 
 **协议与 D072 分层。**
 - **协议**：在 `include/fusion/settings_protocol.hpp` 与 `FusionSettings.Core/Ipc/Wire.cs` 新增快捷短语集列表、读取、保存、恢复默认与停用切换消息，同步提升 `max_message_type`，并将 `settings_api_version` 与 `WireLimits.SettingsApiVersion` 从 4 同步升至 5。v5 Settings 遇到 v4 Host 在握手阶段返回 `VersionMismatch` 并提示需匹配的 Host；v5 Host 继续兼容服务 v1–v4 Settings 的既有消息，新快捷短语消息仅在 v5 握手后可用。同步扩展跨语言常量一致测试，并在同一变更中更新 `tests/stage_a_settings.cpp` 末尾消息的 `static_assert`（汲取 PR #81 教训）。
+- **帧大小（已随 Windows 0.4.0 发布）**：仅整组消息 `0x2A`、`0x2B`、`0x2C` 和 `0x2E` 使用 `max_quick_phrase_frame_payload`（524296 字节）。其他消息仍为 65536 字节。
 - **D072 分层**：`src/fcitx/quickphrase_settings.*`（文件读写、SHA-256 修订、规则解析与重载）→ `src/host`（请求路由）→ `include/fusion/settings_protocol.hpp` 与 `FusionSettings.Core/Ipc`（有界编解码）→ `FusionSettings.Core`（草稿、修订与结果状态）→ `FusionSettings.App`（由 `短语与符号` 进入的二级页）。依赖严格单向向下，不新增顶层目录，不新增库。
 
 **一致性硬性验证与测试计划。**
@@ -275,7 +277,7 @@ Host 校验字段的基本约束和 UTF-8，用 `addPhrase` 构造字典并 `sav
 |---|---|
 | 版本 | 版本号（含构建标识）、输入法后台连接状态（“已连接 / 未连接”） |
 | 诊断 | 本次运行的诊断记录；技术信息（端点、incarnation 等） |
-| 本版本暂不支持的设置 | 切换时的输入法提示 4 项（`Behavior/ShowInputMethodInformation`、`showInputMethodInformationWhenFocusIn`、`CompactInputMethodInformation`、`ShowFirstInputMethodInformation`：未打包 notifications 组件）；简繁转换（未打包 chttrans）；云拼音；搜狗 .scel 导入；Ctrl/Alt/Win 组合与单按其他修饰键（Windows 输入路径限制，单按 Shift 的中英文切换受支持，见[使用指南](windows-daily-use.md#lone-shift)）；快捷短语编辑器（[R67](windows-stage6-plan.md#r67) 计划，[设计已于 2026-12-06 批准，目标 Windows 0.4.0](#r67-快捷短语编辑器设计已于-2026-12-06-批准目标-windows-040)）。 |
+| 本版本暂不支持的设置 | 切换时的输入法提示 4 项（`Behavior/ShowInputMethodInformation`、`showInputMethodInformationWhenFocusIn`、`CompactInputMethodInformation`、`ShowFirstInputMethodInformation`：未打包 notifications 组件）；简繁转换（未打包 chttrans）；云拼音；搜狗 .scel 导入；Ctrl/Alt/Win 组合与单按其他修饰键（Windows 输入路径限制，单按 Shift 的中英文切换受支持，见[使用指南](windows-daily-use.md#lone-shift)）。 |
 
 ## 5. 不在本次范围
 
