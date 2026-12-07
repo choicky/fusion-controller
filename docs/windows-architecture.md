@@ -107,7 +107,7 @@ Chromium，而 Chromium 未取得合格运行，且缺少回调不可用/drain �
 Fcitx5 + chinese-addons + LibIME 是 Windows 输入语义的**默认权威基础**（D082 faithful port）；替换或偏离只能满足
 D082 证据门槛（§15 Exit Gate 信号属于此类证据候选），不是预设。
 
-**测试与工具层。** Windows 的测试和工具位于依赖层级顶端，可调用下层公开入口，产品层不依赖测试或工具。拟议的 R68 `tools/test/` 归此层，见 [Stage 6 验证设计](windows-stage6-plan.md#r68-runner-design)。
+**测试与工具层。** Windows 的测试和工具位于依赖层级顶端，可调用下层公开入口，产品层不依赖测试或工具。R68 `tools/test/` 归此层，见 [Stage 6 验证设计](windows-stage6-plan.md#r68-runner-design)。
 
 ## 2. Authority model
 
