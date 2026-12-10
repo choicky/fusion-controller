@@ -295,6 +295,15 @@ received it** (the new pid's log file must exist; a launcher with a cached envir
   so a search-box report needs that folder too. §6 collects both folders into one ZIP.
 - Fcitx's own log is **not** part of this; at debug level it can contain key events.
 
+### Every app suddenly types English
+
+With Fusion selected, check whether only apps left running since an upgrade are affected. If so, [sign out and back in](#1-install-upgrade-uninstall) (R48).
+If even a newly opened Notepad types English, treat it as a stuck Host backend.
+
+Before restarting, open **Task Manager → Details**, right-click `FusionHost.exe` and choose **Create memory dump file**.
+Move it to a safe local folder on the same machine. It can contain typed text. Then choose **Restart FusionHost** from the tray.
+See the [R69 findings row](windows-stage6-plan.md#r69).
+
 ### R25 browser capture (optional troubleshooting, one-off per process)
 
 R25 was **reported recovered by the owner on 2026-10-20** (see §7), so this capture is no longer a required step. Keep it
