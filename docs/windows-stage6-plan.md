@@ -970,8 +970,12 @@ restart-on-failure setting), and recovery of an alive-but-unhealthy Host stays W
      keyboard in the Chinese language's keyboard options so the uninstall can demonstrate its removal. Capture the before snapshot.
   2. Uninstall from Settings → Apps → Installed apps → Fusion 输入法. Answer **否** (keep data) to the user-data question on
      the owner's machines.
-  3. Capture the after snapshot before reinstalling. Confirm that Fusion is gone from Installed apps, the TIP has left the
-     current user's language list, the release's Program Files version directory is gone, and `%APPDATA%\Fcitx5` is still present.
+  3. Capture the after snapshot before reinstalling. If the uninstall log reports a DLL holder for the release version
+     (R28), close the holding app or sign out and back in to release a shell holder. Run the retained release version's
+     `uninstall.ps1` elevated with `-Version` set to that version and the default keep-data policy, then refresh the snapshot.
+     Confirm that Fusion is gone from Installed apps, the TIP has left the current user's language list, the release's
+     Program Files version directory is gone, and `%APPDATA%\Fcitx5` is still present.
+     [R28 cleanup behavior](windows-daily-use.md#1-install-upgrade-uninstall)
   4. Reinstall with the release EXE. Manually re-add the Fusion keyboard in the Chinese language's keyboard options, then
      select it and type a few characters. Installation registers and enables the TSF profile without restoring its
      entry in the user's language list. [Install registration](https://github.com/choicky/fusion-windows/blob/66d03314a78e747d8b067dff441a69ff31f0d456/tools/package/install.ps1#L166-L181) · [TSF profile enablement](https://github.com/choicky/fusion-windows/blob/66d03314a78e747d8b067dff441a69ff31f0d456/src/tsf/register.cpp#L137-L147) · [Language-list evidence](windows-stage6-wp4.md#uninstall-and-the-per-user-input-state-a2)
