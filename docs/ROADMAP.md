@@ -120,7 +120,6 @@ explicitly open/deferred items are:
 - Optional realtime partial-transcript preedit UX, future and not a current requirement.
 - Larger or exhaustive mixed-input corpora / cross-English-LM research, future unless a specific accepted gate reopens it.
 - Shared Pinyin language-model improvement, deferred by the owner on 2026-12-06. See the [sentence-conversion measurement](sentence-conversion-measurement-2026-12-06.md).
-- [R68 Windows unified isolated test runner](windows-stage6-plan.md#r68), design approved by the owner on 2026-12-07. Implementation has not started.
 - Run Windows Core tests on `net8.0`. This requires a one-time offline .NET 8 reference-pack cache and a test-project change. See the [coverage gap](windows-stage6-plan.md#r68-net8-coverage-gap).
 - [Host backend stall detection and recovery (owner decision)](windows-stage6-plan.md#r69). Not scheduled. Evaluate whether the Host can detect a backend that misses a response deadline, log which request was in progress, optionally write a local minidump, and notify the user or restart the backend. The owner decides whether to allow automatic restart and what a dump may contain. Memory can contain typed text.
 - Release- or feature-specific work only when authorized by a new decision or concrete regression; do not reopen closed Local, Model Manager, Voice, Toolbar, D035, Qwen/Tencent, MoQi, Dictionary Manager, or Phase 11 gates.
