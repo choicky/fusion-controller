@@ -1301,6 +1301,7 @@ The [R68 register row](#r68) records the completed owner run and agent fault ver
   - **R-2.** Delivery is never traded for cleanup. A key whose engine is gone keeps today's delivery route:
     - where today it passes natively, it still passes;
     - where today the TIP delivers its character (the R53 printable-character fallback, including the 2026-10-30 silent-death contract in stage4b `silentdeath`), the TIP still delivers it exactly once.
+    - A non-character key (Enter, Tab) whose engine is gone and which today's deferred-cleanup branch eats (`route_forwarded` returns `Eat` because the cleanup it just requested cannot run at once) passes instead (`pfEaten` FALSE); the cleanup still runs asynchronously after it. The §7.3 drain of prior owned EFFECT work and its `Eat` are unchanged. Known limit: in an application that honours `OnTestKeyDown` alone, such a key that T claimed is not delivered whether it is passed or eaten; that is the R53 long-term item.
     - Ending a stale composition never removes, replaces, duplicates or eats a delivered key.
     - The cleanup of a composition whose engine is gone is requested asynchronously and runs after the key.
     - A pending cleanup does not block a later pass.
@@ -1311,7 +1312,7 @@ The [R68 register row](#r68) records the completed owner run and agent fault ver
   - **R-4.** The stale preedit's text is removed, as the existing reject cleanup does (D092).
 - **Tests that prove it:**
   - **Silent death.** stage4b `silentdeath` passes unmodified.
-  - **Host killed mid-composition**, with the test document refusing synchronous edit sessions: Enter and Tab keep today's delivery; a letter appears in the document exactly once; the stale preedit text is removed and the delivered character is not.
+  - **Host killed mid-composition**, with the test document refusing synchronous edit sessions: Enter and Tab pass (`pfEaten` FALSE), are not eaten and nothing is written by the TIP; a letter appears in the document exactly once; the stale preedit text is removed and the delivered character is not.
   - **R74 transport Forward** during a composition (link down at send, or `NotWritten`): the same.
   - **New incarnation with a stale composition:** no state from the new Host lands in the old composition, and the key is delivered exactly once.
   - **Timed-out request.** A request that times out still ends as `Reject` (case 1).
