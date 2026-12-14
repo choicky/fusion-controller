@@ -121,7 +121,11 @@ explicitly open/deferred items are:
 - Larger or exhaustive mixed-input corpora / cross-English-LM research, future unless a specific accepted gate reopens it.
 - Shared Pinyin language-model improvement, deferred by the owner on 2026-12-06. See the [sentence-conversion measurement](sentence-conversion-measurement-2026-12-06.md).
 - Run Windows Core tests on `net8.0`. This requires a one-time offline .NET 8 reference-pack cache and a test-project change. See the [coverage gap](windows-stage6-plan.md#r68-net8-coverage-gap).
-- [Host backend stall detection and recovery (owner decision)](windows-stage6-plan.md#r69). Not scheduled. Evaluate whether the Host can detect a backend that misses a response deadline, log which request was in progress, optionally write a local minidump, and notify the user or restart the backend. The owner decides whether to allow automatic restart and what a dump may contain. Memory can contain typed text.
+- **Windows next, in this order (owner 2026-12-14):**
+  1. R71 fix A, a targeted narrowing of the current T eligibility rules. Its register row is not yet in this repository; its own task adds it.
+  2. [R69](windows-stage6-plan.md#r69) detection and orderly-restart design under [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7). The requirements and the open owner questions (cap values, a local dump before restarting) are in the R69 row.
+  3. [R53](windows-stage6-plan.md#r53) measurement, then the comparison of (B), (C) and status quo + narrowing. The owner chooses the long-term approach after it.
+- [Installer default input method option](windows-stage6-plan.md#r72) (R72). Not scheduled. The installer will offer three choices: Fusion as default, the system built-in as default, or keep the current default. A read-only Windows feasibility check comes before any implementation. The owner has not yet chosen which option is preselected.
 - [Offline Windows Settings publish on the 7700](windows-stage6-plan.md#r70). Not scheduled. MSBuild looked for `Microsoft.Windows.SDK.BuildTools.MSIX.BeforeCommon.props` under `buildTransitive`, while the package ships it only under `build`. The original error log is unavailable.
 - Release- or feature-specific work only when authorized by a new decision or concrete regression; do not reopen closed Local, Model Manager, Voice, Toolbar, D035, Qwen/Tencent, MoQi, Dictionary Manager, or Phase 11 gates.
 
