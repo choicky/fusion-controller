@@ -1366,7 +1366,7 @@ The [R68 register row](#r68) records the completed owner run and agent fault ver
   1. **Normal use for a day:** no automatic restart, and `recovery.log` is absent or empty.
   2. **Crash:** Task Manager → Details → End task on `FusionHost.exe`. Within about 5 s the tray tooltip shows a new pid, `recovery.log` has a `reason=exited` line, no console window appears, and a fresh Notepad types Chinese.
   3. **Cap:** repeat 2 until the cap. The 4th kill within 30 minutes gives no restart and one balloon. **Restart FusionHost** from the tray still works.
-  4. **Host lost mid-composition:** type `nihao` without committing, End task on `FusionHost.exe`, then press Enter. Enter reaches the editor, and the underlined preedit disappears.
+  4. **Host lost mid-composition:** type `nihao` without committing, End task on `FusionHost.exe`, then press Enter. The underlined preedit disappears, and Enter never acts while it is still in the document. Under §e R-2, Enter either reaches the editor after a synchronous cleanup, or, when the editor grants no synchronous session, is eaten once (`CANCELLED_RECOVERY reason=waiting` in the TIP log when diagnostics are on) and the next Enter reaches it. Both outcomes pass.
   5. **Intentional stops:** the tray's **Restart FusionHost**, a reinstall, and signing out and back in add no automatic-restart line.
   6. **Unhealthy case:** this cannot be produced on a release build, by design (no injection). The evidence is the automated test.
 
