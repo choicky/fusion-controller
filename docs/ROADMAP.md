@@ -39,7 +39,7 @@ Both product lines follow the shared engine pins below. The line-status table re
 | Line | Follows the set | Since | Current pins (while pending) | Dictionary delivery / pending work |
 |---|---|---|---|---|
 | Android | Engine yes. Catalog yes. | Engine v0.1.3-fusion.16, catalog v0.1.3-fusion.18 | — | Embeds the verified v4 index from `dictionary-v2.0.0`. |
-| Windows | Engine yes. Current release [`0.4.0`](windows-stage6-plan.md#r67-package). Catalog follows `dictionary-v2.0.0`. | [`v0.1.1`](windows-stage6-plan.md#r64-package) | — | Packages the verified v4 index. |
+| Windows | Engine yes. Current release [`0.4.1`](windows-stage6-plan.md#r71-package). Catalog follows `dictionary-v2.0.0`. | [`v0.1.1`](windows-stage6-plan.md#r64-package) | — | Packages the verified v4 index. |
 
 ## Completed phases
 
@@ -121,11 +121,11 @@ explicitly open/deferred items are:
 - Larger or exhaustive mixed-input corpora / cross-English-LM research, future unless a specific accepted gate reopens it.
 - Shared Pinyin language-model improvement, deferred by the owner on 2026-12-06. See the [sentence-conversion measurement](sentence-conversion-measurement-2026-12-06.md).
 - Run Windows Core tests on `net8.0`. This requires a one-time offline .NET 8 reference-pack cache and a test-project change. See the [coverage gap](windows-stage6-plan.md#r68-net8-coverage-gap).
-- **Windows next, in this order (owner 2026-12-14):**
-  1. R71 fix A, a targeted narrowing of the current T eligibility rules. Its register row is not yet in this repository; its own task adds it.
-  2. [R69](windows-stage6-plan.md#r69) design of the automatic restart decided in [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7); the cap values are its open question.
-  3. [R53](windows-stage6-plan.md#r53) measurement, then the comparison of (B), (C) and status quo + narrowing. The owner chooses the long-term approach after it.
+- **Windows next, in this order (owner 2026-12-14).** [R71](windows-stage6-plan.md#r71) fix A, the first item, is done and released in 0.4.1.
+  1. [R69](windows-stage6-plan.md#r69) design of the automatic restart decided in [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7); the cap values are its open question.
+  2. [R53](windows-stage6-plan.md#r53) measurement, then the comparison of (B), (C) and status quo + narrowing. The owner chooses the long-term approach after it.
 - [R72 installer default input method option](windows-stage6-plan.md#r72): requirement recorded, preselection decided, feasibility check pending. Not scheduled.
+- [R73 TIP profile languages follow the registering process's keyboard layouts](windows-stage6-plan.md#r73): observed 2026-12-14, not blocking. Not scheduled.
 - [Offline Windows Settings publish on the 7700](windows-stage6-plan.md#r70). Not scheduled. MSBuild looked for `Microsoft.Windows.SDK.BuildTools.MSIX.BeforeCommon.props` under `buildTransitive`, while the package ships it only under `build`. The original error log is unavailable.
 - Release- or feature-specific work only when authorized by a new decision or concrete regression; do not reopen closed Local, Model Manager, Voice, Toolbar, D035, Qwen/Tencent, MoQi, Dictionary Manager, or Phase 11 gates.
 
