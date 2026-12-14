@@ -904,8 +904,17 @@ focus stealing, no input content and no per-key notifications.
 **Not changed.** The D072 key path, P0-A and P0-B; U2's start mechanism (the logon task still starts the Host, with
 restart-on-failure off).
 
-The cap values are the one open question. They belong to the R69 design task and are tracked, with the implementation
-state, in the [Stage 6 plan's R69 row](windows-stage6-plan.md#r69).
+**Owner parameters (2026-12-14).**
+
+- **Restarter.** FusionTray is the single automatic restarter. If the user exits the tray, automatic restart stops until
+  the tray starts again (next logon); accepted.
+- **Cap values.** At most 3 automatic restarts within 30 minutes; the count resets after 30 minutes with no automatic
+  restart. After the cap, no further automatic restart; the tray shows its existing fault balloon.
+- **Orderly-stop wait.** Before a force-stop, the same 20 s bound the manual `restart-host.ps1` uses, defined once and
+  shared, not a second constant.
+
+How these requirements are met is designed in the [Stage 6 plan §8.7](windows-stage6-plan.md#r69-recovery-design); its
+open owner questions and the implementation state are tracked in the [R69 row](windows-stage6-plan.md#r69).
 
 ## Current authority rule
 
