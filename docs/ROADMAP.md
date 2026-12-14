@@ -122,11 +122,11 @@ explicitly open/deferred items are:
 - Shared Pinyin language-model improvement, deferred by the owner on 2026-12-06. See the [sentence-conversion measurement](sentence-conversion-measurement-2026-12-06.md).
 - Run Windows Core tests on `net8.0`. This requires a one-time offline .NET 8 reference-pack cache and a test-project change. See the [coverage gap](windows-stage6-plan.md#r68-net8-coverage-gap).
 - **Windows next, in this order (owner 2026-12-14).** [R71](windows-stage6-plan.md#r71) fix A, the first item, is done and released in 0.4.1.
-  1. [R69](windows-stage6-plan.md#r69) design of the automatic restart decided in [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7); the cap values are its open question.
+  1. [R69](windows-stage6-plan.md#r69) design of the automatic restart decided in [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7); the cap values are an open question, and [R74](windows-stage6-plan.md#r74) (Host loss during a live composition) is part of its design.
   2. [R53](windows-stage6-plan.md#r53) measurement, then the comparison of (B), (C) and status quo + narrowing. The owner chooses the long-term approach after it.
 - [R72 installer default input method option](windows-stage6-plan.md#r72): requirement recorded, preselection decided, feasibility check pending. Not scheduled.
 - [R73 TIP profile languages follow the registering process's keyboard layouts](windows-stage6-plan.md#r73): observed 2026-12-14, not blocking. Not scheduled.
-- [R74 transport fail-open read as an engine Forward leaves a preedit without an engine](windows-stage6-plan.md#r74): fix task issued to fusion-windows (owner 2026-12-14).
+- [R74 transport fail-open read as an engine Forward leaves a preedit without an engine](windows-stage6-plan.md#r74): folded into the R69 design (owner 2026-12-14).
 - [Offline Windows Settings publish on the 7700](windows-stage6-plan.md#r70). Not scheduled. MSBuild looked for `Microsoft.Windows.SDK.BuildTools.MSIX.BeforeCommon.props` under `buildTransitive`, while the package ships it only under `build`. The original error log is unavailable.
 - Release- or feature-specific work only when authorized by a new decision or concrete regression; do not reopen closed Local, Model Manager, Voice, Toolbar, D035, Qwen/Tencent, MoQi, Dictionary Manager, or Phase 11 gates.
 
