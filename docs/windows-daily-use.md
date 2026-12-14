@@ -486,7 +486,7 @@ task uses, so the tray is started again in the same session; a tray that was sti
 resumes normal reporting instead of staying silent, and does not replay the Host stop that happened during the attempt.
 A second start is harmless either way: one tray per user × session is enforced by the tray's own single-instance claim.
 
-**What it does not do.** No automatic restart (not authorized), no hang detection, no per-key or per-application
+**What it does not do.** No automatic restart and no hang detection in this version (capped automatic restart was decided on 2026-12-14 in [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) and is not implemented yet), no per-key or per-application
 notification, no focus stealing, no input content, no log of its own, and it never stops the Host — not even when the
 tray exits. Diagnostics remain default-off; the tray neither reads nor enables them.
 
@@ -737,7 +737,7 @@ No daily report is required, and no feedback is needed for a day without problem
   toggle to English** (R53, owner report 2026-10-30). Same mechanism as the two bullets above, one state further out:
   Fusion claimed the key in its first answer, the engine then only handed it back, and an application that decides from
   that first answer never delivers the key itself — so the key was claimed and lost. fusion-windows PR #59 is a
-  **stopgap, not the redesign**: that first answer now refuses a key when the engine has reported itself off for that
+  **stopgap, not the long-term approach**: that first answer now refuses a key when the engine has reported itself off for that
   window, and refuses the character-less keys the idle engine is measured handing back — the function row `F1`–`F24`,
   Apps, PrintScreen, Pause, ScrollLock, and the browser/volume/media block. **The owner verified this on
   `0.0.0-winui3+4348769` on 2026-11-01** — the seven checks below — and the build installed now is `+02bdfdb` (2026-11-29), which
@@ -757,7 +757,7 @@ No daily report is required, and no feedback is needed for a day without problem
     off", so every letter after it went in as English until you pressed `Shift`.
   - **A Fcitx hotkey you bind to one of those keys stops working while nothing is composing**, in the applications that
     decide from the first answer. Fcitx's own defaults bind none of them, which is measured here; reconciling a personal
-    binding with a working `F2` is the redesign's job, not this stopgap's.
+    binding with a working `F2` belongs to the [R53 long-term approach](windows-stage6-plan.md#r53), not this stopgap.
   - `ScrollLock` no longer types an `e`, and it no longer needs a workaround: `VK_SCROLL` is `0x91` in `winuser.h`, not
     `0x45` — `0x45` is the letter `E` — so the earlier note that the two were one key was simply wrong. ScrollLock now
     belongs to the keys refused while nothing is composing, like `F2` and `F5`, and the keyboard's ScrollLock light still
@@ -775,7 +775,7 @@ No daily report is required, and no feedback is needed for a day without problem
   window still starts closed, press Ctrl+Space once and report it with the time and the application.
 - **The tray reports a process, not a health state** (U7). `Fusion: Host running (pid N)` means this user's Host process
   exists in this session; it does not mean the Host is responsive, and the tray does not detect an alive-but-unresponsive
-  Host. It also does not restart anything by itself: **Restart FusionHost** is always your action. Its first installed
+  Host. It does not restart anything by itself yet: **Restart FusionHost** is your action until the automatic restart decided in [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) ships. Its first installed
   run, the fault balloon and the install/upgrade/uninstall handling are described in §5 "The Fusion tray", including what
   has not been observed yet.
 - **Windows shortcut limits.** Fusion does not deliver `Ctrl`/`Alt`/`Win` combinations or lone modifiers other than
@@ -794,8 +794,8 @@ No daily report is required, and no feedback is needed for a day without problem
   recently had focus. In the English state, since the R53 stopgap (fusion-windows PR #59), the only key Fusion still takes
   is a lone `Shift`: a key you bound to 切换输入法 (for example `F6`) no longer turns Chinese back on in an application that
   decides the key's owner from that first answer, because claiming it there is what lost the keys in the first place. Tap
-  `Shift` again, or use `Win`+`Space`, to come back. Before that change such a binding did reach Fcitx, and the redesign of
-  the key-admission rule is what restores it properly. A lone `Shift` does not commit raw input either, and
+  `Shift` again, or use `Win`+`Space`, to come back. Before that change such a binding did reach Fcitx, and whether it comes back depends
+  on the long-term approach the owner chooses for [R53](windows-stage6-plan.md#r53). A lone `Shift` does not commit raw input either, and
   numpad Enter behaves as ordinary `Return` because Windows delivers it as the same virtual key. The list manages the two
   methods this runtime defines (pinyin, shuangpin); dictionaries, addons and `External` tools are not included.
   **Known behaviour:** every Shift key-down is consumed by the TSF service so the engine can see a lone press; a Shift release
@@ -803,8 +803,9 @@ No daily report is required, and no feedback is needed for a day without problem
   never reaches the engine, so the lone-Shift toggle does not fire and needs a second press.
 - The TIP is a development build: its description and identifiers are the development ones (R29); the installer is
   **unsigned**, and signing and a distribution channel are not decided (U4).
-- An alive-but-unhealthy Host (2 s request bound, R7) is not restarted automatically and the tray does not detect it; use
-  the restart shortcut or the tray's **Restart FusionHost**.
+- An alive-but-unhealthy Host (2 s request bound, R7) or a Host that has exited is not yet restarted automatically, and the
+  tray does not detect the first case; use the restart shortcut or the tray's **Restart FusionHost**. Capped automatic
+  restart is decided ([D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7)) but not implemented.
 - Multi-account machines: the logon task name is global (R32, hypothesis); this guide covers one interactive account.
 
 **No zero-loss, zero-corruption or automatic-recovery guarantee is made.** The mechanisms give explicit terminals for the

@@ -12,6 +12,7 @@ not current authority.
 - **Punctuation:** [D051](#d051--paired-punctuation) records the paused experiment and its surviving requirements boundary. [D061 / D066](#d061--d066--punctuation-and-rc-supersession) records the reversal of the first-release pin decision.
 - **Windows architecture:** [D072](#d072--windows-boundary) establishes the architecture authority. [D082](#d082--advanced-windows-native-architecture--faithful-fcitx5-port) scopes the semantic-authority change. [D083](#d083--stage-4-closure-and-onpopcontext-scope) scopes the popped-context lifecycle change.
 - **Windows settings:** [D085](#d085--windows-next-work-after-the-minimal-tray-official-settings-ui-then-the-exe-installer-partial-supersession-of-u1s-selection-method-and-of-the-broad-settings-ui-exclusion) governs order, installer form and user data. [D086](#d086--scoped-windows-settings-executable-licence-and-upstream-integration) governs the upstream-derived executable's licence. [D087](#d087--windows-settings-ui-fusion-owned-c--winui-3-presentation-supersedes-d085s-presentation-clause-only) governs presentation. [D088](#d088--windows-candidate-presentation-configuration-narrow-supersession-of-d085d087s-no-additional-configuration-store-for-presentation-only) governs the candidate-layout storage exception.
+- **Windows Host recovery:** [D084](#d084--windows-stage-6-wp7-daily-use-acceptance-u6-open-on-new-window-u7-presentation) decides the U7 presentation. [D092](#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) replaces its no-automatic-restart and no-hang-detection exclusion and is the only automatic Host restarter.
 
 ## D001–D021 — project and initial architecture
 
@@ -553,13 +554,14 @@ motivated it is that the keyboard open/close compartment reads open at activatio
 context, and that attributing the change to the application or to Windows is an unconfirmed hypothesis.
 
 **U7 presentation decided:** a persistent tray status, a fault balloon notification, and actions to restart the Host and
-open its log directory; no focus stealing, no input content and no repeated per-key notifications. Automatic restart is
-**not** authorized. The minimal design is in `docs/windows-daily-use.md` §4. What the presentation deliberately excludes
-is part of the decision: no automatic restart and no hang detection. Implementation, validation and package state are
+open its log directory; no focus stealing, no input content and no repeated per-key notifications. The minimal design is
+in `docs/windows-daily-use.md` §4. **Partially superseded by [D092](#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) (2026-12-14):** this record
+also excluded automatic restart and hang detection; D092 now decides detection and a capped automatic restart of an
+alive-but-unhealthy or exited Host. The presentation above still stands. Implementation, validation and package state are
 **not** part of this record — they are tracked in the Stage 6 plan's U7 row, `docs/windows-daily-use.md` §4 and the
 fusion-windows PR, so a moving implementation head never has to be edited into an accepted decision.
 
-**Not changed:** U2's scheduled-task start mechanism and its no-automatic-restart policy; U3 (diagnostics off by default,
+**Not changed:** U2's scheduled-task start mechanism and its no-restart-on-failure task setting, which stays off (D092 makes its own path the only automatic restarter, crash included); U3 (diagnostics off by default,
 technical content only); U4 (signing/channel) stayed open. D084 left P0-A/P0-B/P0-D open; D089 later excepted taskbar SearchHost from P0-D. Current normative wording is in
 `docs/windows-architecture.md` (§10, §14) and `docs/windows-stage6-plan.md`.
 
@@ -866,6 +868,44 @@ the mixed-input architecture boundary in REQUIREMENTS.md §2.1 is unchanged.
 The placement rule itself is stated once in the fork's `classifyMixedPlacement`
 doc comment (`im/pinyin/mixed/placement.h`); see the R59 row for the
 implementation and test evidence.
+
+## D092 — Windows Host automatic orderly restart with a cap (partial supersession of D084 U7)
+
+Accepted by the owner on 2026-12-14, with its requirements completed the same day. Windows line only; no shared-engine or
+pin change. This record is the single authority for the requirements below; other documents point here.
+
+**The decision.** Fusion restarts FusionHost automatically, up to a cap, in two cases: a Host that is **alive but
+unhealthy** (the process runs and accepts connections, but its backend no longer answers: the R7 fence, the R69 stall),
+and a Host that has **exited** (crash). This supersedes the part of
+[D084](#d084--windows-stage-6-wp7-daily-use-acceptance-u6-open-on-new-window-u7-presentation)'s U7 record that excluded
+automatic restart and hang detection. The rest of U7 stands: tray status, fault balloon, restart and open-log actions, no
+focus stealing, no input content and no per-key notifications.
+
+**Requirements.**
+
+- **Detection off the key path.** Detecting either case is separate from the key path and adds no wait to any key.
+- **Alive but unhealthy: orderly stop, then start.** Use the existing orderly stop (the named per-user stop event), then
+  the existing logon task. If the orderly stop does not finish within a bounded wait, force-stop only the instance
+  verified as the current user × session (the rule `restart-host.ps1` uses); that counts as an attempt and is logged.
+  Accepted cost: a force-stopped Host does not run Fcitx's save, so learning since the last autosave is lost (Fcitx
+  `Behavior/AutoSavePeriod`, default 30 minutes at the pinned Fcitx `a7f2528`).
+- **Exited: start only.** A Host that has exited is restarted by the same path, without the stop step, under the same cap.
+- **Scope.** A restart only ever touches the current user × session.
+- **Cap.** Attempts are capped by a count within a time window. After the cap, retrying stops and the tray shows its
+  existing fault balloon.
+- **Local log.** Every attempt and its reason, including a forced stop, are logged locally.
+- **Local dump before restarting an alive-but-unhealthy Host.** Only when Host diagnostics are enabled
+  (`FUSION_HOST_DIAGNOSTICS=1`); written only on this machine; at most the 2 most recent kept; never uploaded. A dump may
+  contain recently typed text. Manual restarts keep the manual procedure in the R69 row.
+- **Single restart authority.** This path is the only automatic restarter. The logon task's own restart-on-failure
+  setting stays off.
+- **Not a WP8 entry condition.**
+
+**Not changed.** The D072 key path, P0-A and P0-B; U2's start mechanism (the logon task still starts the Host, with
+restart-on-failure off).
+
+The cap values are the one open question. They belong to the R69 design task and are tracked, with the implementation
+state, in the [Stage 6 plan's R69 row](windows-stage6-plan.md#r69).
 
 ## Current authority rule
 
