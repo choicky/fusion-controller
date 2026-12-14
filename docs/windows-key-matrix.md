@@ -1,13 +1,13 @@
 # R53 key matrix — measured result
 
-Produced by `tests/key_matrix.cpp` against the pinned engine, built from product-code commit f6e4d59742f490701d66a4a2a291753029c09dc6 (R53 stopgap included). The CSV is byte-identical to the one produced at `136a5ef`; only the summary's identity line changed. The later PR #60 head `6a571bb46618ef97434b2799b426ca6d937c055c` changed only the TSF async-write counter, which this matrix does not exercise, so the matrix was not re-run. One row per (key, state, modifier); the CSV beside this file is the full matrix. `T` is the answer `OnTestKeyDown` gives (the shell's `routes_key` and `engine_has_work_for`, with the hard policy allowed); `K` is the key path's own result; `engine` is what Fcitx answered, either from the batch the dispatch produced or from a direct probe of a second context in the same state.
+Produced by `tests/key_matrix.cpp` against the pinned engine, built from product-code commit 344348320a2a5b6d1f9e5c72208aab849580e24a (R53 stopgap and [R71](windows-stage6-plan.md#r71) fix A included). fusion-windows PR #87's head `a0f3b262ab07e701997fe73fe20aac43b5db2d7f` and its merge `87fd319b0ef4f9482a6d376384bb5d553039e0aa` differ from that commit only in comments, so the matrix was not re-run on them; the CSV regenerated at the 0.4.1 release commit `80cb85470df33910e5ce4fc03f522b5b69c69763` is identical (LF-normalised SHA-256 `6daca6b2ab48e9bb60296b90fe9e4caba58abb61a87e8b374f6930dbea555453`). One row per (key, state, modifier); the CSV beside this file is the full matrix. `T` is the answer `OnTestKeyDown` gives (the shell's `routes_key` and `engine_has_work_for`, with the hard policy allowed); `K` is the key path's own result; `engine` is what Fcitx answered, either from the batch the dispatch produced or from a direct probe of a second context in the same state.
 
 Total cells: **5220**
 
 | verdict | cells |
 |---|---|
-| ok | 4814 |
-| LOST | 204 |
+| ok | 4862 |
+| LOST | 156 |
 | MISSED | 64 |
 | FALLBACK | 138 |
 | RECOVERY | 0 |
@@ -18,11 +18,11 @@ Total cells: **5220**
 | | ok | LOST | MISSED | FALLBACK | RECOVERY | unreached |
 |---|---|---|---|---|---|---|
 | inactive | 866 | 4 | 0 | 0 | 0 | 0 |
-| idle | 823 | 20 | 8 | 19 | 0 | 0 |
+| idle | 839 | 4 | 8 | 19 | 0 | 0 |
 | composing | 773 | 72 | 24 | 1 | 0 | 0 |
 | composing-selection | 777 | 68 | 24 | 1 | 0 | 0 |
-| after-commit | 823 | 20 | 8 | 19 | 0 | 0 |
-| after-toggle | 752 | 20 | 0 | 98 | 0 | 0 |
+| after-commit | 839 | 4 | 8 | 19 | 0 | 0 |
+| after-toggle | 768 | 4 | 0 | 98 | 0 | 0 |
 
 ## By key class
 
@@ -32,16 +32,16 @@ Total cells: **5220**
 | digit | 340 | 0 | 4 | 16 | 0 | 0 |
 | oem | 380 | 0 | 16 | 36 | 0 | 0 |
 | function | 768 | 96 | 0 | 0 | 0 | 0 |
-| editing | 148 | 12 | 12 | 8 | 0 | 0 |
-| navigation | 316 | 36 | 8 | 0 | 0 | 0 |
+| editing | 160 | 0 | 12 | 8 | 0 | 0 |
+| navigation | 334 | 18 | 8 | 0 | 0 | 0 |
 | numpad | 502 | 0 | 12 | 26 | 0 | 0 |
-| numpad-off | 352 | 36 | 8 | 0 | 0 | 0 |
+| numpad-off | 370 | 18 | 8 | 0 | 0 | 0 |
 | lock | 108 | 0 | 0 | 0 | 0 | 0 |
 | system | 108 | 0 | 0 | 0 | 0 | 0 |
 | media | 648 | 0 | 0 | 0 | 0 | 0 |
 | modifier | 264 | 24 | 0 | 0 | 0 | 0 |
 
-## LOST cells (204)
+## LOST cells (156)
 
 T claimed the key, the engine handed it back, nothing reached the document.
 
@@ -141,90 +141,42 @@ T claimed the key, the engine handed it back, nothing reached the document.
 - F24 / composing / shift
 - F24 / composing-selection / none
 - F24 / composing-selection / shift
-- Escape / idle / none
-- Escape / idle / shift
-- Escape / after-commit / none
-- Escape / after-commit / shift
-- Escape / after-toggle / none
-- Escape / after-toggle / shift
-- Tab / idle / none
-- Tab / idle / shift
-- Tab / after-commit / none
-- Tab / after-commit / shift
-- Tab / after-toggle / none
-- Tab / after-toggle / shift
-- Insert / idle / none
-- Insert / idle / shift
 - Insert / composing / none
 - Insert / composing / shift
 - Insert / composing-selection / none
 - Insert / composing-selection / shift
-- Insert / after-commit / none
-- Insert / after-commit / shift
-- Insert / after-toggle / none
-- Insert / after-toggle / shift
 - Home / composing / shift
 - Home / composing-selection / shift
 - End / composing / shift
 - End / composing-selection / shift
-- PageUp / idle / none
-- PageUp / idle / shift
 - PageUp / composing / shift
 - PageUp / composing-selection / shift
-- PageUp / after-commit / none
-- PageUp / after-commit / shift
-- PageUp / after-toggle / none
-- PageUp / after-toggle / shift
-- PageDown / idle / none
-- PageDown / idle / shift
 - PageDown / composing / shift
 - PageDown / composing-selection / shift
-- PageDown / after-commit / none
-- PageDown / after-commit / shift
-- PageDown / after-toggle / none
-- PageDown / after-toggle / shift
 - Left / composing / shift
 - Up / composing / shift
 - Up / composing-selection / shift
 - Right / composing / shift
 - Down / composing / shift
 - Down / composing-selection / shift
-- Numpad0 (NumLock off) = Insert / idle / none
-- Numpad0 (NumLock off) = Insert / idle / shift
 - Numpad0 (NumLock off) = Insert / composing / none
 - Numpad0 (NumLock off) = Insert / composing / shift
 - Numpad0 (NumLock off) = Insert / composing-selection / none
 - Numpad0 (NumLock off) = Insert / composing-selection / shift
-- Numpad0 (NumLock off) = Insert / after-commit / none
-- Numpad0 (NumLock off) = Insert / after-commit / shift
-- Numpad0 (NumLock off) = Insert / after-toggle / none
-- Numpad0 (NumLock off) = Insert / after-toggle / shift
 - Numpad1 (NumLock off) = End / composing / shift
 - Numpad1 (NumLock off) = End / composing-selection / shift
 - Numpad2 (NumLock off) = Down / composing / shift
 - Numpad2 (NumLock off) = Down / composing-selection / shift
-- Numpad3 (NumLock off) = PgDn / idle / none
-- Numpad3 (NumLock off) = PgDn / idle / shift
 - Numpad3 (NumLock off) = PgDn / composing / shift
 - Numpad3 (NumLock off) = PgDn / composing-selection / shift
-- Numpad3 (NumLock off) = PgDn / after-commit / none
-- Numpad3 (NumLock off) = PgDn / after-commit / shift
-- Numpad3 (NumLock off) = PgDn / after-toggle / none
-- Numpad3 (NumLock off) = PgDn / after-toggle / shift
 - Numpad4 (NumLock off) = Left / composing / shift
 - Numpad6 (NumLock off) = Right / composing / shift
 - Numpad7 (NumLock off) = Home / composing / shift
 - Numpad7 (NumLock off) = Home / composing-selection / shift
 - Numpad8 (NumLock off) = Up / composing / shift
 - Numpad8 (NumLock off) = Up / composing-selection / shift
-- Numpad9 (NumLock off) = PgUp / idle / none
-- Numpad9 (NumLock off) = PgUp / idle / shift
 - Numpad9 (NumLock off) = PgUp / composing / shift
 - Numpad9 (NumLock off) = PgUp / composing-selection / shift
-- Numpad9 (NumLock off) = PgUp / after-commit / none
-- Numpad9 (NumLock off) = PgUp / after-commit / shift
-- Numpad9 (NumLock off) = PgUp / after-toggle / none
-- Numpad9 (NumLock off) = PgUp / after-toggle / shift
 - LShift / inactive / none
 - LShift / inactive / shift
 - LShift / idle / none
@@ -252,7 +204,7 @@ T claimed the key, the engine handed it back, nothing reached the document.
 
 ## MISSED cells (64)
 
-T declined a key the engine would consume. A modified chord is the platform policy (the shell never presents one), so an engine binding on it is given up; a character-less key is rule 2, and an editing key is the composition gate.
+T declined a key the engine would consume. A modified chord is the platform policy (the shell never presents one), so an engine binding on it is given up; a character-less key may hit R53 rule 2 or the editing/navigation composition gates.
 
 - P / idle / ctrl+alt
 - P / composing / ctrl+alt
@@ -342,24 +294,22 @@ None.
 
 ## How to read the groups
 
-The 204 LOST cells are not 204 independent defects. They fall into five shapes, and each one is a
-different question for the design decision:
+The 156 LOST cells are not 156 independent defects. They fall into four shapes, and each one is a
+different question for the [R53](windows-stage6-plan.md#r53) long-term approach:
 
 | shape | cells | what it is |
 |---|---|---|
 | the function row while a composition is live | 96 | rule 2 is deliberately gated on "nothing composing", so with a preedit up T still claims F1–F24 and the engine hands them back. This is the stopgap's own remaining hole. |
 | a Shift press | 24 | claimed by design (R39): the engine must see the press for its modifier-only binding, and a press carries no text. Listed for completeness, not as a defect. |
-| the navigation cluster | 36 | `Insert`, `PageUp` and `PageDown` are claimed and forwarded whenever nothing composes, including right after the Shift toggle; `Home`, `End` and the arrows with `Shift` while composing are claimed because the composition gate applies, and the engine forwards the modified form. `Insert` is also LOST while a composition is live. |
-| the keypad with NumLock off | 36 | the same eleven keys again, with the keypad's scan code and the extended flag clear — see below. |
-| `Escape` and `Tab` while nothing composes | 12 | both are claimed and forwarded whenever nothing is composing, including right after the toggle. |
+| the navigation cluster while a composition is live | 18 | `Insert` is claimed and forwarded in both composing states. `Home`, `End`, `PageUp`, `PageDown`, `Up` and `Down` with `Shift` in both composing states, and `Left`/`Right` with `Shift` in `composing`, are claimed because the composition gate applies, and the engine forwards the modified form. |
+| the keypad with NumLock off | 18 | the same keys again, with the keypad's scan code and the extended flag clear — see below. |
 
-Idle `Tab`, `PageUp` and `PageDown` are the trade-off `docs/windows-architecture.md` has kept on
-purpose since R37. T **claims** them whenever nothing is composing so that a user's Fcitx global
-hotkey bound to one of them still reaches the engine. The cost is that under the default
-configuration, which binds none of them, the engine forwards the key and applications that decide
-from T alone lose it. This matrix now measures that cost cell by cell as input to the R53 design
-decision, not as a fix. `Escape` is the shell's own abandon key, and the same idle-loss shape holds
-for `Insert` and for `Numpad0`/`Numpad9`/`Numpad3` with NumLock off.
+No cell is LOST while nothing composes any more, apart from the Shift presses. Idle `Tab`, `Shift+Tab`, `Escape`,
+`PageUp`, `PageDown` and `Insert` (and keypad `0`, `9` and `3` with NumLock off) used to be claimed whenever nothing was
+composing, including right after the `Shift` toggle; since [R71](windows-stage6-plan.md#r71) fix A they are engine work
+only while the buffer or the panel is non-empty, so those 48 cells are `ok`. The cost the owner accepted is in the R71
+row: a user's Fcitx global hotkey on one of these keys does not fire while nothing is composing in an application that
+decides from T alone.
 
 The 64 MISSED cells are one fact: chords the shell never presents. **Fusion never presents a Ctrl
 or Ctrl+Alt chord**, so every Fcitx binding on one is dead through Fusion — `Ctrl+;` (quickphrase),
@@ -391,8 +341,8 @@ receives.** Windows delivers `VK_INSERT` (0x2D), `VK_END` (0x23), `VK_DOWN` (0x2
 The four operators (`/` `*` `-` `+`) report the same virtual key and character in both states, so
 they are the same cells and are not duplicated here.
 
-Re-modelled, the eleven keys are 396 cells: **352 `ok`, 36 `LOST`, 8 `MISSED`**, and **each of the
-nine that has a dedicated counterpart behaves exactly like it** — across all **324** paired cells
+Re-modelled, the eleven keys are 396 cells: **370 `ok`, 18 `LOST`, 8 `MISSED`**, and **each of the
+ten that has a dedicated counterpart behaves exactly like it** — across all **360** paired cells
 every recorded field except the key name, key class and extended flag is identical. `translate_key`
 never reads the extended flag: it reaches only `modifier_identity`, which names right-Ctrl and
 right-Alt in a diagnostic line. `VK_CLEAR` has no dedicated counterpart: `translate_key` gives it no

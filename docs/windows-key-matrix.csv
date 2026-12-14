@@ -2597,8 +2597,8 @@ Escape,editing,inactive,ctrl,27,0,0,65307,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Escape,editing,inactive,alt,27,0,0,65307,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Escape,editing,inactive,ctrl+shift,27,0,0,65307,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Escape,editing,inactive,ctrl+alt,27,0,0,65307,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-Escape,editing,idle,none,27,0,65307,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-Escape,editing,idle,shift,27,0,65307,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+Escape,editing,idle,none,27,0,65307,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+Escape,editing,idle,shift,27,0,65307,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 Escape,editing,idle,ctrl,27,0,0,65307,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Escape,editing,idle,alt,27,0,0,65307,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Escape,editing,idle,ctrl+shift,27,0,0,65307,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
@@ -2615,14 +2615,14 @@ Escape,editing,composing-selection,ctrl,27,0,0,65307,0,0,0,FailOpen,0,0,0,0,,0,1
 Escape,editing,composing-selection,alt,27,0,0,65307,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Escape,editing,composing-selection,ctrl+shift,27,0,0,65307,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Escape,editing,composing-selection,ctrl+alt,27,0,0,65307,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-Escape,editing,after-commit,none,27,0,65307,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-Escape,editing,after-commit,shift,27,0,65307,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+Escape,editing,after-commit,none,27,0,65307,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+Escape,editing,after-commit,shift,27,0,65307,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 Escape,editing,after-commit,ctrl,27,0,0,65307,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Escape,editing,after-commit,alt,27,0,0,65307,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Escape,editing,after-commit,ctrl+shift,27,0,0,65307,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Escape,editing,after-commit,ctrl+alt,27,0,0,65307,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-Escape,editing,after-toggle,none,27,0,65307,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-Escape,editing,after-toggle,shift,27,0,65307,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+Escape,editing,after-toggle,none,27,0,65307,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+Escape,editing,after-toggle,shift,27,0,65307,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 Escape,editing,after-toggle,ctrl,27,0,0,65307,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Escape,editing,after-toggle,alt,27,0,0,65307,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Escape,editing,after-toggle,ctrl+shift,27,0,0,65307,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
@@ -2633,8 +2633,8 @@ Tab,editing,inactive,ctrl,9,0,0,65289,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Tab,editing,inactive,alt,9,0,0,65289,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Tab,editing,inactive,ctrl+shift,9,0,0,65289,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Tab,editing,inactive,ctrl+alt,9,0,0,65289,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-Tab,editing,idle,none,9,0,65289,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-Tab,editing,idle,shift,9,0,65289,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+Tab,editing,idle,none,9,0,65289,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+Tab,editing,idle,shift,9,0,65289,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 Tab,editing,idle,ctrl,9,0,0,65289,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Tab,editing,idle,alt,9,0,0,65289,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Tab,editing,idle,ctrl+shift,9,0,0,65289,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
@@ -2651,14 +2651,14 @@ Tab,editing,composing-selection,ctrl,9,0,0,65289,0,0,0,FailOpen,0,0,0,0,,0,1,1,o
 Tab,editing,composing-selection,alt,9,0,0,65289,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Tab,editing,composing-selection,ctrl+shift,9,0,0,65289,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Tab,editing,composing-selection,ctrl+alt,9,0,0,65289,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-Tab,editing,after-commit,none,9,0,65289,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-Tab,editing,after-commit,shift,9,0,65289,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+Tab,editing,after-commit,none,9,0,65289,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+Tab,editing,after-commit,shift,9,0,65289,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 Tab,editing,after-commit,ctrl,9,0,0,65289,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Tab,editing,after-commit,alt,9,0,0,65289,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Tab,editing,after-commit,ctrl+shift,9,0,0,65289,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Tab,editing,after-commit,ctrl+alt,9,0,0,65289,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-Tab,editing,after-toggle,none,9,0,65289,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-Tab,editing,after-toggle,shift,9,0,65289,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+Tab,editing,after-toggle,none,9,0,65289,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+Tab,editing,after-toggle,shift,9,0,65289,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 Tab,editing,after-toggle,ctrl,9,0,0,65289,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Tab,editing,after-toggle,alt,9,0,0,65289,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Tab,editing,after-toggle,ctrl+shift,9,0,0,65289,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
@@ -2777,8 +2777,8 @@ Insert,navigation,inactive,ctrl,45,1,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Insert,navigation,inactive,alt,45,1,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Insert,navigation,inactive,ctrl+shift,45,1,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Insert,navigation,inactive,ctrl+alt,45,1,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-Insert,navigation,idle,none,45,1,65379,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-Insert,navigation,idle,shift,45,1,65379,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+Insert,navigation,idle,none,45,1,65379,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+Insert,navigation,idle,shift,45,1,65379,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 Insert,navigation,idle,ctrl,45,1,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Insert,navigation,idle,alt,45,1,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Insert,navigation,idle,ctrl+shift,45,1,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
@@ -2795,14 +2795,14 @@ Insert,navigation,composing-selection,ctrl,45,1,0,65379,0,0,0,FailOpen,0,0,0,0,,
 Insert,navigation,composing-selection,alt,45,1,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Insert,navigation,composing-selection,ctrl+shift,45,1,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Insert,navigation,composing-selection,ctrl+alt,45,1,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-Insert,navigation,after-commit,none,45,1,65379,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-Insert,navigation,after-commit,shift,45,1,65379,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+Insert,navigation,after-commit,none,45,1,65379,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+Insert,navigation,after-commit,shift,45,1,65379,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 Insert,navigation,after-commit,ctrl,45,1,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Insert,navigation,after-commit,alt,45,1,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Insert,navigation,after-commit,ctrl+shift,45,1,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Insert,navigation,after-commit,ctrl+alt,45,1,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-Insert,navigation,after-toggle,none,45,1,65379,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-Insert,navigation,after-toggle,shift,45,1,65379,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+Insert,navigation,after-toggle,none,45,1,65379,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+Insert,navigation,after-toggle,shift,45,1,65379,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 Insert,navigation,after-toggle,ctrl,45,1,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Insert,navigation,after-toggle,alt,45,1,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Insert,navigation,after-toggle,ctrl+shift,45,1,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
@@ -2921,8 +2921,8 @@ PageUp,navigation,inactive,ctrl,33,1,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageUp,navigation,inactive,alt,33,1,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageUp,navigation,inactive,ctrl+shift,33,1,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageUp,navigation,inactive,ctrl+alt,33,1,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-PageUp,navigation,idle,none,33,1,65365,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-PageUp,navigation,idle,shift,33,1,65365,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+PageUp,navigation,idle,none,33,1,65365,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+PageUp,navigation,idle,shift,33,1,65365,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 PageUp,navigation,idle,ctrl,33,1,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageUp,navigation,idle,alt,33,1,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageUp,navigation,idle,ctrl+shift,33,1,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
@@ -2939,14 +2939,14 @@ PageUp,navigation,composing-selection,ctrl,33,1,0,65365,0,0,0,FailOpen,0,0,0,0,,
 PageUp,navigation,composing-selection,alt,33,1,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageUp,navigation,composing-selection,ctrl+shift,33,1,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageUp,navigation,composing-selection,ctrl+alt,33,1,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-PageUp,navigation,after-commit,none,33,1,65365,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-PageUp,navigation,after-commit,shift,33,1,65365,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+PageUp,navigation,after-commit,none,33,1,65365,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+PageUp,navigation,after-commit,shift,33,1,65365,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 PageUp,navigation,after-commit,ctrl,33,1,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageUp,navigation,after-commit,alt,33,1,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageUp,navigation,after-commit,ctrl+shift,33,1,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageUp,navigation,after-commit,ctrl+alt,33,1,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-PageUp,navigation,after-toggle,none,33,1,65365,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-PageUp,navigation,after-toggle,shift,33,1,65365,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+PageUp,navigation,after-toggle,none,33,1,65365,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+PageUp,navigation,after-toggle,shift,33,1,65365,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 PageUp,navigation,after-toggle,ctrl,33,1,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageUp,navigation,after-toggle,alt,33,1,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageUp,navigation,after-toggle,ctrl+shift,33,1,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
@@ -2957,8 +2957,8 @@ PageDown,navigation,inactive,ctrl,34,1,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageDown,navigation,inactive,alt,34,1,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageDown,navigation,inactive,ctrl+shift,34,1,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageDown,navigation,inactive,ctrl+alt,34,1,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-PageDown,navigation,idle,none,34,1,65366,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-PageDown,navigation,idle,shift,34,1,65366,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+PageDown,navigation,idle,none,34,1,65366,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+PageDown,navigation,idle,shift,34,1,65366,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 PageDown,navigation,idle,ctrl,34,1,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageDown,navigation,idle,alt,34,1,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageDown,navigation,idle,ctrl+shift,34,1,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
@@ -2975,14 +2975,14 @@ PageDown,navigation,composing-selection,ctrl,34,1,0,65366,0,0,0,FailOpen,0,0,0,0
 PageDown,navigation,composing-selection,alt,34,1,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageDown,navigation,composing-selection,ctrl+shift,34,1,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageDown,navigation,composing-selection,ctrl+alt,34,1,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-PageDown,navigation,after-commit,none,34,1,65366,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-PageDown,navigation,after-commit,shift,34,1,65366,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+PageDown,navigation,after-commit,none,34,1,65366,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+PageDown,navigation,after-commit,shift,34,1,65366,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 PageDown,navigation,after-commit,ctrl,34,1,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageDown,navigation,after-commit,alt,34,1,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageDown,navigation,after-commit,ctrl+shift,34,1,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageDown,navigation,after-commit,ctrl+alt,34,1,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-PageDown,navigation,after-toggle,none,34,1,65366,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-PageDown,navigation,after-toggle,shift,34,1,65366,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+PageDown,navigation,after-toggle,none,34,1,65366,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+PageDown,navigation,after-toggle,shift,34,1,65366,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 PageDown,navigation,after-toggle,ctrl,34,1,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageDown,navigation,after-toggle,alt,34,1,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 PageDown,navigation,after-toggle,ctrl+shift,34,1,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
@@ -3677,8 +3677,8 @@ Numpad0 (NumLock off) = Insert,numpad-off,inactive,ctrl,45,0,0,65379,0,0,0,FailO
 Numpad0 (NumLock off) = Insert,numpad-off,inactive,alt,45,0,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad0 (NumLock off) = Insert,numpad-off,inactive,ctrl+shift,45,0,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad0 (NumLock off) = Insert,numpad-off,inactive,ctrl+alt,45,0,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-Numpad0 (NumLock off) = Insert,numpad-off,idle,none,45,0,65379,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-Numpad0 (NumLock off) = Insert,numpad-off,idle,shift,45,0,65379,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+Numpad0 (NumLock off) = Insert,numpad-off,idle,none,45,0,65379,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+Numpad0 (NumLock off) = Insert,numpad-off,idle,shift,45,0,65379,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 Numpad0 (NumLock off) = Insert,numpad-off,idle,ctrl,45,0,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad0 (NumLock off) = Insert,numpad-off,idle,alt,45,0,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad0 (NumLock off) = Insert,numpad-off,idle,ctrl+shift,45,0,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
@@ -3695,14 +3695,14 @@ Numpad0 (NumLock off) = Insert,numpad-off,composing-selection,ctrl,45,0,0,65379,
 Numpad0 (NumLock off) = Insert,numpad-off,composing-selection,alt,45,0,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad0 (NumLock off) = Insert,numpad-off,composing-selection,ctrl+shift,45,0,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad0 (NumLock off) = Insert,numpad-off,composing-selection,ctrl+alt,45,0,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-Numpad0 (NumLock off) = Insert,numpad-off,after-commit,none,45,0,65379,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-Numpad0 (NumLock off) = Insert,numpad-off,after-commit,shift,45,0,65379,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+Numpad0 (NumLock off) = Insert,numpad-off,after-commit,none,45,0,65379,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+Numpad0 (NumLock off) = Insert,numpad-off,after-commit,shift,45,0,65379,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 Numpad0 (NumLock off) = Insert,numpad-off,after-commit,ctrl,45,0,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad0 (NumLock off) = Insert,numpad-off,after-commit,alt,45,0,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad0 (NumLock off) = Insert,numpad-off,after-commit,ctrl+shift,45,0,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad0 (NumLock off) = Insert,numpad-off,after-commit,ctrl+alt,45,0,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-Numpad0 (NumLock off) = Insert,numpad-off,after-toggle,none,45,0,65379,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-Numpad0 (NumLock off) = Insert,numpad-off,after-toggle,shift,45,0,65379,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+Numpad0 (NumLock off) = Insert,numpad-off,after-toggle,none,45,0,65379,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+Numpad0 (NumLock off) = Insert,numpad-off,after-toggle,shift,45,0,65379,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 Numpad0 (NumLock off) = Insert,numpad-off,after-toggle,ctrl,45,0,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad0 (NumLock off) = Insert,numpad-off,after-toggle,alt,45,0,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad0 (NumLock off) = Insert,numpad-off,after-toggle,ctrl+shift,45,0,0,65379,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
@@ -3785,8 +3785,8 @@ Numpad3 (NumLock off) = PgDn,numpad-off,inactive,ctrl,34,0,0,65366,0,0,0,FailOpe
 Numpad3 (NumLock off) = PgDn,numpad-off,inactive,alt,34,0,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad3 (NumLock off) = PgDn,numpad-off,inactive,ctrl+shift,34,0,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad3 (NumLock off) = PgDn,numpad-off,inactive,ctrl+alt,34,0,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-Numpad3 (NumLock off) = PgDn,numpad-off,idle,none,34,0,65366,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-Numpad3 (NumLock off) = PgDn,numpad-off,idle,shift,34,0,65366,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+Numpad3 (NumLock off) = PgDn,numpad-off,idle,none,34,0,65366,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+Numpad3 (NumLock off) = PgDn,numpad-off,idle,shift,34,0,65366,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 Numpad3 (NumLock off) = PgDn,numpad-off,idle,ctrl,34,0,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad3 (NumLock off) = PgDn,numpad-off,idle,alt,34,0,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad3 (NumLock off) = PgDn,numpad-off,idle,ctrl+shift,34,0,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
@@ -3803,14 +3803,14 @@ Numpad3 (NumLock off) = PgDn,numpad-off,composing-selection,ctrl,34,0,0,65366,0,
 Numpad3 (NumLock off) = PgDn,numpad-off,composing-selection,alt,34,0,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad3 (NumLock off) = PgDn,numpad-off,composing-selection,ctrl+shift,34,0,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad3 (NumLock off) = PgDn,numpad-off,composing-selection,ctrl+alt,34,0,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-Numpad3 (NumLock off) = PgDn,numpad-off,after-commit,none,34,0,65366,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-Numpad3 (NumLock off) = PgDn,numpad-off,after-commit,shift,34,0,65366,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+Numpad3 (NumLock off) = PgDn,numpad-off,after-commit,none,34,0,65366,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+Numpad3 (NumLock off) = PgDn,numpad-off,after-commit,shift,34,0,65366,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 Numpad3 (NumLock off) = PgDn,numpad-off,after-commit,ctrl,34,0,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad3 (NumLock off) = PgDn,numpad-off,after-commit,alt,34,0,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad3 (NumLock off) = PgDn,numpad-off,after-commit,ctrl+shift,34,0,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad3 (NumLock off) = PgDn,numpad-off,after-commit,ctrl+alt,34,0,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-Numpad3 (NumLock off) = PgDn,numpad-off,after-toggle,none,34,0,65366,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-Numpad3 (NumLock off) = PgDn,numpad-off,after-toggle,shift,34,0,65366,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+Numpad3 (NumLock off) = PgDn,numpad-off,after-toggle,none,34,0,65366,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+Numpad3 (NumLock off) = PgDn,numpad-off,after-toggle,shift,34,0,65366,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 Numpad3 (NumLock off) = PgDn,numpad-off,after-toggle,ctrl,34,0,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad3 (NumLock off) = PgDn,numpad-off,after-toggle,alt,34,0,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad3 (NumLock off) = PgDn,numpad-off,after-toggle,ctrl+shift,34,0,0,65366,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
@@ -4001,8 +4001,8 @@ Numpad9 (NumLock off) = PgUp,numpad-off,inactive,ctrl,33,0,0,65365,0,0,0,FailOpe
 Numpad9 (NumLock off) = PgUp,numpad-off,inactive,alt,33,0,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad9 (NumLock off) = PgUp,numpad-off,inactive,ctrl+shift,33,0,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad9 (NumLock off) = PgUp,numpad-off,inactive,ctrl+alt,33,0,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-Numpad9 (NumLock off) = PgUp,numpad-off,idle,none,33,0,65365,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-Numpad9 (NumLock off) = PgUp,numpad-off,idle,shift,33,0,65365,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+Numpad9 (NumLock off) = PgUp,numpad-off,idle,none,33,0,65365,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+Numpad9 (NumLock off) = PgUp,numpad-off,idle,shift,33,0,65365,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 Numpad9 (NumLock off) = PgUp,numpad-off,idle,ctrl,33,0,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad9 (NumLock off) = PgUp,numpad-off,idle,alt,33,0,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad9 (NumLock off) = PgUp,numpad-off,idle,ctrl+shift,33,0,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
@@ -4019,14 +4019,14 @@ Numpad9 (NumLock off) = PgUp,numpad-off,composing-selection,ctrl,33,0,0,65365,0,
 Numpad9 (NumLock off) = PgUp,numpad-off,composing-selection,alt,33,0,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad9 (NumLock off) = PgUp,numpad-off,composing-selection,ctrl+shift,33,0,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad9 (NumLock off) = PgUp,numpad-off,composing-selection,ctrl+alt,33,0,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-Numpad9 (NumLock off) = PgUp,numpad-off,after-commit,none,33,0,65365,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-Numpad9 (NumLock off) = PgUp,numpad-off,after-commit,shift,33,0,65365,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+Numpad9 (NumLock off) = PgUp,numpad-off,after-commit,none,33,0,65365,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+Numpad9 (NumLock off) = PgUp,numpad-off,after-commit,shift,33,0,65365,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 Numpad9 (NumLock off) = PgUp,numpad-off,after-commit,ctrl,33,0,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad9 (NumLock off) = PgUp,numpad-off,after-commit,alt,33,0,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad9 (NumLock off) = PgUp,numpad-off,after-commit,ctrl+shift,33,0,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad9 (NumLock off) = PgUp,numpad-off,after-commit,ctrl+alt,33,0,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
-Numpad9 (NumLock off) = PgUp,numpad-off,after-toggle,none,33,0,65365,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
-Numpad9 (NumLock off) = PgUp,numpad-off,after-toggle,shift,33,0,65365,0,0,1,1,Pass,0,1,0,0,,0,1,0,LOST,"T claimed the key, the engine handed it back, nothing was delivered"
+Numpad9 (NumLock off) = PgUp,numpad-off,after-toggle,none,33,0,65365,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
+Numpad9 (NumLock off) = PgUp,numpad-off,after-toggle,shift,33,0,65365,0,0,0,1,Pass,0,1,0,0,,0,1,0,ok,
 Numpad9 (NumLock off) = PgUp,numpad-off,after-toggle,ctrl,33,0,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad9 (NumLock off) = PgUp,numpad-off,after-toggle,alt,33,0,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,
 Numpad9 (NumLock off) = PgUp,numpad-off,after-toggle,ctrl+shift,33,0,0,65365,0,0,0,FailOpen,0,0,0,0,,0,1,1,ok,

@@ -257,14 +257,21 @@ prior EFFECT unresolved
   一旦照办，K 里回答 “not eaten” **无法追回**该键，所以对“引擎只会把它交回应用”的键，T 不得声明。这条规则只覆盖
   实测确认的那一小类键：**Backspace、Delete、四个方向键、Home、End，以及 Return**；并且只在不存在 composition、
   候选页时这样处理。存在这些状态时它们照旧由引擎拥有，T 的恢复声明见 §7.3。引擎正是在非空输入的
-  同一分支里删除、移动和导航这些键。**其余键保留 R37 之前的准入行为**，尤其 Tab/PageUp/
-  PageDown：Fcitx 的全局快捷键处理（`Hotkey/*`）在**没有任何 composition 时同样会消费按键**，把这些键一律按组合
-  状态过滤会吞掉用户自己配置的全局热键（stage3c 以 F6 = `Hotkey/TriggerKeys` 实测：空闲时引擎消费该键且无文档回调）。
+  同一分支里删除、移动和导航这些键。**其余键保留 R37 之前的准入行为**：Fcitx 的全局快捷键处理（`Hotkey/*`）在
+  **没有任何 composition 时同样会消费按键**，把这些键一律按组合状态过滤会吞掉用户自己配置的全局热键（stage3c 以
+  F6 = `Hotkey/TriggerKeys` 实测：空闲时引擎消费该键且无文档回调）——这一推理对其余键依然成立。**2026-12-14
+  （[R71](windows-stage6-plan.md#r71)，fusion-windows PR #87）起，Tab（含 Shift+Tab）、Esc、PageUp、PageDown 与
+  Insert 不再属于这条保留**：只有输入缓冲或面板非空（含只有辅助文字的面板）时它们才是引擎工作，T 才声明。拥有者
+  2026-12-14 接受其代价：用户把 Fcitx 全局热键绑到这五个键上时，在“以 T 为准”的应用里、无组合时该热键不触发。
   **2026-10-30（R53，stopgap，fusion-windows PR #59；拥有者当日授权，属临时豁免收窄，待 R53 的长期方案取代；候选方案与选择前须完成的测量见 [Stage 6 计划 R53 行](windows-stage6-plan.md#r53)）把无修饰
   功能键从这条豁免里移出去了**：拥有者实测 Explorer 的 F2
   改名与 F5 刷新在“只看 T”的应用里完全失效，而判据与上面那条相同——空闲时引擎对这些键只回答 `ForwardKey`。现在 T
-  在无组合时不声明 F1–F24、Apps、PrintScreen、Pause、ScrollLock 与 `0xA6–0xB7`（浏览器/音量/媒体/启动块）；并且当引擎对**这个
-  上下文**报告非激活状态时，除单独 Shift 外一律不声明（单独 Shift 保留，因为它是把状态带回 On 的唯一键）。这是明知
+  在无组合时不声明 F1–F24、Apps、PrintScreen、Pause、ScrollLock 与 `0xA6–0xB7`（浏览器/音量/媒体/启动块）（规则 2）；并且当最近一批
+  对**这个上下文**报告 `context_was_active=false` 时，除单独 Shift 外一律不声明（规则 1；单独 Shift 保留，因为它是把状态带回 On
+  的唯一键）。**规则 1 的适用面按代码更正（2026-12-14，[R71](windows-stage6-plan.md#r71)，拥有者选项 (a)）**：Host 用
+  `ever_active_` 填这个字段，含义是“这个上下文曾经激活过”，不是“引擎此刻是开着的”；只有引擎在关闭状态下直通一个
+  带字符的键时，批次才报告 `false`。所以规则 1 只在这样一个键之后生效，下一个 Shift 按下/释放或任何不带字符的键又会
+  报告 `true`。不带字符的键靠组合/面板门控覆盖（规则 2、R36/R37、R71），而不是靠规则 1。这是明知
   代价的折衷，**不是**新的通用键位策略：上面那句 F6 实测**依然成立**——键真的到达引擎时引擎照样消费它——改变的是 T
   不再声明这类键，所以**把 Fcitx 热键绑到这些键上的用户，在“以 T 为准”的应用里、无组合时失去该绑定**，从英文回到
   中文只剩单独 Shift 这一条路（原先绑到 `F6` 之类也能回来）。`ScrollLock` 同样在这条规则之内：`VK_SCROLL` 是 `0x91`
@@ -286,7 +293,7 @@ prior EFFECT unresolved
   （stage4b 的静默死亡契约）。
   引擎消费的标点仍由引擎转换，外壳不持有任何标点映射表，也不合成按键。
   这是 R36（Notepad-- idle Return）与 R37（编辑键）的窄修复，R53 的 stopgap 只是将同一判据多覆盖两类实测状态（引擎
-  非激活、空闲的无修饰功能键），**不是**新的通用键位策略，也不构成“非字符键都要组合状态”的一般规则；本节的
+  关闭后直通过带字符键的上下文、空闲的无修饰功能键），R71 再覆盖空闲的 Tab/Esc/PageUp/PageDown/Insert，**不是**新的通用键位策略，也不构成“非字符键都要组合状态”的一般规则；本节的
   pass/drain 契约不变。
 - **修饰键的按下/释放与官方开关（当前事实，2026-10-22，R38）：** 一个**单独的 Shift** 不再被 T 拒绝——它是
   `Hotkey/AltTriggerKeys`（官方“临时切换输入法”）的候选绑定，而“以 T 为准”的应用在 T 返回 FALSE 后不会再投递 K，
@@ -1085,7 +1092,7 @@ gate 记录的范围内；fusion-windows PR #11 与 PR #12 均已合并）。** 
   | `ActionableCandidateList` / `TabbedCandidateList` | DEFER WITH REASON | 否 | 可选能力接口；pinyin 的 action = 忘词/置顶/删除自定义短语（用户词库管理），tab = 音节/笔画筛选；classic-ui 与 dbusfrontend 均不消费。owner：§16 renderer 决定 + 所有者产品请求；依赖：在同一 PageFence/stimulus identity 下扩展非键 stimulus，禁止合成键 |
   | preedit 点击 / `InvokeActionEvent` | DEFER WITH REASON | 否 | 依赖上面的 preedit 光标投影与 composition range 上的 TSF mouse sink。trigger：preedit 投影合并后的所有者请求 |
   | `cursorRect` / scale-factor | DEFER WITH REASON | 否 | 当前 presentation 在 TSF 侧经 `GetActiveView`/`GetTextExt` 锚定，Host 内无 Fcitx UI 消费者。owner：§16；trigger：选定 Host 侧 renderer 或 Host 模块消费 `cursorRect` |
-  | 键盘-候选 UX（无修饰键） | 已解决（Stage 3C 路由 + PR #11 投影） | 否 | 数字/Space 选择、`-`/`=`/PageUp/PageDown 翻页、方向/Home/End、Tab、Esc、Backspace 均以 keysym 到达 Fcitx，高亮/页状态以 STATE 回投。**当前事实（2026-10-22）：**其中 Backspace/Delete/四个方向键/Home/End（以及 Return）只在引擎确有该键的工作时才由 T 声明（存在 composition 或候选页，恢复声明见 §7.3）；无 composition 时引擎对这些键只能 Forward，T 把键留给应用（R36/R37，plan §4；fusion-windows PR #34）。**其余键的准入未变**：字符键在无 composition 时仍是引擎输入（标点由引擎翻译），F1–F24 等无修饰功能键照旧到达 Fcitx，因为全局热键可在无 composition 时被消费 |
+  | 键盘-候选 UX（无修饰键） | 已解决（Stage 3C 路由 + PR #11 投影） | 否 | 数字/Space 选择、`-`/`=`/PageUp/PageDown 翻页、方向/Home/End、Tab、Esc、Backspace 均以 keysym 到达 Fcitx，高亮/页状态以 STATE 回投。**当前事实（2026-10-22）：**其中 Backspace/Delete/四个方向键/Home/End（以及 Return）只在引擎确有该键的工作时才由 T 声明（存在 composition 或候选页，恢复声明见 §7.3）；无 composition 时引擎对这些键只能 Forward，T 把键留给应用（R36/R37，plan §4；fusion-windows PR #34）。**其余键**：字符键在无 composition 时仍是引擎输入（标点由引擎翻译）；无 composition 时 F1–F24 等无修饰功能键（R53 规则 2）以及 Tab/Esc/PageUp/PageDown/Insert（[R71](windows-stage6-plan.md#r71)）同样留给应用，代价与其余键的全局热键推理见 §7.2 |
   | 修饰键组合（Ctrl/Alt/Win）引擎绑定 | NEEDS SEPARATE EVIDENCE/DECISION | 否 | 现为平台策略 Pass，如 Ctrl+7 忘词、Ctrl+←/→ 永不到达 Fcitx。问题（D082 key admission）：哪些组合是真实 TSF / §10 preserved-key 约束，哪些只是被预先扣留；证据：TSF preserved-key/系统快捷键 census 对照 pinyin 默认绑定 |
   | `commitStringWithCursor` / `InputContextV2` | NEEDS SEPARATE EVIDENCE/DECISION | 否 | 仅非默认 `TypePairedPunctuationsTogether` 可达；无该 capability 时 pinyin 退回 commit + 合成 `forwardKey(Left)`，Windows 视为非原始 Forward 而 fail-closed（CancelledRecovery，无 replay）。问题：是否升 V2 并把 commit + 文档内 caret 作为一个 EFFECT；证据：所有者是否在 Windows 支持成对标点，及目标应用同一 EditSession 内插入后置 caret 的可靠性 |
   | surrounding text | NEEDS SEPARATE EVIDENCE/DECISION | 否 | 维持 fence 为合法默认。问题：是否以 TSF 只读 readback + 有序 EFFECT 的 `deleteSurroundingText` 声明 `SurroundingText`；证据：Host 引擎依赖面与目标应用的合法 readback/delete（§8） |

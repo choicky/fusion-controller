@@ -36,9 +36,9 @@ default reference to that file — and, as the paragraph above says, nothing on 
 entry, no registration. **The next attempt, `+3325514`, is the accepted installer build:** installing (over the
 zip-installed `0.0.0-winui3+43a832f`), Chinese input in Notepad, the "已安装的应用" entry with that version,
 uninstalling from it while keeping user data, and a reinstall that kept learning data and settings were all carried
-out and all passed. The [current installer](windows-stage6-plan.md#r67-package) is recorded in the Stage 6 plan.
+out and all passed. The [current installer](windows-stage6-plan.md#r71-package) is recorded in the Stage 6 plan.
 
-**ZIP fallback.** The 0.4.0 pre-release publishes only the installer. If you have a local package ZIP for a scripted
+**ZIP fallback.** The 0.4.1 pre-release publishes only the installer. If you have a local package ZIP for a scripted
 install or rollback, extract it and run `install.ps1` **elevated** (`-PackageDir <extracted folder>`, default is the script's
 own folder); run `uninstall.ps1` **elevated** from the installed version directory to remove it, with `-RemoveUserData` to
 delete the user data as well, and `-VerifyOnly` to check the manifest and hashes without changing anything. Two differences
@@ -581,14 +581,14 @@ No daily report is required, and no feedback is needed for a day without problem
     gap: measured 2026-10-28 on the build installed then, `+51467cf`, it happened 151 times in one browser process's log. The fix
     keeps the popup at the last position that did resolve (`ANCHOR_PROBE stage=ok source=last-good`) and re-places it as
     soon as the application lays the text out (`source=layout-change`, in a read-only session that writes no text) —
-    fusion-windows PR #56, first packaged as `fusion-0.0.0-winui3+5565972-setup.exe` and carried by the build installed
-    now, `fusion-0.0.0-winui3+8c37702-setup.exe`. That build also places the page that
+    fusion-windows PR #56, first packaged as `fusion-0.0.0-winui3+5565972-setup.exe`, then carried by
+    `fusion-0.0.0-winui3+8c37702-setup.exe` (installed 2026-10-30) and by every later build. `+8c37702` also places the page that
     has **no** anchor yet: it is deferred (`hidden reason=no-anchor deferred=1`), its window is created hidden so the
     layout notification has something to place, and it appears as soon as the layout arrives instead of waiting for the
     next key. And a page you have **stopped** looking at stays stopped: the same build gives every hide one door and
     refuses a re-place for a page that is off screen for any other reason (`FENCE kind=reposition hidden cid=…`), so a
-    layout that finishes late can no longer put a candidate window back over the application you moved to. **The build that is
-    installed now carries all of this; the browser case is still the owner's to confirm, and until it is confirmed the
+    layout that finishes late can no longer put a candidate window back over the application you moved to. **The [current build](windows-stage6-plan.md#r71-package)
+    carries all of this; the browser case is still the owner's to confirm (R46), and until it is confirmed the
     workaround stays where it was — one more keystroke brings the window back.**
   - **If a field ever shows no popup again:** restart the browser first (see the next bullet) and then, if you want to
     report it, run the optional capture in §5 "R25 browser capture" — it gives the exact steps, the log location and
@@ -602,12 +602,13 @@ No daily report is required, and no feedback is needed for a day without problem
   package.
 - **Shuangpin candidates in the wrong order on a machine without the 5700X build directory (R58, builds up to `+cd9722f`).**
   The readings are right but the ranking is wrong: `le` can show 忇 叻 … 扐 砳 before 了, and `dj ui` can show 但使 before 但是.
-  The installed binaries carry the compile-time language-model directory of the machine that built them
+  Those builds carried the compile-time language-model directory of the machine that built them
   (`C:\Users\choicky\worktmp\fusion-windows\r53-runtime\runtime-release\lib\libime`), so on another machine `zh_CN.lm` never
-  loads and libime ranks without it; the 5700X and 7700 worked only because that path exists there. **Workaround used:** copy
+  loaded and libime ranked without it; the 5700X and 7700 worked only because that path existed there. **Workaround used:** copy
   the package's `lib\libime` to that exact path and restart the Host (learning data collected while the order was wrong was then
-  discarded). **The R58 build removes the dependency** and loads the package's own `lib\libime\zh_CN.lm`; install the
-  [current build](windows-stage6-plan.md#r67-package) and follow the history reset and — only on the machine where
+  discarded). **Fixed since the R58 build (`+caddf6a`)**, which loads the package's own `lib\libime\zh_CN.lm`; the current
+  release carries the fix. Install the
+  [current build](windows-stage6-plan.md#r71-package) and follow the history reset and — only on the machine where
   that workaround folder exists — the cleanup instruction in §1. See the [R58 row](windows-stage6-plan.md#r58).
 - **Typing can switch to English or stop producing text** (R54).
   In Excel and Notepad--, keys can do nothing at all. One application that has used many fields can
@@ -616,18 +617,18 @@ No daily report is required, and no feedback is needed for a day without problem
   Build `+02bdfdb` bounds how many inactive fields retain a context. If this still happens, report
   the **time** and **application** and send the TIP and Host logs described in §5 and §6.
   See the [R54 row](windows-stage6-plan.md#4-findings-register) for the evidence and follow-ups.
-- **The taskbar search box stops accepting keys after one character (R55).** On the installed `+02bdfdb`, a commit
+- **The taskbar search box stopped accepting keys after one character (R55, reported on `+02bdfdb`, installed on the 5700X on 2026-11-29).** On that build, a commit
   through `InsertTextAtSelection` could read back a different character, which made the TIP treat a successful write as
   uncertain and then eat every later key in that context — 118 `CANCELLED_RECOVERY` lines in the reported session — and
   the box stayed dead because `SearchHost` keeps the same `ITfContext` when the box is closed and reopened. Notepad and
   Firefox were unaffected. **Recovery:** with the search box open, switch the Windows input method away from Fusion and
   back (`Win`+`Space`); if that does not work, end `SearchHost.exe` in Task Manager (详细信息) and reopen the box —
-  Windows starts a fresh process. For the current build, see the [Stage 6 plan](windows-stage6-plan.md#4-findings-register)'s packaged rows.
+  Windows starts a fresh process. The build to install is the [current release](windows-stage6-plan.md#r71-package).
   See the [R55 packaged row](windows-stage6-plan.md#r55-package) for superseded releases. For a report, include the normal and AppContainer TSF logs by running the
   ZIP block in §6. The [R55 row](windows-stage6-plan.md#4-findings-register) records the search-box check
   and daily-use acceptance.
 
-  To check the replacement build in Word:
+  To check Word on the [current build](windows-stage6-plan.md#r71-package):
 
   1. Open Word and start a blank document.
   2. Type one paragraph quickly in Chinese, then one quickly in English. Press Enter three times during the check.
@@ -637,15 +638,16 @@ No daily report is required, and no feedback is needed for a day without problem
   The reviewer reads `waits`, `queued-behind`, `eaten_waiting`, `lost` and `settled` from Word’s
   `CONTEXT_TEARDOWN` lines. See [architecture §7.3](windows-architecture.md#73-回调不可用--drain-无法在-pass-前到达所需-terminal) for their meaning.
 
-- **A Shift press during a composition can clear the preedit without committing it (R56, on the installed `+861e4eb`).**
-  In 双拼, `Shift_R`+`A`, then releasing it and pressing `Shift_L` (or `Shift_R` again), erases the composing letter
-  instead of keeping it, so the next `i` composes only `i`. A lone Shift after a partial syllable (for example
-  `nihk`) commits nothing, even though `SwitchInputMethodBehavior` is CommitPreedit (Enter does commit the raw input).
-  Text that was already committed is not affected. **Until the replacement build is installed:** hold the same Shift
-  for consecutive capitals, and commit partial raw input with Enter. The replacement is the R56 owner-test build
-  `0.0.0-winui3+cd9722f` in the [R56 packaged row](windows-stage6-plan.md#r56-package); it leaves a key the engine
-  forwards alone, so Fcitx settles the Shift itself
-  ([architecture §7.3](windows-architecture.md#73-回调不可用--drain-无法在-pass-前到达所需-terminal)).
+- **A Shift press during a composition could clear the preedit without committing it (R56, reported on 2026-11-30 on
+  the then-installed `+861e4eb`).** In 双拼, `Shift_R`+`A`, then releasing it and pressing `Shift_L` (or `Shift_R` again),
+  erased the composing letter instead of keeping it, so the next `i` composed only `i`. A lone Shift after a partial
+  syllable (for example `nihk`) committed nothing, even though `SwitchInputMethodBehavior` is CommitPreedit (Enter did
+  commit the raw input). Text that was already committed was not affected. The fix was first packaged as
+  the R56 owner-test build `0.0.0-winui3+cd9722f` ([R56 packaged row](windows-stage6-plan.md#r56-package), superseded):
+  it leaves a key the engine forwards alone, so Fcitx settles the Shift itself
+  ([architecture §7.3](windows-architecture.md#73-回调不可用--drain-无法在-pass-前到达所需-terminal)). The current
+  release carries it; install the [current build](windows-stage6-plan.md#r71-package). Its owner acceptance is tracked in
+  the [R56 row](windows-stage6-plan.md#r56).
 
 - **The taskbar search box: 双拼 activates and composes there on `0.0.0-winui3+51467cf`, but the candidate window is
   not visible (R49).** The box's text field belongs to `SearchHost.exe`, which runs in an AppContainer, and Windows
@@ -740,8 +742,8 @@ No daily report is required, and no feedback is needed for a day without problem
   **stopgap, not the long-term approach**: that first answer now refuses a key when the engine has reported itself off for that
   window, and refuses the character-less keys the idle engine is measured handing back — the function row `F1`–`F24`,
   Apps, PrintScreen, Pause, ScrollLock, and the browser/volume/media block. **The owner verified this on
-  `0.0.0-winui3+4348769` on 2026-11-01** — the seven checks below — and the build installed now is `+02bdfdb` (2026-11-29), which
-  descends from `+a496c84` and `+6d03ac1` and carries the same behaviour plus the two Host-restart fixes. On a build carrying it:
+  `0.0.0-winui3+4348769` on 2026-11-01** — the seven checks below — and every later build, including the [current 0.4.1 release](windows-stage6-plan.md#r71-package),
+  carries the same behaviour plus the two Host-restart fixes and the [R71](windows-stage6-plan.md#r71) narrowing below. On a build carrying it:
   - **`F2` renames and `F5` refreshes in Explorer again**, in 双拼 and in English alike, and the letters, digits and
     punctuation you type after tapping `Shift` go into the document instead of vanishing; `F5` in Notepad and
     `F11`/`F12` in a browser belong to the application again while nothing is composed. **Confirmed by the owner on
@@ -766,10 +768,17 @@ No daily report is required, and no feedback is needed for a day without problem
     engine is on from the Host that answered; after a restart that answer belonged to a Host that no longer exists, and
     a window that never typed again kept treating itself as English. The answer now travels with the Host identity, so
     the first key after a restart goes to the new engine.
-  - **The whole keyboard was measured, and the limits above are now a counted list in `docs/windows-key-matrix.md` and its CSV** (final head `136a5ef`). Every key a keyboard produces, in six states, with and without modifiers, was run against the pinned engine. What the stopgap promises holds cell by cell: an idle `F2`/`F5` is the application's, a letter in the English state is the application's, and the first key after the toggle arrives exactly once. What is left is one large shape and one small one. **Large: while you are composing, the function row is still claimed and still handed back**, so `F5` or `F12` pressed with a pinyin string on screen does nothing in an application that decides from the first answer — finish or cancel the composition first. `Escape`, `Tab`, `Insert`, `PageUp`/`PageDown` have that shape whenever nothing is composing, including right after the toggle; `Insert` also has it while a composition is live, and Home/End/arrows with `Shift` while composing are claimed too. The numeric keypad with `NumLock` off is those same keys, so `Numpad 0`, `Numpad 9` and `Numpad 3` inherit the `Insert`/`PgUp`/`PgDn` gap. **Small: no Ctrl chord ever reaches Fcitx**, so a Fcitx binding on `Ctrl+Space`, `Ctrl+;`, `Ctrl+.`, `Ctrl+1..9`, `Ctrl+Return`, `Ctrl+Backspace`, `Ctrl+Delete` or `Ctrl+Left/Right` does not work through Fusion; `Ctrl+Space` still switches, through Windows' own open/close toggle rather than through Fcitx. The verdict-by-verdict counts and the `0565f8b` delta are in `docs/windows-key-matrix.md` + `.csv`.
-  - **A character-less key as the very first key after a toggle is not uniformly safe.** The matrix is the truth: `Return` and the function row are `ok`, because rule 2 refuses them whenever nothing is composing, including right after the toggle. `Escape`, `Tab`, `Insert`, `PageUp` and `PageDown` are `LOST` exactly as in the idle state; with `NumLock` off the same is true of keypad `0`, `3` and `9`. Only a key that *carries* a character needed the delivery fix; a character-less key is still decided by rule 2 and by the idle-forwarding gap.
+  - **The whole keyboard was measured, and the limits above are now a counted list in `docs/windows-key-matrix.md` and its CSV** (first run at `136a5ef`; the current run is at `3443483`, after R71). Every key a keyboard produces, in six states, with and without modifiers, was run against the pinned engine. What the stopgap promises holds cell by cell: an idle `F2`/`F5` is the application's, a letter in the English state is the application's, and the first key after the toggle arrives exactly once. What is left is one large shape and one small one. **Large: while you are composing, the function row is still claimed and still handed back**, so `F5` or `F12` pressed with a pinyin string on screen does nothing in an application that decides from the first answer — finish or cancel the composition first. `Insert` has the same shape while a composition is live, and Home/End/PageUp/PageDown/arrows with `Shift` while composing are claimed too. The numeric keypad with `NumLock` off is those same keys, so `Numpad 0`, `Numpad 9` and `Numpad 3` inherit the `Insert`/`PgUp`/`PgDn` gap. (`Escape`, `Tab`, `Insert`, `PageUp`/`PageDown` while nothing is composing were lost too until 0.4.1 — see the R71 bullet below.) **Small: no Ctrl chord ever reaches Fcitx**, so a Fcitx binding on `Ctrl+Space`, `Ctrl+;`, `Ctrl+.`, `Ctrl+1..9`, `Ctrl+Return`, `Ctrl+Backspace`, `Ctrl+Delete` or `Ctrl+Left/Right` does not work through Fusion; `Ctrl+Space` still switches, through Windows' own open/close toggle rather than through Fcitx. The verdict-by-verdict counts and the `0565f8b` delta are in `docs/windows-key-matrix.md` + `.csv`.
+  - **A character-less key as the very first key after a toggle.** The matrix is the truth: `Return` and the function row are `ok`, because rule 2 refuses them whenever nothing is composing, including right after the toggle. Since 0.4.1 ([R71](windows-stage6-plan.md#r71)) `Escape`, `Tab`, `Insert`, `PageUp` and `PageDown`, and with `NumLock` off keypad `0`, `3` and `9`, are `ok` there too. Only a key that *carries* a character needed the delivery fix; a character-less key is decided by the composition and panel gates.
   - **Status: implemented, measured against the pinned engine, and owner-verified on `+4348769` (2026-11-01).** If a
     key is still dead on a build carrying it, take the ordinary per-process capture from §5 and report four things:/n    which key, which application, Chinese or English, and whether something was being composed at that moment.
+- **Notepad++ and Notepad--: `Tab`, `Shift+Tab`, `Escape`, `PageUp`, `PageDown` and `Insert` did nothing while nothing
+  was composing**, in Chinese and after the `Shift` toggle to English ([R71](windows-stage6-plan.md#r71), owner report
+  2026-12-14). **Fixed in 0.4.1:** Fusion now claims these keys only while something is being composed or its candidate or
+  hint panel is showing, so in those editors `Tab` indents, `Shift+Tab` unindents, and `PageUp`/`PageDown` and `Insert`
+  work as they do with the WeChat IME (owner-accepted 2026-12-14 in Notepad++ and Notepad--). **The cost, accepted by the owner:** a Fcitx global
+  hotkey you bind to one of these keys does not fire while nothing is composing in an application that decides from the
+  first answer, the same trade as for the function keys above.
 - A new application window should start with Fusion open (U6, owner decision 2026-10-19; implemented in fusion-windows
   PR #20 and **awaiting its first real-window confirmation**). Check with Fusion already selected (see §1). If a new
   window still starts closed, press Ctrl+Space once and report it with the time and the application.
@@ -787,12 +796,13 @@ No daily report is required, and no feedback is needed for a day without problem
   not the Windows input-method switch (`Win+Space`, or `Ctrl+Space` where Windows does it); those stay as they were.
   `Shift`+key combinations are ordinary text input and never toggle, a right `Shift` only does something if you bind the
   setting to it, and holding `Shift` down does not repeat the switch. **Implemented and verified against the engine in isolation,
-  not yet verified in a real application; owner acceptance is pending** (plan R38): install the [current build](windows-stage6-plan.md#r67-package),
+  not yet verified in a real application; owner acceptance is pending** (plan R38): install the [current build](windows-stage6-plan.md#r71-package),
   click into a text field and tap the key the settings page shows. Whether a window is in the switched-off (English) state is
   judged by **that window's own input context**: a background window that is switched off passes its typed characters straight
   to the application even while another window is still composing in Chinese, and it is not read off whichever window most
-  recently had focus. In the English state, since the R53 stopgap (fusion-windows PR #59), the only key Fusion still takes
-  is a lone `Shift`: a key you bound to 切换输入法 (for example `F6`) no longer turns Chinese back on in an application that
+  recently had focus. In the English state, since the R53 stopgap (fusion-windows PR #59) and R71 (0.4.1), Fusion takes no character-less key while nothing
+  is composing except a lone `Shift`, and a character you type reaches the document either way: a key you bound to
+  切换输入法 (for example `F6`) no longer turns Chinese back on in an application that
   decides the key's owner from that first answer, because claiming it there is what lost the keys in the first place. Tap
   `Shift` again, or use `Win`+`Space`, to come back. Before that change such a binding did reach Fcitx, and whether it comes back depends
   on the long-term approach the owner chooses for [R53](windows-stage6-plan.md#r53). A lone `Shift` does not commit raw input either, and
