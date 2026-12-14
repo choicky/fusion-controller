@@ -910,11 +910,21 @@ restart-on-failure off).
   the tray starts again (next logon); accepted.
 - **Cap values.** At most 3 automatic restarts within 30 minutes; the count resets after 30 minutes with no automatic
   restart. After the cap, no further automatic restart; the tray shows its existing fault balloon.
+- **After the cap.** Automatic restart resumes once 30 minutes pass with no automatic restart (the count's reset).
 - **Orderly-stop wait.** Before a force-stop, the same 20 s bound the manual `restart-host.ps1` uses, defined once and
   shared, not a second constant.
+- **Attempt log.** The local attempt log (`recovery.log`) is always written, not only with `FUSION_HOST_DIAGNOSTICS=1`.
+  It is technical only: times, reasons, pids and results; no keys, text or application names. This is a stated
+  exception to the tray's former "no log at all" principle; U3 diagnostics otherwise stay default-off.
+- **Balloon.** No balloon for a Host exit that the tray restarts automatically within the cap. The balloon is shown when
+  the cap is reached.
+- **Host absent at tray start.** A Host that is already absent when the tray starts is not started automatically (the
+  tray's baseline rule); the user uses **Restart FusionHost**.
+- **Stale preedit on Host loss.** When the Host is lost during a composition, the stale preedit text is removed, as the
+  existing cleanup does.
 
-How these requirements are met is designed in the [Stage 6 plan §8.7](windows-stage6-plan.md#r69-recovery-design); its
-open owner questions and the implementation state are tracked in the [R69 row](windows-stage6-plan.md#r69).
+How these requirements are met is designed in the [Stage 6 plan §8.7](windows-stage6-plan.md#r69-recovery-design); the
+implementation state is tracked in the [R69 row](windows-stage6-plan.md#r69).
 
 ## Current authority rule
 

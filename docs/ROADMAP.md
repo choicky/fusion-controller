@@ -122,7 +122,7 @@ explicitly open/deferred items are:
 - Shared Pinyin language-model improvement, deferred by the owner on 2026-12-06. See the [sentence-conversion measurement](sentence-conversion-measurement-2026-12-06.md).
 - Run Windows Core tests on `net8.0`. This requires a one-time offline .NET 8 reference-pack cache and a test-project change. See the [coverage gap](windows-stage6-plan.md#r68-net8-coverage-gap).
 - **Windows next, in this order (owner 2026-12-14).** [R71](windows-stage6-plan.md#r71) fix A, the first item, is done and released in 0.4.1.
-  1. [R69](windows-stage6-plan.md#r69) implementation per the [design](windows-stage6-plan.md#r69-recovery-design) of the automatic restart decided in [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7), including [R74](windows-stage6-plan.md#r74); its [owner questions](windows-stage6-plan.md#r69-owner-questions) come first.
+  1. [R69](windows-stage6-plan.md#r69) implementation per the [design](windows-stage6-plan.md#r69-recovery-design) of the automatic restart decided in [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7), including [R74](windows-stage6-plan.md#r74).
   2. [R53](windows-stage6-plan.md#r53) measurement, then the comparison of (B), (C) and status quo + narrowing. The owner chooses the long-term approach after it.
 - [R72 installer default input method option](windows-stage6-plan.md#r72): requirement recorded, preselection decided, feasibility check pending. Not scheduled.
 - [R73 TIP profile languages follow the registering process's keyboard layouts](windows-stage6-plan.md#r73): observed 2026-12-14, not blocking. Not scheduled.
