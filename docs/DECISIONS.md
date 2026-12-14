@@ -922,6 +922,8 @@ restart-on-failure off).
   tray's baseline rule); the user uses **Restart FusionHost**.
 - **Stale preedit on Host loss.** When the Host is lost during a composition, the stale preedit text is removed, as the
   existing cleanup does.
+- **Delivery precedence (2026-12-14).** R69 recovery keeps the 2026-10-30 silent-death delivery; see
+  [§8.7 e](windows-stage6-plan.md#r69-recovery-design).
 
 How these requirements are met is designed in the [Stage 6 plan §8.7](windows-stage6-plan.md#r69-recovery-design); the
 implementation state is tracked in the [R69 row](windows-stage6-plan.md#r69).

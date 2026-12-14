@@ -1294,21 +1294,26 @@ The [R68 register row](#r68) records the completed owner run and agent fault ver
   6. **Binding to a new Host incarnation.** The next key reconnects. `fence_previous_incarnation()` clears the TIP's buffer, page and cached mode, but deliberately not the Core records ([`semantic.cpp:233–255`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/src/tsf/semantic.cpp#L233-L255)). The key then rebinds ([`semantic.cpp:275–296`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/src/tsf/semantic.cpp#L275-L296)) and is dispatched to the new engine.
      - No code path ends the TSF composition on a link loss or an incarnation move. The cleanup is reached only through key dispositions ([`service.cpp:1282`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/src/tsf/service.cpp#L1282), [`service.cpp:2134`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/src/tsf/service.cpp#L2134)); a focus change only re-schedules a cleanup that is already pending ([`service.cpp:1375`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/src/tsf/service.cpp#L1375)).
      - *Inference:* the old Host's composition stays in the document while the new engine starts from an empty preedit. A letter's state update then writes into that old composition, and an Enter or Tab that the idle new engine forwards passes with the stale composition still open.
-- **Answer to R74.** Today the stale TSF composition is not reliably ended in the document. The key is delivered except in case 1 (by design) and in case 4's deferred-cleanup branch.
-- **Required behaviour.** No key may be traded for a cosmetic cleanup (R74 decision).
-  - **R-1.** A batch the transport made up (link down at send, `NotWritten`) is marked as transport-generated inside the TIP. The mark never goes on the wire. `dispatch_real` treats such a batch as a fail-open, not as an engine Forward.
-  - **R-2.** A key that fails open because the engine is gone (transport fail-open, failed reconnect, failed rebind, fenced Host) passes to the application. Ending a stale composition never turns it into a TIP-written character or an eaten key.
-    - The cleanup of that composition is requested asynchronously and runs after the key.
-    - A pending cleanup of a composition whose engine is gone does not block a later pass.
+- **Answer to R74.** Today the stale TSF composition is not reliably ended in the document. The losses to avoid are an eaten key and a duplicated key; a character the TIP commits in place of a native pass is a delivery, not a loss. Today a key is eaten in case 1 (by design) and, for Enter or Tab, in case 4's deferred-cleanup branch.
+- **Required behaviour.** Delivery is never traded for cleanup (R74 decision; delivery precedence in D092, owner 2026-12-14).
+  - **Existing delivery contract.** The first printable key after a silent Host death is delivered by the TIP committing its character once, because an application that honours `OnTestKeyDown` alone never delivers a key the TIP claimed in T ([`service.cpp:978–986`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/src/tsf/service.cpp#L978-L986)). This is the R53 printable-character fallback ([`semantic.cpp:690–723`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/src/tsf/semantic.cpp#L690-L723)), recorded as the owner decision of 2026-10-30 in stage4b `silentdeath` ([`stage4b_host_process.cpp:291–309`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/tests/stage4b_host_process.cpp#L291-L309)). R69 recovery keeps it.
+  - **R-1.** A batch the transport made up (link down at send, `NotWritten`) is marked as transport-generated inside the TIP; the mark never goes on the wire. The mark only makes the TIP request cleanup of a stale composition; it does not change how the key is delivered.
+  - **R-2.** Delivery is never traded for cleanup. A key whose engine is gone keeps today's delivery route:
+    - where today it passes natively, it still passes;
+    - where today the TIP delivers its character (the R53 printable-character fallback, including the 2026-10-30 silent-death contract in stage4b `silentdeath`), the TIP still delivers it exactly once.
+    - Ending a stale composition never removes, replaces, duplicates or eats a delivered key.
+    - The cleanup of a composition whose engine is gone is requested asynchronously and runs after the key.
+    - A pending cleanup does not block a later pass.
     - The drain of prior owned EFFECT work ([architecture §7.3](windows-architecture.md#73-回调不可用--drain-无法在-pass-前到达所需-terminal)) is unchanged.
-  - **R-3.** When `ensure_semantic_ready` detects a moved incarnation and the context still holds a TSF composition, that composition is ended before any key is dispatched to the new engine.
-    - If a synchronous edit session is granted inside the key, the composition is ended there.
-    - If not, the key fails open (it passes), the cleanup runs asynchronously, and dispatch to the new engine resumes with the next key.
+  - **R-3.** When `ensure_semantic_ready` detects a moved incarnation and the context still holds a TSF composition, that composition is ended before any state from the new engine is written.
+    - If a synchronous edit session is granted inside the key, the composition is ended there and the key is dispatched to the new engine.
+    - If not, the key is still delivered under R-2 (never lost, never written twice, never written into the old composition), the cleanup runs asynchronously, and dispatch to the new engine resumes with the next key.
   - **R-4.** The stale preedit's text is removed, as the existing reject cleanup does (D092).
 - **Tests that prove it:**
-  - **Host killed mid-composition.** In a real-Host process test that kills `FusionHost.exe`, with the test document refusing synchronous edit sessions, Enter, Tab and a letter are each delivered to the application (`pfEaten` false). No character is written by the TIP, and the composition is ended after the asynchronous session.
-  - **R74 transport Forward.** Link down at send, or `NotWritten`, during a composition gives the same result.
-  - **New incarnation with a stale composition.** The composition is ended before the first dispatch to the new Host, and no state update from the new Host lands in the old composition.
+  - **Silent death.** stage4b `silentdeath` passes unmodified.
+  - **Host killed mid-composition**, with the test document refusing synchronous edit sessions: Enter and Tab keep today's delivery; a letter appears in the document exactly once; the stale preedit text is removed and the delivered character is not.
+  - **R74 transport Forward** during a composition (link down at send, or `NotWritten`): the same.
+  - **New incarnation with a stale composition:** no state from the new Host lands in the old composition, and the key is delivered exactly once.
   - **Timed-out request.** A request that times out still ends as `Reject` (case 1).
 
 **f. Layering and dependencies (D072).**
