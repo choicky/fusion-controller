@@ -1240,7 +1240,11 @@ The [R68 register row](#r68) records the completed owner run and agent fault ver
 - **Writer: `restart-host.ps1`.** Only for `-Reason Unhealthy`, and before it signals the stop event. It writes a full-memory `MiniDumpWriteDump`, as Task Manager's "Create memory dump file" does, of the verified pid only. It uses the script's existing P/Invoke type in `host-state.ps1`.
   - Not the stuck Host, whose own threads may be the stuck ones.
   - Not the tray, which keeps one lifecycle owner and no dump code.
-- **Gate.** Only when the Host being restarted runs with diagnostics, that is, when its own `fusion-host-<pid>.log` exists ([`host_diag.cpp:50–62`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/src/host/host_diag.cpp#L50-L62)).
+- **Gate.** Only when the Host instance being restarted runs with diagnostics. A file named after the pid is not enough, because a log retained from an earlier Host that had the same pid would satisfy it.
+  - With diagnostics on, the Host's existing `start` event (written once at startup, [`main.cpp:250`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/src/host/main.cpp#L250)) also records the process's own creation time.
+  - The script dumps only when the `start` line of that pid's `fusion-host-<pid>.log` carries the same creation time as the verified running process (`Get-FusionHostState` already reads `StartTime`).
+  - A missing, unreadable or mismatched line means no dump (fail closed).
+  - The log file's location is set at [`host_diag.cpp:50–62`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/src/host/host_diag.cpp#L50-L62).
   - This reads the running Host's state, not the script's environment, which may predate a `setx`; `host-diagnostics.ps1` already notes that a running Host keeps its old setting ([`host-diagnostics.ps1:147`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/tools/package/host-diagnostics.ps1#L147)).
 - **Location and retention.** `%LOCALAPPDATA%\fusion-host\fusion-host-<pid>-<UTC yyyyMMddTHHmmssZ>.dmp`, next to the Host logs.
   - After writing, the script deletes all but the 2 newest `fusion-host-*.dmp`.
@@ -1259,7 +1263,12 @@ The [R68 register row](#r68) records the completed owner run and agent fault ver
 - **Rule.**
   - An automatic attempt is allowed while fewer than 3 automatic attempts have happened since the count last reset.
   - The count resets once 30 minutes pass with no automatic attempt.
-  - A trigger that finds the cap reached starts nothing. The tray logs `cap_reached` and shows its existing fault balloon ([`main.cpp:174`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/src/tray/main.cpp#L174)) once for that cap.
+  - **Pending recovery.** A trigger that finds the cap reached is remembered, not dropped.
+    - An unsuppressed exit leaves "exited, pending" until a Host is observed running again, a manual restart runs, or an intentional stop (marker or session end) is observed.
+    - When the count resets, the tray re-evaluates a pending exit: if the verified Host is still absent, it makes one automatic attempt.
+    - An unhealthy Host needs no pending state, because its event stays signalled and the next poll after the reset triggers again.
+    - A Host that was already absent when the tray started never becomes pending (owner question 4).
+  - A trigger that finds the cap reached starts nothing at that moment. The tray logs `cap_reached` and shows its existing fault balloon ([`main.cpp:174`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/src/tray/main.cpp#L174)) once for that cap.
   - Manual restarts are not counted. A failed attempt (non-zero exit) counts.
 - **Log (D092: every attempt and its reason are logged locally).** Today the tray writes no log, and `restart-host.ps1` prints only to its console. The design uses one technical file, `%LOCALAPPDATA%\fusion-tray\recovery.log`.
   - **Per automatic attempt, the script appends one line:**
@@ -1320,7 +1329,7 @@ The [R68 register row](#r68) records the completed owner run and agent fault ver
 
 **g. Implementation tasks (a later fusion-windows PR) and acceptance.**
 
-1. **Backend:** the fence record next to `healthy()`. **Host:** `BACKEND_FENCED` and the unhealthy event, with the name prefix in one header.
+1. **Backend:** the fence record next to `healthy()`. **Host:** `BACKEND_FENCED`, the unhealthy event with the name prefix in one header, and the process creation time in the `start` event.
 2. **Tray:**
    - the unhealthy check in the poll;
    - triggering a restart on an unsuppressed absence;
@@ -1338,9 +1347,10 @@ The [R68 register row](#r68) records the completed owner run and agent fault ver
 5. **Tests**, all automated:
    - stuck backend → signal → restart → rebind, with the next key composing;
    - crash → restart;
-   - cap reached → no restart and one balloon, then resumption after 30 minutes with no automatic restart (using an injected clock);
+   - cap reached → no restart and one balloon; then, using an injected clock, after 30 minutes with no automatic restart, a Host that is still absent is restarted once, and an unhealthy Host whose event is still signalled is restarted once;
+   - a pending exit is cleared by a manual restart, by an intentional stop, or by the Host running again; a startup-baseline absence is never restarted;
    - intentional stop (marker, session end, install) → no restart;
-   - a dump only with diagnostics, never for `Exited`, and at most 2 kept;
+   - a dump only with diagnostics on the current Host instance (a retained log of an earlier Host with the same pid gives none), never for `Exited`, and at most 2 kept;
    - the R74 cases in §e;
    - `r68_name_contract` covering the new names.
 
