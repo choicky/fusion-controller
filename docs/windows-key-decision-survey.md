@@ -11,7 +11,7 @@ branch).
 >
 > **Current option set (2026-12-14).** The reviewer's leaning below is not a decision. The owner chooses after
 > measurement among the options in the [Stage 6 plan's R53 row](windows-stage6-plan.md#r53): this survey's A is (B)
-> there, its C is (C), and its B is excluded by D082.
+> there, its C is (C), and its B needs a dry-run in Fcitx, which upstream does not offer.
 
 ## The question
 

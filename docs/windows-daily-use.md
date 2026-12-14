@@ -486,7 +486,7 @@ task uses, so the tray is started again in the same session; a tray that was sti
 resumes normal reporting instead of staying silent, and does not replay the Host stop that happened during the attempt.
 A second start is harmless either way: one tray per user × session is enforced by the tray's own single-instance claim.
 
-**What it does not do.** No automatic restart and no hang detection in this version (automatic orderly restart of an alive-but-unhealthy Host was decided on 2026-12-14, [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7), and is not yet designed or implemented), no per-key or per-application
+**What it does not do.** No automatic restart and no hang detection in this version (capped automatic restart was decided on 2026-12-14 in [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) and is not implemented yet), no per-key or per-application
 notification, no focus stealing, no input content, no log of its own, and it never stops the Host — not even when the
 tray exits. Diagnostics remain default-off; the tray neither reads nor enables them.
 
@@ -775,7 +775,7 @@ No daily report is required, and no feedback is needed for a day without problem
   window still starts closed, press Ctrl+Space once and report it with the time and the application.
 - **The tray reports a process, not a health state** (U7). `Fusion: Host running (pid N)` means this user's Host process
   exists in this session; it does not mean the Host is responsive, and the tray does not detect an alive-but-unresponsive
-  Host. It does not restart anything by itself yet: **Restart FusionHost** is your action until the decided automatic restart ([R69](windows-stage6-plan.md#r69)) ships. Its first installed
+  Host. It does not restart anything by itself yet: **Restart FusionHost** is your action until the automatic restart decided in [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) ships. Its first installed
   run, the fault balloon and the install/upgrade/uninstall handling are described in §5 "The Fusion tray", including what
   has not been observed yet.
 - **Windows shortcut limits.** Fusion does not deliver `Ctrl`/`Alt`/`Win` combinations or lone modifiers other than
@@ -803,9 +803,9 @@ No daily report is required, and no feedback is needed for a day without problem
   never reaches the engine, so the lone-Shift toggle does not fire and needs a second press.
 - The TIP is a development build: its description and identifiers are the development ones (R29); the installer is
   **unsigned**, and signing and a distribution channel are not decided (U4).
-- An alive-but-unhealthy Host (2 s request bound, R7) is not yet restarted automatically and the tray does not detect it; use
-  the restart shortcut or the tray's **Restart FusionHost**. Automatic orderly restart with a cap is decided ([D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7))
-  but not implemented ([R69](windows-stage6-plan.md#r69)).
+- An alive-but-unhealthy Host (2 s request bound, R7) or a Host that has exited is not yet restarted automatically, and the
+  tray does not detect the first case; use the restart shortcut or the tray's **Restart FusionHost**. Capped automatic
+  restart is decided ([D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7)) but not implemented.
 - Multi-account machines: the logon task name is global (R32, hypothesis); this guide covers one interactive account.
 
 **No zero-loss, zero-corruption or automatic-recovery guarantee is made.** The mechanisms give explicit terminals for the
