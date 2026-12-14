@@ -581,14 +581,14 @@ No daily report is required, and no feedback is needed for a day without problem
     gap: measured 2026-10-28 on the build installed then, `+51467cf`, it happened 151 times in one browser process's log. The fix
     keeps the popup at the last position that did resolve (`ANCHOR_PROBE stage=ok source=last-good`) and re-places it as
     soon as the application lays the text out (`source=layout-change`, in a read-only session that writes no text) —
-    fusion-windows PR #56, first packaged as `fusion-0.0.0-winui3+5565972-setup.exe` and carried by the build installed
-    now, `fusion-0.0.0-winui3+8c37702-setup.exe`. That build also places the page that
+    fusion-windows PR #56, first packaged as `fusion-0.0.0-winui3+5565972-setup.exe`, then carried by
+    `fusion-0.0.0-winui3+8c37702-setup.exe` (installed 2026-10-30) and by every later build. `+8c37702` also places the page that
     has **no** anchor yet: it is deferred (`hidden reason=no-anchor deferred=1`), its window is created hidden so the
     layout notification has something to place, and it appears as soon as the layout arrives instead of waiting for the
     next key. And a page you have **stopped** looking at stays stopped: the same build gives every hide one door and
     refuses a re-place for a page that is off screen for any other reason (`FENCE kind=reposition hidden cid=…`), so a
-    layout that finishes late can no longer put a candidate window back over the application you moved to. **The build that is
-    installed now carries all of this; the browser case is still the owner's to confirm, and until it is confirmed the
+    layout that finishes late can no longer put a candidate window back over the application you moved to. **The [current build](windows-stage6-plan.md#r71-package)
+    carries all of this; the browser case is still the owner's to confirm (R46), and until it is confirmed the
     workaround stays where it was — one more keystroke brings the window back.**
   - **If a field ever shows no popup again:** restart the browser first (see the next bullet) and then, if you want to
     report it, run the optional capture in §5 "R25 browser capture" — it gives the exact steps, the log location and
@@ -602,11 +602,12 @@ No daily report is required, and no feedback is needed for a day without problem
   package.
 - **Shuangpin candidates in the wrong order on a machine without the 5700X build directory (R58, builds up to `+cd9722f`).**
   The readings are right but the ranking is wrong: `le` can show 忇 叻 … 扐 砳 before 了, and `dj ui` can show 但使 before 但是.
-  The installed binaries carry the compile-time language-model directory of the machine that built them
+  Those builds carried the compile-time language-model directory of the machine that built them
   (`C:\Users\choicky\worktmp\fusion-windows\r53-runtime\runtime-release\lib\libime`), so on another machine `zh_CN.lm` never
-  loads and libime ranks without it; the 5700X and 7700 worked only because that path exists there. **Workaround used:** copy
+  loaded and libime ranked without it; the 5700X and 7700 worked only because that path existed there. **Workaround used:** copy
   the package's `lib\libime` to that exact path and restart the Host (learning data collected while the order was wrong was then
-  discarded). **The R58 build removes the dependency** and loads the package's own `lib\libime\zh_CN.lm`; install the
+  discarded). **Fixed since the R58 build (`+caddf6a`)**, which loads the package's own `lib\libime\zh_CN.lm`; the current
+  release carries the fix. Install the
   [current build](windows-stage6-plan.md#r71-package) and follow the history reset and — only on the machine where
   that workaround folder exists — the cleanup instruction in §1. See the [R58 row](windows-stage6-plan.md#r58).
 - **Typing can switch to English or stop producing text** (R54).
@@ -616,18 +617,18 @@ No daily report is required, and no feedback is needed for a day without problem
   Build `+02bdfdb` bounds how many inactive fields retain a context. If this still happens, report
   the **time** and **application** and send the TIP and Host logs described in §5 and §6.
   See the [R54 row](windows-stage6-plan.md#4-findings-register) for the evidence and follow-ups.
-- **The taskbar search box stops accepting keys after one character (R55).** On the installed `+02bdfdb`, a commit
+- **The taskbar search box stopped accepting keys after one character (R55, reported on `+02bdfdb`, installed on the 5700X on 2026-11-29).** On that build, a commit
   through `InsertTextAtSelection` could read back a different character, which made the TIP treat a successful write as
   uncertain and then eat every later key in that context — 118 `CANCELLED_RECOVERY` lines in the reported session — and
   the box stayed dead because `SearchHost` keeps the same `ITfContext` when the box is closed and reopened. Notepad and
   Firefox were unaffected. **Recovery:** with the search box open, switch the Windows input method away from Fusion and
   back (`Win`+`Space`); if that does not work, end `SearchHost.exe` in Task Manager (详细信息) and reopen the box —
-  Windows starts a fresh process. For the current build, see the [Stage 6 plan](windows-stage6-plan.md#4-findings-register)'s packaged rows.
+  Windows starts a fresh process. The build to install is the [current release](windows-stage6-plan.md#r71-package).
   See the [R55 packaged row](windows-stage6-plan.md#r55-package) for superseded releases. For a report, include the normal and AppContainer TSF logs by running the
   ZIP block in §6. The [R55 row](windows-stage6-plan.md#4-findings-register) records the search-box check
   and daily-use acceptance.
 
-  To check the replacement build in Word:
+  To check Word on the [current build](windows-stage6-plan.md#r71-package):
 
   1. Open Word and start a blank document.
   2. Type one paragraph quickly in Chinese, then one quickly in English. Press Enter three times during the check.
@@ -637,15 +638,16 @@ No daily report is required, and no feedback is needed for a day without problem
   The reviewer reads `waits`, `queued-behind`, `eaten_waiting`, `lost` and `settled` from Word’s
   `CONTEXT_TEARDOWN` lines. See [architecture §7.3](windows-architecture.md#73-回调不可用--drain-无法在-pass-前到达所需-terminal) for their meaning.
 
-- **A Shift press during a composition can clear the preedit without committing it (R56, on the installed `+861e4eb`).**
-  In 双拼, `Shift_R`+`A`, then releasing it and pressing `Shift_L` (or `Shift_R` again), erases the composing letter
-  instead of keeping it, so the next `i` composes only `i`. A lone Shift after a partial syllable (for example
-  `nihk`) commits nothing, even though `SwitchInputMethodBehavior` is CommitPreedit (Enter does commit the raw input).
-  Text that was already committed is not affected. **Until the replacement build is installed:** hold the same Shift
-  for consecutive capitals, and commit partial raw input with Enter. The replacement is the R56 owner-test build
-  `0.0.0-winui3+cd9722f` in the [R56 packaged row](windows-stage6-plan.md#r56-package); it leaves a key the engine
-  forwards alone, so Fcitx settles the Shift itself
-  ([architecture §7.3](windows-architecture.md#73-回调不可用--drain-无法在-pass-前到达所需-terminal)).
+- **A Shift press during a composition could clear the preedit without committing it (R56, reported on 2026-11-30 on
+  the then-installed `+861e4eb`).** In 双拼, `Shift_R`+`A`, then releasing it and pressing `Shift_L` (or `Shift_R` again),
+  erased the composing letter instead of keeping it, so the next `i` composed only `i`. A lone Shift after a partial
+  syllable (for example `nihk`) committed nothing, even though `SwitchInputMethodBehavior` is CommitPreedit (Enter did
+  commit the raw input). Text that was already committed was not affected. The fix was first packaged as
+  the R56 owner-test build `0.0.0-winui3+cd9722f` ([R56 packaged row](windows-stage6-plan.md#r56-package), superseded):
+  it leaves a key the engine forwards alone, so Fcitx settles the Shift itself
+  ([architecture §7.3](windows-architecture.md#73-回调不可用--drain-无法在-pass-前到达所需-terminal)). The current
+  release carries it; install the [current build](windows-stage6-plan.md#r71-package). Its owner acceptance is tracked in
+  the [R56 row](windows-stage6-plan.md#r56).
 
 - **The taskbar search box: 双拼 activates and composes there on `0.0.0-winui3+51467cf`, but the candidate window is
   not visible (R49).** The box's text field belongs to `SearchHost.exe`, which runs in an AppContainer, and Windows
