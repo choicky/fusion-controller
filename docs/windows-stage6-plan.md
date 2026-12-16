@@ -1304,16 +1304,16 @@ The [R68 register row](#r68) records the completed owner run and agent fault ver
     - No synthetic replay ([§7.4](windows-architecture.md#74-replay-policyaccepted)).
   - **R-3.** When `ensure_semantic_ready` detects a moved incarnation and the context still holds a TSF composition, the stale composition is cleaned first under R-2.
     - Only if that cleanup completes synchronously is the key dispatched to the new engine.
-    - Otherwise the key is handled as a fail-open key under R-2 (a printable key's queued character replaces the stale composition via `apply_effect_text`, [`service.cpp:1912–1955`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/src/tsf/service.cpp#L1912-L1955)), and dispatch to the new engine resumes with the next key.
+    - Otherwise the key is handled as a fail-open key under R-2 (the queued cleanup removes the stale preedit text and ends the composition, then the printable key's queued character is inserted at the selection by `apply_effect_text`; [`service.cpp:263–296`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/src/tsf/service.cpp#L263-L296), [`:2472`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/src/tsf/service.cpp#L2472), [`:1912–1955`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/src/tsf/service.cpp#L1912-L1955) at 80cb854), and dispatch to the new engine resumes with the next key.
     - No state from the new Host is written into the old composition.
     - Accepted limit: if the application terminates the composition before the asynchronous session, the queued character is cancelled under the existing termination rule ([`semantic.cpp:1098–1119`](https://github.com/choicky/fusion-windows/blob/80cb85470df33910e5ce4fc03f522b5b69c69763/src/tsf/semantic.cpp#L1098-L1119)).
   - **R-4.** The stale preedit's text is removed, as the existing reject cleanup does (D092).
 - **Tests that prove it:**
   - **Unchanged tests.** stage4b `silentdeath` and stage3c `state_only_routing`, `forwarded_modifier_keeps_composition` and `r56_real_engine` pass unmodified.
-  - **Host killed mid-composition, synchronous sessions refused:** a letter appears exactly once and the stale preedit is gone; Enter and Tab are eaten with `CANCELLED_RECOVERY reason=waiting` and nothing is written.
+  - **Host killed mid-composition, synchronous sessions refused:** the letter appears exactly once, at the position where the stale preedit was, and the stale preedit text is gone (where the test fixture cannot express that position, the test compares the whole document text before and after); Enter and Tab are eaten with `CANCELLED_RECOVERY reason=waiting` and nothing is written.
   - **Synchronous sessions granted:** the preedit is removed and Enter/Tab pass.
   - **R74 transport Forward** during a composition: the same.
-  - **New incarnation with a stale composition:** as above, no new-Host state in the old composition, and an application-side termination leaves a cancelled terminal and no duplicate.
+  - **New incarnation with a stale composition:** as above (the letter appears exactly once, at the position where the stale preedit was, and the stale preedit text is gone; where the test fixture cannot express that position, the test compares the whole document text before and after), no new-Host state in the old composition, and an application-side termination leaves a cancelled terminal and no duplicate.
   - **Timed-out request.** A request that times out still ends as `Reject` (case 1).
 
 **f. Layering and dependencies (D072).**
