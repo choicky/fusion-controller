@@ -614,15 +614,13 @@ HKLM/HKCU COM 使跨进程加载生效。这是安装/拓扑输入，**不是**�
 
 **手动重启与诊断（WP7，2026-10-19）：** 包内 `restart-host.ps1` 只重启**当前用户 × 当前会话**的 Host：先经命名停止事件请求
 有序停止并在界限内等待；仍未退出时**仅**强制结束已核验为本用户/本会话的实例并明确报告（该实例不会执行 Fcitx 自身的保存）；
-随后用既有登录任务启动（Medium IL），再核验可执行文件路径、完整性与"恰好一个实例"。它不是新的启动机制，本身不启用自动重启，
-也不改变任务的崩溃重启设置；Host 的带上限自动重启（alive-but-unhealthy 与已退出两种情形）由 [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) 决定，
-尚未实现；其他用户/会话的进程永不触碰。安装创建开始菜单快捷方式（`Fusion\Restart FusionHost`），卸载删除。
+随后用既有登录任务启动（Medium IL），再核验可执行文件路径、完整性与"恰好一个实例"。它本身不启用自动重启，
+也不改变任务的崩溃重启设置；Host 的带上限自动重启（alive-but-unhealthy 与已退出两种情形）已按 [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) 在 [fusion-windows PR #89](https://github.com/choicky/fusion-windows/pull/89) 实现并随 [0.4.2](windows-stage6-plan.md#r69-package) 发布（由 `FusionTray` 在 30 分钟内最多自动重启 3 次，运行日志写入 `%LOCALAPPDATA%\fusion-tray\recovery.log`，手动与自动重启通过每用户 × 会话互斥锁串行化；其他用户/会话的进程永不触碰）。安装创建开始菜单快捷方式（`Fusion\Restart FusionHost`），卸载删除。
 `host-diagnostics.ps1` 是 R30 的显式 opt-in/opt-out（用户级 `FUSION_HOST_DIAGNOSTICS`），并**验证实际启动路径是否收到该设置**
 （重启后检查新 pid 的日志文件），产品默认仍为关闭。日常使用说明见 `docs/windows-daily-use.md`。
 
 **P0-D 仍然 OPEN 的部分：** 上述只是 §3 目标场景内的已实现基线，不是 Host topology 的冻结。High IL、x86/x64 混合、
-AppContainer/LPAC（除 D089 已解除的任务栏搜索框）、RDP、多会话、Fast User Switching、runas/提权转换、崩溃重启与 alive-but-unhealthy 恢复（R7/WP5）
-都仍未取证（两者已由 [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) 决定为带上限的自动重启，尚未实现）；每个被解除的排除项都需要自己的证据。计划任务/停止事件/pipe 的“单用户 × 单会话”范围意味着多交互用户
+AppContainer/LPAC（除 D089 已解除的任务栏搜索框）、RDP、多会话、Fast User Switching、runas/提权转换都仍未取证；崩溃重启与 alive-but-unhealthy 恢复（R7/R69）已按 [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) 在 [fusion-windows PR #89](https://github.com/choicky/fusion-windows/pull/89) 实现并随 [0.4.2](windows-stage6-plan.md#r69-package) 发布（见 `docs/windows-stage6-plan.md` §8.7）；每个被解除的排除项都需要自己的证据。计划任务/停止事件/pipe 的“单用户 × 单会话”范围意味着多交互用户
 机器**当前不受支持**：任务名 `FusionHost` 是全局的，第二个账户安装会覆盖第一个账户的任务（R32，Hypothesis，
 CONDITIONAL；候选修法是按 SID 的每用户任务名）。以*另一个*管理员账户提权的安装器也打不开属主的停止事件——它如实
 报告，而不是杀进程。
@@ -819,8 +817,7 @@ P0-A / P0-B / P0-D 仍 OPEN（§24）
 `<安装根>\<版本>\bin\FusionTray.exe`"，会话结束被取消时恢复上报并让托盘任务共用 Host 任务的 User32 1077/1073
 触发条件，Host pid 变化只刷新身份不伪造消失，无法检视的相关进程不再被当作"已消失"；以隔离测试进程与桩重启工具验证，
 随后于 2026-10-20 以 `0.0.0-wp7+0094269` **完成安装**，所有者确认悬停提示 `Fusion: Host running (pid 41396)`；菜单项、
-气泡、会话结束抑制与安装器路径**未**实际验证，仍未端到端观察）；**挂起检测是后续独立工作，尚未实现，
-且不是 WP8 的前置条件**（[D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) 于 2026-12-14 将其纳入带上限的自动重启）；WP8 还依赖 U4（签名/渠道）。
+气泡、会话结束抑制与安装器路径**未**实际验证，仍未端到端观察）；**带上限的自动重启与异常挂起检测**已按 [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) 在 [fusion-windows PR #89](https://github.com/choicky/fusion-windows/pull/89) 实现并随 [0.4.2](windows-stage6-plan.md#r69-package) 发布，仍**不是** WP8 的前置条件；WP8 还依赖 U4（签名/渠道）。
 
 **后续工作次序（2026-10-20，D085）。** 最小托盘批次之后先做**官方设置界面**，再做承载它的 **EXE 安装包**。设置界面
 优先复用上游 Fcitx 的既有设置界面与配置语义，不另建 Fusion 专属配置模型。**可行性已按 D085 核查并经三轮落实
@@ -912,7 +909,7 @@ Windows 上会丢非 ASCII）；其余历史片段（含两处 EOF 空行）删�
 **端点归一化（2026-10-20，PR #28）。** 所有者首次安装后报告设置窗口空白、提示 Host 不可用。原因是 `FusionSettings.exe` 连接 `\\.\pipe\<sid>-<session>`，而 Host 监听 `\\.\pipe\FusionHost-v1-<sid>-<session>`：客户端把整个 `default_pipe_name_prefix`（设备路径与产品标识一次减掉）都剥掉了，而 Qt 的 `QLocalSocket` 自己会补 `\\.\pipe\`。修正只剥离设备路径、保留完整逻辑名，并拒绝空或畸形端点；Host 管道名、TIP 协议 协议帧格式（当时为 v4）、用户/会话身份校验与 incarnation 围栏均未变，configtool fork 不需要改动。`+1f4b749` 包因此被取代并保留作对照。
 安装包交付物形态已定为单个 **EXE**
 （不是 MSI，也不是解压后跑脚本的 zip），安装框架未定；签名与分发渠道仍未决（U4 仍 OPEN）。这两项不改变 WP7 日常使用
-验收与 U6 决定，也不改变最小托盘的范围（无自动重启、无挂起检测、无新的生命周期框架；Host 的检测与带上限的自动重启后来由 [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) 决定）。U1 的"只经 Fcitx 配置文件
+验收与 U6 决定，也不改变最小托盘的范围（当时无自动重启、无挂起检测、无新的生命周期框架；Host 的检测与带上限的自动重启后来由 [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) 决定，并已于 [0.4.2](windows-stage6-plan.md#r69-package) 在 [fusion-windows PR #89](https://github.com/choicky/fusion-windows/pull/89) 实现）。U1 的"只经 Fcitx 配置文件
 选择"与 §25 的"broad product UI"排除条款，仅就这两项被**部分取代**（D085）；官方配置格式、存储位置与用户数据策略不变。
 ## 23. Decision classification
 
