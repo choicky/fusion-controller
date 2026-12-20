@@ -549,35 +549,43 @@ Only when something goes wrong. Include:
 - **symptoms** (what appeared, what was expected);
 - **reproduction** if known (keys/actions in order);
 - **candidate identity** — the version directory name (`C:\Program Files\Fcitx5 Fusion\<version>`) or the package name;
-- **logs**: `%LOCALAPPDATA%\fusion-host\` (if diagnostics were enabled), the normal TSF folder
-  `%LOCALAPPDATA%\fusion-tsf\`, **and the taskbar search box's AppContainer folder**
-  `%LOCALAPPDATA%\Packages\microsoftwindows.client.cbs_cw5n1h2txyewy\AC\fusion-tsf\` — a search-box problem writes
-  only into the AC folder, so a report about the box is unreadable without it. Collect all three in one ZIP with this
-  single ready-to-paste block (it only reads files and writes the ZIP; it changes no setting):
+- **logs**: `%LOCALAPPDATA%\fusion-host\` (if diagnostics were enabled), `%LOCALAPPDATA%\fusion-tray\`
+  (`recovery.log` / `recovery.log.1`), the normal TSF folder `%LOCALAPPDATA%\fusion-tsf\`, **and the taskbar search box's
+  AppContainer folder** `%LOCALAPPDATA%\Packages\microsoftwindows.client.cbs_cw5n1h2txyewy\AC\fusion-tsf\` — a search-box
+  problem writes only into the AC folder, so a report about the box is unreadable without it. Collect only the technical
+  logs in one ZIP with this single ready-to-paste block (it only reads `*.log` and `recovery.log.1`, skips `.dmp`
+  process dumps so they never leave the machine, and changes no setting):
 
   ```powershell
   $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
   $out   = Join-Path $env:USERPROFILE "fusion-logs-$stamp.zip"
   $dirs  = @(
       "$env:LOCALAPPDATA\fusion-host",
+      "$env:LOCALAPPDATA\fusion-tray",
       "$env:LOCALAPPDATA\fusion-tsf",
       "$env:LOCALAPPDATA\Packages\microsoftwindows.client.cbs_cw5n1h2txyewy\AC\fusion-tsf"
   )
   $stage = Join-Path $env:TEMP "fusion-logs-$stamp"
   New-Item -ItemType Directory -Path $stage -Force | Out-Null
   foreach ($d in $dirs) {
-      if (-not (Test-Path $d)) { Write-Host "missing: $d"; continue }
+      if (-not (Test-Path -LiteralPath $d)) { Write-Host "missing: $d"; continue }
+      $files = @(Get-ChildItem -LiteralPath $d -File | Where-Object {
+          $_.Name -like '*.log' -or $_.Name -eq 'recovery.log.1'
+      })
+      if ($files.Count -eq 0) { Write-Host "no logs: $d"; continue }
       $leaf   = Split-Path $d -Leaf
       $parent = Split-Path (Split-Path $d -Parent) -Leaf
-      Copy-Item -Path $d -Destination (Join-Path $stage "$parent-$leaf") -Recurse -Force
+      $dest   = Join-Path $stage "$parent-$leaf"
+      New-Item -ItemType Directory -Path $dest -Force | Out-Null
+      $files | Copy-Item -Destination $dest -Force
   }
-  if (Get-ChildItem $stage -Force) {
+  if (Get-ChildItem -LiteralPath $stage -Recurse -File -Force) {
       Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $out -Force
       Write-Host "Wrote $out"
   } else {
-      Write-Host 'No log folders found; nothing to collect.'
+      Write-Host 'No log files found; nothing to collect.'
   }
-  Remove-Item -Path $stage -Recurse -Force
+  Remove-Item -LiteralPath $stage -Recurse -Force
   ```
 
 The TSF log's `SERVICE_CREATED dll=` field names the DLL each process actually loaded, and Windows may show a long-open log file with a stale last-write time, so collect logs by running process, not by time alone.
