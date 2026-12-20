@@ -438,7 +438,7 @@ Whenever `id != current_`, `touch()` closes any earlier `unmatched_true_` as `t_
 2. [`OnKeyDown`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L1221-L1226) -> `begin_real_key()` -> `ensure_semantic_ready()` ([`semantic.cpp#L287-L301`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/semantic.cpp#L287-L301)) calls `bind()`, which the Host refuses ([`fcitx/backend.cpp#L829-L841`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/fcitx/backend.cpp#L829-L841)). `TextService` logs `BIND_REFUSED` ([`service.cpp#L804-L807`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L804-L807)), `begin_real_key()` returns `Route::FailOpen`, and `dispatch_key_action()` ([`service.cpp#L1278-L1284`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L1278-L1284)) logs redacted `OWN_FAIL_OPEN` and returns `*pfEaten = FALSE`.
 3. Because both `T(TRUE)` and `K` ran, `KeyPairing` marks the key cleanly paired (`t_true_without_k = 0`, `k_without_t = 0`), completely hiding the dropped key in `T`-deciding apps.
 
-**How R54 appears in the new counters.** Emit a companion aggregate line alongside `KEY_PAIRING` (and at `Deactivate()`):
+**How R54 appears in the new counters.** Emit a companion aggregate line alongside `KEY_PAIRING` (every 200 `K` and at `Deactivate()`), resetting each `KEY_OUTCOMES` counter after emission just like `KEY_LATENCY` (while `KEY_PAIRING` remains cumulative per thread as specified in [§1](#1-the-tk-pairing-counters)):
 
 `KEY_OUTCOMES t_true_k_fail_open=<n> bind_refused=<n> k_link_fail=<n> k_rpc=<n> k_local_only=<n> t_k_time_shifted=<n>`
 
@@ -474,7 +474,7 @@ Whenever `id != current_`, `touch()` closes any earlier `unmatched_true_` as `t_
 
 ### g. Analysis and outputs
 
-**1. Per-application tabulation** (summing 200-K + `Deactivate` windows grouped by process/app verified via `SERVICE_CREATED`):
+**1. Per-application tabulation** (grouped by process/app verified via `SERVICE_CREATED`): `KEY_PAIRING` counters are **cumulative per `(pid, tid)` thread** ([§1](#1-the-tk-pairing-counters)), so compute per-thread deltas between consecutive `KEY_PAIRING` records on each `(pid, tid)` thread (ending at that thread's final `Deactivate` emission) and sum those per-thread totals across the application—never sum raw cumulative `KEY_PAIRING` lines from the same thread. `KEY_OUTCOMES` and `KEY_LATENCY` histograms reset after every emission (200-`K` and `Deactivate`), so sum their reset window records directly across each application's threads (cross-checking that summed `k_total` `n` matches the thread's delta-summed `KEY_PAIRING` `k` when diagnostics were active for that thread's lifetime):
 
 - *Pairing & outcomes table:* App | Windows/PIDs | `t` | `t_true` | `k` | `t_true_without_k` (% of `t_true`) | `t_repeated` (% of `t`) | `k_without_t` (% of `k`) | `t_k_time_shifted` | `t_true_k_fail_open` | `bind_refused` | `k_link_fail` | `async_effects`.
 - *Latency table (ms / µs):* App | Series (`t`, `k_total`, `k_link`, `k_rpc`, `k_local`, plus Host `host_invoke`) | `n` | `P50` | `P95` | `P99` | `P99.9` | `max` (linear interpolation inside each bucket except `b35`, exact `max_us` from counter).
