@@ -7,7 +7,7 @@
 > 本文只约束 Windows 线，不改变 Android 首发基线（D060 `docs/first-release-baseline.md`）。
 >
 > **Authority 迁移（D072）：** 本文取代 `researching-notes` 的
-> `windows-ime/fcitx5-windows-current-architecture.md`（snapshot 2026-10-07，提交 `855ec99`），后者现为
+> [`ime/windows/fcitx5/fcitx5-windows-current-architecture.md`](https://github.com/choicky/researching-notes/blob/main/ime/windows/fcitx5/fcitx5-windows-current-architecture.md)（snapshot 2026-10-07，提交 `855ec99`），后者现为
 > **SUPERSEDED / HISTORICAL**，保留原文不删除。本文 §1–§26 的编号沿用该 snapshot，便于逐节对照；
 > 未在本文修订的条款按原意迁入并在此继续有效。
 
@@ -1162,7 +1162,7 @@ recovery policy 或 recovery representation；未经 Stage 6 自身的任务/契
 | 仓库 | 职责 |
 |---|---|
 | `fusion-controller` | normative architecture（本文）/ requirements / decisions（D072）/ roadmap |
-| `researching-notes` | research narrative、证据解读、architecture history（`windows-ime/fcitx5-windows-architecture-evolution.md`，Stage L 记录本次迁移）、supporting reviews |
+| `researching-notes` | research narrative、证据解读、architecture history（[`ime/windows/fcitx5/fcitx5-windows-architecture-evolution.md`](https://github.com/choicky/researching-notes/blob/main/ime/windows/fcitx5/fcitx5-windows-architecture-evolution.md)，Stage L 记录本次迁移）、supporting reviews |
 | `fcitx5-windows-tsf-census` | 可复现的低层 TSF 实验实现、raw traces、HRESULT census、实验脚本/构建输出 |
 | `fusion-windows` | Windows 产品实现 |
 
@@ -1179,6 +1179,6 @@ architecture 与已 SUPERSEDED 的 2026-10-07 snapshot（**历史状态**）→ 
   是 A′ 同步主路径所由发展的模型，不是被 supersede 的建议。
 - **Option B（evolution Stage H）**：关于 upstream fcitx5-windows frontend 复用策略的选项，与 P0-C EFFECT 调度无关。
 
-**外部评审：** researching-notes `windows-ime/reviews/claude-2026-10-07.md` 的 §2（effect-capable key 同步 materialize）
+**外部评审：** researching-notes [`ime/windows/fcitx5/reviews/claude-2026-10-07.md`](https://github.com/choicky/researching-notes/blob/main/ime/windows/fcitx5/reviews/claude-2026-10-07.md) 的 §2（effect-capable key 同步 materialize）
 与随后经证据核查的 A′ 方向一致、对其起支持作用；它仅是 supporting review input。A′ 的接受来自项目证据与项目决定（D072），
 外部 AI 评审不是 architecture authority，也不是强制 gate 或常设流程。
