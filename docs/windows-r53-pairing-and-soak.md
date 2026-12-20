@@ -314,3 +314,213 @@ p50 or p99.** It does not explain the Explorer stall — the stall is in the TIP
 in the Host, and this run did not have a TIP attached to an application — but it removes the
 "the Host degrades with uptime" hypothesis from the list, which is the part of R48 the Host can
 answer.
+
+---
+
+<a id="r53-measurement-design"></a>
+
+## 5. R53 measurement design
+
+> **Status:** design only (`docs/windows-r53-pairing-and-soak.md`, linked from [R53](windows-stage6-plan.md#r53) and [ROADMAP](ROADMAP.md#current-next)). Implements no code and changes no current runtime behaviour.
+> **Pinned code baseline:** all `fusion-windows` source and test citations in this section refer to commit [`8bf4395344bf60f6aaf7ae86d1753dab13a98d06`](https://github.com/choicky/fusion-windows/tree/8bf4395344bf60f6aaf7ae86d1753dab13a98d06) (`v0.4.2`, current `main`).
+> **Architecture invariants ([D072](DECISIONS.md#d072--windows-boundary), [U3](windows-stage6-plan.md)):** per-key latency and pairing telemetry live under `FUSION_TSF_DIAGNOSTICS` / `FUSION_HOST_DIAGNOSTICS` (default off), carry zero key identity or text, emit no new per-key log line, keep `tests/key_matrix` byte-identical, change neither IPC protocol nor `FusionHost` / `fcitx5` behaviour, and ship no test-only target in the installer package.
+
+### a. Key identity for the pairing counters
+
+**Current implementation.** [`key_pairing()`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L140-L145) maintains one `thread_local KeyPairing` instance per UI thread (matching TSF's apartment threading). [`key_event_id(wparam, lparam)`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L152-L156) ignores `wparam` and constructs [`KeyEventId{scan, time}`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/key_pairing.hpp#L23-L29) from bits `16..23` of `lparam` and `GetMessageTime()`. All four key callbacks call into [`KeyPairing::touch()`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/key_pairing.cpp#L7-L21):
+
+- [`OnTestKeyDown`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L976-L1036) -> `on_test_key(id, *pfEaten != FALSE)` ([`key_pairing.cpp#L23-L38`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/key_pairing.cpp#L23-L38))
+- [`OnKeyDown`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L1156-L1205) -> `on_key_down(id)` ([`key_pairing.cpp#L40-L50`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/key_pairing.cpp#L40-L50))
+- [`OnTestKeyUp`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L1038-L1069) -> `on_test_key_up(id)` ([`key_pairing.cpp#L52`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/key_pairing.cpp#L52))
+- [`OnKeyUp`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L1071-L1147) (when `routes_release` and `release_admissible` hold) -> `on_key_up(id)` ([`key_pairing.cpp#L54`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/key_pairing.cpp#L54))
+- [`Deactivate`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L863-L902) -> `flush()` and `KEY_PAIRING` log emit ([`key_pairing.cpp#L58-L66`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/key_pairing.cpp#L58-L66))
+
+Whenever `id != current_`, `touch()` closes any earlier `unmatched_true_` as `t_true_without_k`, opens a new `sequence_`, and resets `seen_t_`.
+
+**Where `GetMessageTime()` misidentifies messages.**
+
+1. **`T` or `K` invoked across a changed message timestamp:** `GetMessageTime()` returns the timestamp of whichever message the UI thread most recently retrieved via `GetMessage` / `PeekMessage`, not a handle to the keystroke. If an application (such as Notepad++ / Scintilla) peeks/dispatches an intermediate message or invokes `T` or `K` outside the original `WM_KEYDOWN` dispatch, `GetMessageTime()` shifts between `T` (`t1`) and `K` (`t2`). Even for one physical press, `{scan, t2} != {scan, t1}` causes `touch()` to advance `sequence_`, turning one true pair into `t_true_without_k += 1` and `k_without_t += 1`.
+2. **Injected keys with `time == 0` and ~15.6 ms tick collisions:** As noted in [`service.cpp#L149-L151`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L149-L151), synthetic/injected keys can have `GetMessageTime() == 0`; moreover Windows message time shares the coarse ~15.6 ms system tick. Two distinct consecutive presses of the same key within one tick (or both with `time == 0`), or a rapid press + `OnTestKeyUp` release within the same tick, produce identical `{scan, time}` and collapse onto the same `sequence_` (undercounting new keys as `t_repeated` or conflating press and release).
+3. **Auto-repeat key-downs:** Held-key auto-repeats carry the same `scan` and can share the same coarse tick when queued/drained rapidly, while `lparam` bit 30 (`previous_key_state = 1`) distinguishes them from the initial press (`bit 30 = 0`).
+
+**Candidate corrected identities (compared).**
+
+| Candidate | Key identity & matching rule | Privacy / U3 compliance | What it gets wrong |
+| :--- | :--- | :--- | :--- |
+| **WeType-style `wParam` (`windows-key-decision-survey.md`)** | Pair `T` and `K` on `wparam` (Virtual-Key code). | **Fails `KeyPairing` invariant** ([`key_pairing.hpp#L10-L13`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/key_pairing.hpp#L10-L13)): `KeyPairing` must never inspect `wparam` / VK identity; injected `VK_PACKET` characters also collide on `0xE7` (`scan=0`). | Still cannot separate two back-to-back presses of the same key without ordering/state, and conflates main vs numpad `Enter` that `scan + extended` separate. |
+| **I1: `lParam` hardware tuple + arrival order (no `GetMessageTime()`)** | `KeyEventId{scan (bits 16..23), extended (bit 24), prev_down (bit 30), transition_up (bit 31)}` + thread-local `closed_by_k` flag: a press matches an open `T` iff the tuple matches and `!closed_by_k`; once `K` pairs it sets `closed_by_k = true` so a second press of the exact same key starts a new `sequence_`. Releases (`transition_up = 1`) never share `sequence_` with presses. | Strictly preserves no-content rule (only hardware scan/flags, never `wparam`). | (1) If an app drops `K` after `T(TRUE)` and the very next event is a fresh initial press (`prev_down = 0`) of the *exact same* physical key, I1 sees the same tuple with `!closed_by_k` and counts `t_repeated` instead of closing the first press as `t_true_without_k`; (2) `VK_PACKET` (`scan = 0`) cannot distinguish two different injected Unicode presses; (3) interleaved lookahead `T(key A) -> T(key B) -> K(key A)` closes `A` early as `t_true_without_k`. |
+| **I2: I1 + diagnostic `t_k_time_shifted` counter (recommended for R53)** | Use **I1** for `KEY_PAIRING` equality/state transitions, and pass `GetMessageTime()` solely to compare `msg_time_k != msg_time_t` when `K` pairs with an open `T`, incrementing `t_k_time_shifted` in `KEY_OUTCOMES`. | Strictly no content; `GetMessageTime()` never splits `sequence_` and is never logged. | Inherits I1's dropped-`K`-then-same-key edge case, `VK_PACKET` `scan = 0`, and interleaved-lookahead limitation. Distinguishes `t_repeated` from same-key-dropped-`K` only when the app does *not* drop `K` before the same key repeats. |
+
+*(Selection between I1-alone, I2, or keeping a secondary timestamp disambiguator for unmatched double-`T` rests with the owner; see [item j](#j-owner-questions-choices-open-for-owner-decision).)*
+
+**Verification in unit tests and owner run.**
+
+- **Unit tests ([`tests/key_pairing.cpp`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/tests/key_pairing.cpp)):**
+  1. `T(scan=0x1e, ext=0, prev=0, up=0, msg_time=1000, eligible=true)` -> `K(same lParam flags, msg_time=1016)`: assert `t=1, t_true=1, k=1, t_true_without_k=0, k_without_t=0, t_k_time_shifted=1`, same `seq`.
+  2. Double `T` on same key (`T(TRUE)` -> `T(FALSE)`) -> `K`: assert `t=2, t_repeated=1, t_true_without_k=0, k_without_t=0`.
+  3. Two consecutive presses of the same key with `msg_time=0` (`T->K` then `T->K`): assert `seq` increments from `1` to `2`, `t_repeated=0`, `k_without_t=0`.
+  4. Initial press (`prev=0`) followed by auto-repeat (`prev=1`): assert distinct `seq`s.
+  5. `T(TRUE, up=0)` followed by `OnTestKeyUp(up=1)` in the same tick (`msg_time` equal) without `K`: assert release gets a new `seq` and increments `t_true_without_k=1`.
+  6. `KEY_PAIRING` contract assertion ([`tests/key_pairing.cpp#L128-L137`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/tests/key_pairing.cpp#L128-L137)) continues passing unchanged.
+- **How it confirms or refutes the 2026-12-14 Notepad++ hypothesis (`t=57 t_true=38 k=38 t_true_without_k=38 k_without_t=38`):**
+  - **Confirms R71 hypothesis** if a Notepad++ run under I2 shows `t_true_without_k == 0` (or near `0`) and `k_without_t == 0` (or near `0`) while `t_k_time_shifted ≈ t_true` (matching the 38/38 split): proving Notepad++ delivered `K` for every `T(TRUE)` and only `GetMessageTime()` moved in between.
+  - **Refutes R71 hypothesis** if `t_true_without_k` and `k_without_t` remain high (~equal to `k`) with I2: proving `K` truly arrives under a different scan/flag tuple or is genuinely dropped/synthesized asymmetrically in Notepad++, invalidating Weasel-style `T`-caching on Notepad++.
+
+### b. Per-key latency
+
+**What is timed (when `diag::enabled()` is true).**
+
+| Series | Code scope timed | Bound / path covered |
+| :--- | :--- | :--- |
+| `t` | [`OnTestKeyDown`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L976-L1036) | Eligibility + entry lookup (cold context may invoke [`ContextRegistry::resolve`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/context_registry.cpp#L143-L179) -> `ensure_link(200ms)`; warm context is local-only). |
+| `k_total` | [`OnKeyDown`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L1156-L1205) | Full synchronous `OnKeyDown` work excluding the 200-K summary flush write itself (`async_effects` stays counted in `KEY_PAIRING` for deferred [`AsyncPumpSession`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L345-L362) work). |
+| `k_link` | [`ensure_semantic_ready()`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/semantic.cpp#L265-L301) (plus cold [`ContextRegistry::resolve`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/context_registry.cpp#L150) when called from `OnKeyDown`) | [`IpcBackend::ensure_link(kLinkTimeout)`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/ipc/ipc_backend.cpp#L74-L91) (`connect(200ms)` + `handshake(200ms)` = up to 400 ms) + [`IpcBackend::bind()`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/ipc/ipc_backend.cpp#L113-L124) (`kRequestTimeout`). Steady-state hit when connected+bound is sub-microsecond. |
+| `k_rpc` | [`dispatch_real`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/semantic.cpp#L621-L760) `real_backend_->send()` ([`ipc_backend.cpp#L181-L220`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/ipc/ipc_backend.cpp#L181-L220)) and candidate cursor RPC ([`semantic.cpp#L365-L366`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/semantic.cpp#L365-L366)) | Named Pipe write + Host execution + read, bounded by `kRequestTimeout = 2000 ms` ([`pipe_client.hpp#L19`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/ipc/pipe_client.hpp#L19)). Sampled only on keys that actually perform an engine RPC (`n_k_rpc <= n_k_total`). |
+| `k_local` | Derived per key: `max(0, k_total - k_link - k_rpc)` | TIP entry resolution, `ITfEditSession` setup, candidate window sync, UTF-16 normalization, and diagnostic log formatting overhead when on. |
+| `host_invoke` *(Host opt-in, see [item d](#d-autosave-blocking) & [item j](#j-owner-questions-choices-open-for-owner-decision))* | [`HostServer::Connection::handle_send`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/host/host_server.cpp#L1149-L1155) around `backend_mutex` + `backend.send(host_stimulus)` | Isolates `FusionHost` lock contention + [`FcitxBackend::invoke`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/fcitx/backend.cpp#L2625-L2659) from Named Pipe transport (`k_rpc - host_invoke`). |
+
+**Clocks, aggregation, and 512-byte line budget.**
+
+- **Clock:** TIP uses Win32 `QueryPerformanceCounter` / `QueryPerformanceFrequency` (monotonic, sub-microsecond, zero heap allocation, no CRT locks in third-party processes). Host uses `std::chrono::steady_clock` (already used in [`fcitx/backend.cpp#L2639`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/fcitx/backend.cpp#L2639)).
+- **Windowed emission:** Histograms stay `thread_local` per UI thread and flush alongside `KEY_PAIRING` every 200 `K` ([`summary_due()`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/key_pairing.cpp#L68-L70)) and on [`Deactivate()`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L897-L898), resetting each window after emission. Each flush records `window_start_ts` and `window_end_ts` using `GetTickCount64()` (matching `ts=` in [`diag.cpp#L133`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/diag.cpp#L133)), allowing offline summation across all windows of an application AND millisecond correlation with `FusionHost`.
+- **Per-series lines:** [`diag::diagf`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/diag.cpp#L147-L154) uses `char buffer[512]`, so each non-empty series emits its own `KEY_LATENCY` line:
+  `KEY_LATENCY series=<name> window_start_ts=<ms> window_end_ts=<ms> n=<cnt> max_us=<max> sum_us=<sum> b=<c0,c1,...,c35>`
+
+**Histogram bucket layout (36 fixed integer buckets in microseconds).**
+
+- `b0..b9` (`0–1,000 us`): ten `100 us` steps (`[0,100), ..., [900,1000)`) — resolves sub-ms `T`, `k_link` steady-state, and `k_local`.
+- `b10..b18` (`1–10 ms`): nine `1 ms` steps (`[1000,2000), ..., [9000,10000)`) — resolves steady-state P50 (~5 ms in soak §4).
+- `b19..b27` (`10–100 ms`): nine `10 ms` steps (`[10000,20000), ..., [90000,100000)`) — resolves P95/P99 (~37 ms in soak §4).
+- `b28..b35` (`100–2,000+ ms`): `[100ms,150ms)`, `[150ms,200ms)`, `[200ms,300ms)`, `[300ms,500ms)`, `[500ms,1000ms)`, `[1000ms,1500ms)`, `[1500ms,2000ms)`, `[2000ms,+inf)`. Boundaries align directly with `kLinkTimeout = 200 ms` and `kRequestTimeout = 2000 ms`, while `max_us` records exact 1 µs maxima. Line length with `<= 200` samples per window is well under 240 bytes (< 50% of `diagf`'s 512-byte limit).
+
+**Sample size per application for meaningful `P99.9`.**
+
+- `P99.9` estimates a `1 in 1,000` tail event. At `N = 1,000`, `P99.9` collapses to the single `max` sample and has a `36.8%` chance of observing zero tail events of rate `0.001`.
+- Recommended target: **`N = 3,000–5,000` `K` events per application** (expected 3–5 tail observations above `P99.9`, reducing zero-hit probability to ~`5%` at `3,000` and `< 0.7%` at `5,000`), with `N = 1,000–2,000` as an exploratory minimum if owner typing budget is smaller (left to owner decision in [item j](#j-owner-questions-choices-open-for-owner-decision)).
+
+**Overhead when diagnostics are OFF vs ON.**
+
+- **When OFF (default):** Currently [`diag::event`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/diag.cpp#L119-L124) acquires `win32::SrwMutex` before discovering `state.enabled == false`, and callers still evaluate `diag::diagf(...)` arguments. The implementation PR must add a lock-free `diag::enabled()` query (e.g., `InitOnceExecuteOnce` caching into a read-only/atomic `bool`) and guard all QPC calls, histogram updates, and `KEY_LATENCY` / `KEY_OUTCOMES` formatting behind `if (diag::enabled())`. When off, the key path executes only one cached branch check (zero QPC, zero histogram work, zero locking).
+- **Measuring overhead when ON:** Add an offline microbenchmark (non-packaged test target) running 10,000 mock `OnTestKeyDown` / `OnKeyDown` iterations across three modes: (1) diagnostics OFF, (2) QPC + histogram ON with file logging suppressed, and (3) full `FUSION_TSF_DIAGNOSTICS=1` (measuring both histogram overhead per key and existing per-key `TEST_KEY`/`KEY_ARRIVAL`/`CLASSIFY`/`BACKEND` file write cost in `k_local`).
+
+### c. Privacy
+
+- **Zero key identity or text:** Neither `KEY_LATENCY` nor companion `KEY_OUTCOMES` receives `wparam`, virtual key, scan code, `lparam`, UTF-8 character, keysym, preedit, commit, candidate text, or user file path. `KEY_LATENCY` emits only `series=<enum>`, `GetTickCount64()` window timestamps, sample counts, microsecond integers, and 36 non-negative bucket counts. `KEY_OUTCOMES` emits only integer counts (`t_true_k_fail_open`, `bind_refused`, `k_link_fail`, `k_rpc`, `k_local_only`, `t_k_time_shifted`).
+- **Existing `KEY_PAIRING` contract preserved verbatim:** [`KeyPairing::summary()`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/key_pairing.cpp#L72-L84) keeps its exact field list and order so [`tests/key_pairing.cpp#L128-L137`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/tests/key_pairing.cpp#L128-L137) (`"t=200 t_true=67 k=200 "` prefix and ban on `"vk"`, `"scan"`, `"0x"`) holds unmodified; the same ban is asserted against `KEY_OUTCOMES` and `KEY_LATENCY`.
+- **No per-key lines added:** No new per-key diagnostic event is introduced in TSF (all key timing and outcome data are aggregated per 200-K window and on `Deactivate()`). Any Host `HOST_INVOKE_SLOW` event fires only on rare stalls (`>= threshold`) and carries only `kind=`, `elapsed_ms=`, and `ts=`.
+- **Extending [`tests/diag_policy.cpp`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/tests/diag_policy.cpp#L167-L204):**
+  1. In `diag_optin_redacted` (`optin` mode), emit valid `KEY_OUTCOMES` and `KEY_LATENCY` lines and assert they appear verbatim without redaction.
+  2. Emit `KEY_OUTCOMES` / `KEY_LATENCY` carrying any forbidden marker (`vk=`, `symbolic=`, `text=`, `preedit=`, `commit=`, `candidate=` from [`has_content`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/diag.cpp#L96-L113)) and assert each becomes `privacy=redacted`.
+  3. In `diag_default_off` (`default` mode), verify `KEY_OUTCOMES` / `KEY_LATENCY` create no file and do not enter `enabled()` work.
+
+### d. Autosave blocking
+
+**Constraint ([§4.1](#41-the-isolation-that-failed-and-how-it-was-contained)):** Fcitx5 on Windows ignores `FCITX_CONFIG_HOME` / `FCITX_DATA_HOME`, so [`FUSION_FCITX_SKIP_USER_PATH=1`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/fcitx/backend.cpp#L2656-L2659) must stay set in automated tests and no test harness may write to `%APPDATA%\Fcitx5`.
+
+**What is observable today vs what must be added.**
+
+- Today [`src/host/main.cpp#L450-L455`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/host/main.cpp#L450-L455) logs `backend_shutdown_begin fcitx_save=on_exit` / `backend_shutdown_end elapsed_ms=...` **only on Host shutdown**. Neither [`FcitxBackend::invoke`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/fcitx/backend.cpp#L2625-L2659) nor [`HostServer::Connection`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/host/host_server.cpp#L1149-L1155) logs periodic `AutoSavePeriod` saves or non-timeout `invoke()` durations.
+
+**Safe owner-session method.**
+
+1. Owner conducts normal daily Chinese typing continuously across `>= 40–45 minutes` in a single `FusionHost.exe` lifetime (spanning at least one default 30-minute Fcitx5 `AutoSavePeriod`) with both `FUSION_TSF_DIAGNOSTICS=1` and `FUSION_HOST_DIAGNOSTICS=1` enabled.
+2. Because both [`fusion-tsf-<pid>.log`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/diag.cpp#L133) and [`fusion-host-<pid>.log`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/host/host_diag.cpp#L191-L193) stamp every line with the same system-wide monotonic `ts=GetTickCount64()` clock, TIP `KEY_LATENCY [window_start_ts, window_end_ts]` windows join directly to `FusionHost` log timestamps without exposing wall-clock details.
+3. **Diagnostics-only Host observability (recommended if approved by the owner in [item j](#j-owner-questions-choices-open-for-owner-decision)):** in [`HostServer::Connection::handle_send`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/host/host_server.cpp#L1149-L1155) (keeping `src/fcitx/backend.cpp` and `fcitx5` untouched), when [`fusion::host::diag::enabled()`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/host/host_diag.cpp#L173-L177) is true:
+   - Aggregate `host_invoke` microseconds into `HOST_LATENCY` (emitted every 200 requests and on shutdown) and log `HOST_INVOKE_SLOW kind=send elapsed_ms=<n>` whenever `elapsed_ms >= 50` (threshold selectable by owner).
+   - Using read-only metadata (`GetFileAttributesExW` with zero file read/open/write), poll `ftLastWriteTime` of `%APPDATA%\Fcitx5\pinyin\user.dict` and `user.history` only when `user_path` is active, emitting `AUTOSAVE_OBSERVED file=user_dict|user_history size=<bytes>` whenever the write timestamp advances. Correlating `AUTOSAVE_OBSERVED ts=` against `HOST_INVOKE_SLOW ts=` and `KEY_LATENCY` `[window_start_ts, window_end_ts]` confirms whether an autosave happened inside a `k_rpc` tail window.
+4. **Fallback if Host logging is not extended:** correlate `KEY_LATENCY` spike windows against read-only Windows Explorer / PowerShell `LastWriteTime` on `%APPDATA%\Fcitx5\pinyin\user.{dict,history}` noted after the session (coarse: catches only the final save timestamp).
+
+### e. R54 refused-bind key loss
+
+**Why R54 hides in current `KEY_PAIRING`.** In [R54](windows-stage6-plan.md), [`FcitxBackend::context_bound = 64`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/fcitx/backend.cpp#L69) is Host-global while `ContextRegistry` (`kContextHardLimit = 64`) is per UI thread. When total contexts across apps reach 64:
+
+1. [`OnTestKeyDown`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L1007-L1009) calls `routes_key()`, which intentionally ignores `backend_ready_` ([`semantic.cpp#L304-L310`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/semantic.cpp#L304-L310)), so `T` answers `TRUE` (`t_true += 1`).
+2. [`OnKeyDown`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L1221-L1226) -> `begin_real_key()` -> `ensure_semantic_ready()` ([`semantic.cpp#L287-L301`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/semantic.cpp#L287-L301)) calls `bind()`, which the Host refuses ([`fcitx/backend.cpp#L829-L841`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/fcitx/backend.cpp#L829-L841)). `TextService` logs `BIND_REFUSED` ([`service.cpp#L804-L807`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L804-L807)), `begin_real_key()` returns `Route::FailOpen`, and `dispatch_key_action()` ([`service.cpp#L1278-L1284`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L1278-L1284)) logs redacted `OWN_FAIL_OPEN` and returns `*pfEaten = FALSE`.
+3. Because both `T(TRUE)` and `K` ran, `KeyPairing` marks the key cleanly paired (`t_true_without_k = 0`, `k_without_t = 0`), completely hiding the dropped key in `T`-deciding apps.
+
+**How R54 appears in the new counters.** Emit a companion aggregate line alongside `KEY_PAIRING` (every 200 `K` and at `Deactivate()`), resetting each `KEY_OUTCOMES` counter after emission just like `KEY_LATENCY` (while `KEY_PAIRING` remains cumulative per thread as specified in [§1](#1-the-tk-pairing-counters)):
+
+`KEY_OUTCOMES t_true_k_fail_open=<n> bind_refused=<n> k_link_fail=<n> k_rpc=<n> k_local_only=<n> t_k_time_shifted=<n>`
+
+- `t_true_k_fail_open`: incremented whenever `OnKeyDown` had a paired `T(TRUE)` (captured from `KeyPairing::latest_answer()` / `unmatched_true_` state before `on_key_down` clears it) AND returned `*pfEaten = FALSE` on `Route::FailOpen`, policy refusal, `REENTRANT_KEY`, or `UNKNOWN_CONTEXT`. Any non-zero value in a `T`-deciding app is **confirmed key loss**.
+- `bind_refused`: incremented on each `BIND_REFUSED` notification for that thread (separating R54 capacity refusal from `k_link_fail` reconnect drops).
+- **What the run reports:** per-application `t_true_k_fail_open` alongside `bind_refused` and `k_link_fail`, directly quantifying whether R54 occurs during multi-app daily sessions and how many keys are lost to it.
+
+### f. Owner procedure, step by step
+
+1. **Install exact-head test build:** Install the exact unreleased test installer built from the later `fusion-windows` measurement PR commit (no dirty/local DLLs). Verify the installed `<version dir>`.
+2. **Close target apps & enable diagnostics** (per [daily use](windows-daily-use.md)):
+   - Close Notepad, Microsoft Word, Notepad++, and Google Chrome (including background Chrome instances).
+   - Enable Host diagnostics: `powershell -ExecutionPolicy Bypass -File "<version dir>\host-diagnostics.ps1" -Enable`
+   - Enable TIP diagnostics: `[Environment]::SetEnvironmentVariable('FUSION_TSF_DIAGNOSTICS','1','User')`
+   - Sign out and back in so every desktop/AppContainer process inherits the opt-in cleanly.
+3. **Run the four applications** (targeting the owner-chosen `K` budget per app—recommended `3,000–5,000 K` each; include at least one continuous `>= 40–45 minute` active Pinyin span within a single `FusionHost.exe` lifetime for [item d](#d-autosave-blocking)):
+   - **Per-app keystroke mix** covering all failure shapes in [`windows-key-matrix.md`](windows-key-matrix.md) (`LOST` and `MISSED`):
+     1. *Chinese Pinyin composing & commits (~60–70%):* normal syllables, `Space` / digit selection, `Backspace`, `Escape`, punctuation (`:` and Shift punctuation), plus `Left`/`Right`/`Up`/`Down`/`PageUp`/`PageDown` *while composing* (matrix `LOST` navigation/composing shape).
+     2. *Shift toggle to English & English typing (~15–20%):* tap `Shift` (`OnTestKeyDown` + `OnKeyUp` toggle) -> type English letters, digits, punctuation (exercises R53 `T(FALSE)->K` after Shift toggle) -> tap `Shift` back to Chinese.
+     3. *Function & navigation keys while idle AND while composing (~10%):* `F2`/`F5`/`F11`/`F12`, `Home`/`End`/`Insert`/`Delete`/arrows both with empty preedit and mid-preedit (matrix `LOST` function/composing and idle `F2`/`F5` shapes).
+     4. *Shortcut chords (~5–10%):* `Ctrl+A`, `Ctrl+C`, `Ctrl+V`, `Ctrl+Z`, `Ctrl+S` (and a `Ctrl+Alt+...` chord if used) while idle and while composing (matrix `MISSED` shape).
+   - Keep other apps open across tabs/documents during part of the session to observe whether real multi-app usage reaches `BIND_REFUSED` (R54).
+   - Note local start/end clock times per application (especially helpful if `FusionHost.exe` stays shared across all four apps).
+4. **Cleanly close all four apps** so [`Deactivate()`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/service.cpp#L897-L898) flushes the final partial `< 200`-K window for every UI thread.
+5. **Collect logs using the daily-use collector** ([`windows-daily-use.md` §6](windows-daily-use.md#6-reporting-a-problem)): run the PowerShell collector block to produce `$env:USERPROFILE\fusion-logs-<stamp>.zip`. It gathers `*.log` and `recovery.log.1` from `%LOCALAPPDATA%\fusion-host`, `fusion-tray`, `fusion-tsf`, and the search-box AppContainer folder, and **excludes all `.dmp` dumps** and user files.
+6. **Turn diagnostics back off immediately** ([`windows-daily-use.md`](windows-daily-use.md)):
+   - `powershell -ExecutionPolicy Bypass -File "<version dir>\host-diagnostics.ps1" -Disable`
+   - `[Environment]::SetEnvironmentVariable('FUSION_TSF_DIAGNOSTICS',$null,'User')`
+   - Sign out/in (or restart long-lived processes) so normal daily use returns to zero-log default.
+7. **What the owner sends back:**
+   - The single `fusion-logs-<stamp>.zip` archive,
+   - A short note listing approximate start/end times per app (so multi-process Chrome PIDs are grouped correctly and cross-referenced with `FusionHost`), plus `LastWriteTime` of `%APPDATA%\Fcitx5\pinyin\user.{dict,history}` if Host autosave logging was not enabled.
+
+### g. Analysis and outputs
+
+**1. Per-application tabulation** (grouped by process/app verified via `SERVICE_CREATED`): `KEY_PAIRING` counters are **cumulative per `(pid, tid)` thread** ([§1](#1-the-tk-pairing-counters)), so compute per-thread deltas between consecutive `KEY_PAIRING` records on each `(pid, tid)` thread (ending at that thread's final `Deactivate` emission) and sum those per-thread totals across the application—never sum raw cumulative `KEY_PAIRING` lines from the same thread. `KEY_OUTCOMES` and `KEY_LATENCY` histograms reset after every emission (200-`K` and `Deactivate`), so sum their reset window records directly across each application's threads (cross-checking that summed `k_total` `n` matches the thread's delta-summed `KEY_PAIRING` `k` when diagnostics were active for that thread's lifetime):
+
+- *Pairing & outcomes table:* App | Windows/PIDs | `t` | `t_true` | `k` | `t_true_without_k` (% of `t_true`) | `t_repeated` (% of `t`) | `k_without_t` (% of `k`) | `t_k_time_shifted` | `t_true_k_fail_open` | `bind_refused` | `k_link_fail` | `async_effects`.
+- *Latency table (ms / µs):* App | Series (`t`, `k_total`, `k_link`, `k_rpc`, `k_local`, plus Host `host_invoke`) | `n` | `P50` | `P95` | `P99` | `P99.9` | `max` (linear interpolation inside each bucket except `b35`, exact `max_us` from counter).
+- *Tail & autosave table:* Every 200-K window with `k_rpc max_us >= 50,000` (50 ms) joined by `[window_start_ts, window_end_ts]` against `HOST_INVOKE_SLOW` and `AUTOSAVE_OBSERVED` timestamps.
+
+**2. Informing `kLinkTimeout` (`200 ms`) and `kRequestTimeout` (`2000 ms`).** `kLinkTimeout` ([`semantic.cpp#L18`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/tsf/semantic.cpp#L18)) governs each phase of `ensure_link` (`connect + handshake`, up to `2 * kLinkTimeout` = 400 ms per [`ipc_backend.cpp#L74-L91`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/ipc/ipc_backend.cpp#L74-L91)). `kRequestTimeout` ([`pipe_client.hpp#L19`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/ipc/pipe_client.hpp#L19)) must stay synchronized with `FcitxBackend::request_wait` ([`fcitx/backend.cpp#L86`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/fcitx/backend.cpp#L86)) because exceeding it triggers `fence()` + R69 automatic Host restart. Candidate sizing rules for owner selection ([item j](#j-owner-questions-choices-open-for-owner-decision)):
+
+- **Rule T1 (Confirm headroom, keep current):** Retain `200 ms` / `2000 ms` if cold `k_link max` `< 200 ms` and `k_rpc max` (including autosave) stays safely below `1000 ms`.
+- **Rule T2 (Empirical multiple over tail):** Set `kRequestTimeout` to `ceil(factor * max_observed_k_rpc)` (e.g. `2x` observed `max` including autosave, or `3x–5x P99.9`, keeping `request_wait <= kRequestTimeout`), and `kLinkTimeout` to `half` the acceptable cold-reconnect UI stall given `k_link P99`/`max`.
+- **Rule T3 (UI-stall ceiling):** Cap `kRequestTimeout` at a strict human-latency budget (e.g. `500 ms` or `1000 ms`) if steady-state `P99.9` fits below it, explicitly accepting R69 Host restart if rare autosaves exceed the cap.
+- **Rule T4 (Decoupled link tightening):** Adjust `kLinkTimeout` alone from measured `k_link` while keeping `kRequestTimeout = 2000 ms` until wider autosave telemetry exists.
+
+**3. Feeding the `(B)` / `(C)` / status-quo+narrowing comparison ([`windows-key-decision-survey.md`](windows-key-decision-survey.md), [R53](windows-stage6-plan.md#r53)).**
+
+- **Viability and latency cost of `(B)` (Weasel model — consult engine in `T`, cache decision for `K`):**
+  - *Pairing test:* `(B)` requires `t_true_without_k == 0` and `k_without_t == 0` across all 4 applications once `KeyEventId` is fixed. Genuine `t_true_without_k > 0` creates orphaned engine state mutations on phantom `T` calls; genuine `k_without_t > 0` leaves un-tested `K` paths.
+  - *Latency `(B)` adds to `T`:* Today `T` (`series=t`) executes zero IPC on warm contexts. Under `(B)`, every tested key moves `k_link + k_rpc` into `OnTestKeyDown` (`T`), shifting **`T` from sub-millisecond local checks to `t + k_link + k_rpc`** (adding measured `k_rpc P50/P95/P99/P99.9/max` directly to `T` and increasing risk on apps with `t_repeated > 0` if `T` caching or key identity is imperfect).
+- **Viability of `(C)` vs status quo + narrowing:** Evaluated against measured `(B)` `T` latency, real-world frequency of R54 `t_true_k_fail_open`, `k_local` overhead, and the remaining [`windows-key-matrix.md`](windows-key-matrix.md) `LOST`/`MISSED` impact.
+
+### h. Layering per D072
+
+- **Pure, TSF-free layer (tested without COM/`<windows.h>` TSF):**
+  - Update `KeyEventId`, `KeyPairing`, `KeyOutcomes`, and add fixed-bucket `LatencyHistogram` inside `src/tsf/key_pairing.{hpp,cpp}` (or a sibling pure `src/tsf/key_latency.{hpp,cpp}` module). Both `FusionTsf` and `key_pairing` unit test binaries ([`CMakeLists.txt#L480-L486`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/CMakeLists.txt#L480-L486)) link only pure C++20 code with zero CRT mutexes (`win32/srw_mutex.hpp` discipline preserved).
+- **Windows / TSF & Host glue:**
+  - `src/tsf/diag.{hpp,cpp}`: add lock-free `diag::enabled()`.
+  - `src/tsf/service.cpp`: QPC timing brackets, `lParam` field extraction in `key_event_id`, `KEY_OUTCOMES` / `KEY_LATENCY` writes gated on `diag::enabled()`.
+  - `src/host/host_server.cpp` *(if approved in [item j](#j-owner-questions-choices-open-for-owner-decision))*: `FUSION_HOST_DIAGNOSTICS=1`-gated `HOST_LATENCY`, `HOST_INVOKE_SLOW`, and read-only `GetFileAttributesExW` `AUTOSAVE_OBSERVED` using existing [`host_diag.hpp`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/host/host_diag.hpp) (respecting layering: `src/fcitx/backend.cpp` / `FusionFcitxHost` remains independent of `src/host/host_diag`).
+- **Unchanged boundaries:** zero IPC protocol changes (`include/fusion/ipc_protocol.hpp`), zero Host runtime behaviour changes, zero `fcitx5` shared-engine changes, byte-identical [`tests/key_matrix.cpp`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/tests/key_matrix.cpp), and zero test-only targets shipped in the package ([`tools/package/package-guard.ps1`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/tools/package/package-guard.ps1)).
+
+### i. Implementation task list and acceptance (later `fusion-windows` PR)
+
+1. Expose lock-free `diag::enabled()` in `src/tsf/diag.{hpp,cpp}` and guard all measurement work behind it.
+2. Update `KeyEventId`, `KeyPairing`, `KeyOutcomes`, and add pure `LatencyHistogram` (36 buckets + exact `max_us`/`sum_us`/`n`).
+3. Wire `key_event_id` (`lParam` fields), QPC timing brackets, and `KEY_OUTCOMES` + per-series `KEY_LATENCY` emission into `src/tsf/service.cpp`.
+4. *(If approved by owner in [item j](#j-owner-questions-choices-open-for-owner-decision))* Add `HOST_LATENCY`, `HOST_INVOKE_SLOW`, and metadata-only `AUTOSAVE_OBSERVED` under `FUSION_HOST_DIAGNOSTICS=1` in `src/host/host_server.cpp`.
+5. Extend `tests/key_pairing.cpp` (all key-identity cases, bucket edges, redaction/no-identity checks) and `tests/diag_policy.cpp` (`diag_default_off` and `diag_optin_redacted`), plus an unpackaged microbenchmark measuring diagnostics-on overhead.
+6. **Acceptance criteria:**
+   - All CTest suites pass (`key_pairing_counters`, `diag_default_off`, `diag_optin_redacted`, `key_matrix_known_cases`, etc.) and the full `tools/test/` runner passes with zero non-passing items.
+   - Full `key_matrix` output is **byte-identical** against `8bf4395` (`v0.4.2`).
+   - `package-guard` and manifest checks confirm zero test-only binaries/code in the staged package.
+   - Produce and install an **exact-head test EXE** built directly from the merged implementation commit for the owner live-app run.
+
+### j. Owner questions (choices open for owner decision)
+
+1. **Key identity rule:** Use **Candidate I2** (`lParam` scan + extended + prev_down + transition_up + arrival order + `t_k_time_shifted` counter) as specified, or keep a secondary `GetMessageTime()` distinction for any unmatched double-`T` edge case?
+2. **Host-side autosave & invoke logging (`FUSION_HOST_DIAGNOSTICS=1`):** Approve adding `HOST_LATENCY`, `HOST_INVOKE_SLOW` (and confirm slow threshold, e.g. `50 ms` vs `20 ms`), and read-only `GetFileAttributesExW` `AUTOSAVE_OBSERVED` in `FusionHost`, OR keep `FusionHost` unmodified and rely only on TIP `KEY_LATENCY` + manual mtime check?
+3. **Sample target per app (`N`):** Aim for **`3,000–5,000` `K` events per application** (Notepad, Word, Notepad++, Chrome) for statistically robust `P99.9`, or use a smaller exploratory floor (e.g. `1,000–2,000` `K` per app)?
+4. **Timeout bound sizing rule:** Once data is collected, which rule (**T1** keep current headroom, **T2** empirical tail multiple, **T3** strict UI-stall cap trading against false fences, or **T4** adjust `kLinkTimeout` only) should set `kLinkTimeout` and `kRequestTimeout`?
+5. **Continuous autosave window & app scope:** Confirm a continuous `>= 40–45 minute` typing span in one session to cross at least one 30-minute `AutoSavePeriod`, and confirm whether Chrome testing should include both the address bar and a rich-text web editor.
