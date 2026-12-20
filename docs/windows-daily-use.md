@@ -36,9 +36,9 @@ default reference to that file — and, as the paragraph above says, nothing on 
 entry, no registration. **The next attempt, `+3325514`, is the accepted installer build:** installing (over the
 zip-installed `0.0.0-winui3+43a832f`), Chinese input in Notepad, the "已安装的应用" entry with that version,
 uninstalling from it while keeping user data, and a reinstall that kept learning data and settings were all carried
-out and all passed. The [current installer](windows-stage6-plan.md#r71-package) is recorded in the Stage 6 plan.
+out and all passed. The [current installer](windows-stage6-plan.md#r69-package) is recorded in the Stage 6 plan.
 
-**ZIP fallback.** The 0.4.1 pre-release publishes only the installer. If you have a local package ZIP for a scripted
+**ZIP fallback.** The 0.4.2 pre-release publishes only the installer. If you have a local package ZIP for a scripted
 install or rollback, extract it and run `install.ps1` **elevated** (`-PackageDir <extracted folder>`, default is the script's
 own folder); run `uninstall.ps1` **elevated** from the installed version directory to remove it, with `-RemoveUserData` to
 delete the user data as well, and `-VerifyOnly` to check the manifest and hashes without changing anything. Two differences
@@ -255,8 +255,10 @@ Start menu → **Fusion → Restart FusionHost** (`restart-host.ps1` in the inst
 3. starts the installed Host through the existing logon task (Medium integrity);
 4. verifies the executable path, the integrity level and that exactly one Host is running.
 
-An absent Host is a normal restart. Another user's or another session's Host is reported and never touched. Nothing here
-enables automatic restart or changes the task's restart-on-failure setting.
+An absent Host is a normal restart. Another user's or another session's Host is reported and never touched. Manual
+**Restart FusionHost** leaves the logon task's restart-on-failure setting off and shares a per-user × session mutex with
+automatic recovery (§5): if an automatic restart is already running, launching **Restart FusionHost** from the Start Menu
+exits at once without a message (the tray menu ignores the click).
 
 ## 4. Selecting the backup input method
 
@@ -298,11 +300,24 @@ received it** (the new pid's log file must exist; a launcher with a cached envir
 ### Every app suddenly types English
 
 With Fusion selected, check whether only apps left running since an upgrade are affected. If so, [sign out and back in](#1-install-upgrade-uninstall) (R48).
-If even a newly opened Notepad types English, treat it as a stuck Host backend.
+If even a newly opened Notepad types English, the Host has either exited or its backend has stalled (`unhealthy`).
 
-Before restarting, open **Task Manager → Details**, right-click `FusionHost.exe` and choose **Create memory dump file**.
-Move it to a safe local folder on the same machine. It can contain typed text. Then choose **Restart FusionHost** from the tray.
-See the [R69 findings row](windows-stage6-plan.md#r69).
+- **Automatic recovery (since 0.4.2, [R69](windows-stage6-plan.md#r69)):** `FusionTray` polls every 2 s and restarts an exited or
+  fenced (`unhealthy`) Host automatically (up to **3** automatic restarts within **30 minutes**; no console window, no
+  balloon within the cap). While recovery is in progress, typing falls back to English; if the Host disappeared
+  mid-composition, the stale preedit is removed, and **Enter may need a second press** if the preedit could not be
+  cleared synchronously before it.
+- **After the cap:** on the 4th fault within 30 minutes, automatic restarting stops and the tray shows its fault balloon once.
+  Automatic recovery resumes after 30 minutes with no automatic restart; manual **Restart FusionHost** still works at any
+  time (including after the cap).
+- **Dumps and logs:** `%LOCALAPPDATA%\fusion-tray\recovery.log` is always written (technical fields only; rotates at 256 KiB).
+  Before restarting a fenced (`unhealthy`) Host, automatic recovery writes a full-memory dump (`%LOCALAPPDATA%\fusion-host\fusion-host-<pid>-<UTC>.dmp`,
+  2 newest kept) **only** when `FUSION_HOST_DIAGNOSTICS=1` was active on that Host instance. A dump can contain recently
+  typed text — keep it on the machine and **never share or upload it**. Both logs and dumps are kept after uninstall. If a
+  stuck Host has to be force-stopped, Fcitx's save does not run and learning since the last autosave is lost.
+- **Manual restart and dump:** if `FUSION_HOST_DIAGNOSTICS=1` was off or you are restarting manually after the cap, open
+  **Task Manager → Details**, right-click `FusionHost.exe`, choose **Create memory dump file**, keep it in a safe local
+  folder on the same machine, and then choose **Restart FusionHost** from the tray. See the [R69 findings row](windows-stage6-plan.md#r69).
 
 ### R25 browser capture (optional troubleshooting, one-off per process)
 
@@ -458,27 +473,39 @@ cannot report itself) and not once per application's TSF DLL. One instance per u
 quietly, so an upgrade cannot leave two icons.
 
 **What it shows.** Hover the icon: `Fusion: Host running (pid N)` or `Fusion: Host not running`. "Running" is a process
-fact, **not** a health claim: an alive-but-unresponsive Host still reads as running (see the hang-detection note below).
-On the first installed package (`0.0.0-wp7+0094269`, 2026-10-20) the owner confirmed this tooltip read
-`Fusion: Host running (pid 41396)`. That is the whole of the installed confirmation so far: the commands below, the
-balloon and the session-end behaviour were **not** exercised.
+fact: when the Host's backend fences on a timeout or loop exit, the Host signals an unhealthy event that the tray checks
+every 2 s to start automatic recovery (since 0.4.2). On the first installed package (`0.0.0-wp7+0094269`, 2026-10-20)
+the owner confirmed this tooltip read `Fusion: Host running (pid 41396)`. That historical run did not exercise the menu
+commands, the balloon or session-end behaviour; automatic recovery was later owner-checked on `0.4.1+459670e` and
+released in [0.4.2](windows-stage6-plan.md#r69-package).
 
-**What it does.** In the merged tray update (fusion-windows PR #30, `main` `504f48c`; **not yet in an installed package**) a **left click**
+**What it does.** In the merged tray update (fusion-windows PR #30, `main` `504f48c`; included in current releases) a **left click**
 opens the settings window, or raises the one that is already open instead of starting a second copy; if Windows refuses to bring
-it forward the taskbar button flashes. Until that update is installed, use **right-click → Settings**. Right-click keeps every
-command below, and the menu stays keyboard reachable:
+it forward the taskbar button flashes. Right-click keeps every command below, and the menu stays keyboard reachable:
 
 | command | effect |
 |---|---|
-| **Restart FusionHost** | runs `restart-host.ps1` from the installed version directory — the same tool as §2 |
+| **Restart FusionHost** | runs `restart-host.ps1` from the installed version directory — the same tool as §3 (ignored if an automatic restart is already running) |
 | **Open log folder** | opens `%LOCALAPPDATA%\fusion-host` (created if missing). It does **not** enable logging |
-| **Exit Fusion tray** | removes the icon. The Host keeps running |
+| **Exit Fusion tray** | removes the icon. The Host keeps running, and automatic Host recovery stops until the tray starts again |
 
-**When it notifies.** One balloon per `running → absent` transition, never per key, and never for a transition it did not
-witness (a tray that starts while the Host is already absent says so in the tooltip and stays quiet). A **manual
-restart** from the tray, the Start Menu or the installer, and a **session end**, are recognised as intentional and never
-produce the balloon. Recovery (`absent → running`) is silent; the tooltip changes back. A replacement Host under the same
-running state is not a transition either: the tooltip's pid refreshes and nothing is reported.
+**When it notifies and restarts (since 0.4.2, [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) / [R69](windows-stage6-plan.md#r69)).** When a running Host exits or signals that its
+backend is fenced (`unhealthy`), the tray restarts it automatically in the background (no console window, **no balloon**
+within the cap) up to **3 automatic restarts within 30 minutes** (the count resets after 30 minutes with no automatic
+restart). On the 4th fault within 30 minutes, automatic restarting stops and the tray shows its fault balloon **once** for
+that cap; manual **Restart FusionHost** still works after the cap. A tray that starts while the Host is already absent
+says so in the tooltip, stays quiet and does **not** start it automatically. A **manual restart** from the tray, the
+Start Menu or the installer, and a **session end**, are recognised as intentional and neither trigger automatic recovery
+nor produce the balloon. Recovery (`absent → running`) is silent; the tooltip changes back. A replacement Host under the
+same running state refreshes the tooltip's pid and nothing is reported.
+
+**Recovery log and dumps.** `%LOCALAPPDATA%\fusion-tray\recovery.log` is always written (rotates at 256 KiB, keeping one
+previous file `recovery.log.1`) and logs only technical fields — UTC time, reason, old/new pids, stop/force-stop results,
+dump path or `none`/`failed`, exit status, `cap_reached` and `trigger_skipped` (never keys, text or application names).
+Automatic recovery writes a full-memory dump (`%LOCALAPPDATA%\fusion-host\fusion-host-<pid>-<UTC>.dmp`, 2 newest kept)
+only before restarting an `unhealthy` Host that was running with `FUSION_HOST_DIAGNOSTICS=1`; dumps may contain recently
+typed text and must **never** be shared or uploaded. Both logs and dumps are kept after uninstall. If a stuck Host has to
+be force-stopped after the 20 s orderly-stop wait, Fcitx's save does not run and learning since the last autosave is lost.
 
 **A cancelled session end.** The tray exits when the session really ends, so a logoff or restart that another application
 then cancels could leave no tray behind. Its own task carries the same User32 1077/1073 cancellation trigger the Host
@@ -486,9 +513,10 @@ task uses, so the tray is started again in the same session; a tray that was sti
 resumes normal reporting instead of staying silent, and does not replay the Host stop that happened during the attempt.
 A second start is harmless either way: one tray per user × session is enforced by the tray's own single-instance claim.
 
-**What it does not do.** No automatic restart and no hang detection in this version (capped automatic restart was decided on 2026-12-14 in [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) and is not implemented yet), no per-key or per-application
-notification, no focus stealing, no input content, no log of its own, and it never stops the Host — not even when the
-tray exits. Diagnostics remain default-off; the tray neither reads nor enables them.
+**What it does not do.** No per-key or per-application notification, no focus stealing, no input content in `recovery.log`,
+it does not start a Host that was already absent when the tray started, and exiting the tray does not stop a running Host
+(though exiting the tray stops automatic recovery until the tray starts again). Host diagnostics remain default-off;
+the tray never enables them.
 
 **Why a separate logon task.** A task instance stays alive while any of its actions runs, so a long-lived tray action on
 the `FusionHost` task would keep that task in the Running state and `restart-host.ps1`'s start (`MultipleInstances =
@@ -504,13 +532,13 @@ this user's, in this session, and running from `<install root>\<version>\bin\Fus
 counts, so an upgrade can stop the previous version's tray. A process that merely shares the name `FusionTray` is
 reported as `left alone (identity not verified)` and is never signalled.
 
-**Not yet observed on this machine.** The tray was built and validated with isolated test processes and a stubbed restart
-tool, without installing it and without stopping the running Host. So: the `running → absent` balloon itself, the
-session-end suppression and its cancellation recovery, and the install/upgrade/uninstall integration have **not** been
-exercised end to end here; the transition rules are covered by unit tests and the scoped inventory, the window ownership
-and both `WM_ENDSESSION` cases by an isolated harness. The two assumptions that remain open are that a Host killed during
+**Not yet observed on this machine.** Historical note (`0.0.0-wp7+0094269`): in the first tray build, the
+session-end suppression and its cancellation recovery had not been exercised end to end; in [0.4.2](windows-stage6-plan.md#r69-package)
+([PR #89](https://github.com/choicky/fusion-windows/pull/89)), automatic recovery for exited and unhealthy Hosts is
+implemented (with owner crash/cap/mid-composition acceptance on `0.4.1+459670e` and automated tests for suppression and
+unhealthy recovery; see [R69](windows-stage6-plan.md#r69)). The two session-end assumptions — that a Host killed during
 logoff always ends before the tray sees the session end, and that no application blocks the session end long enough to
-race the marker. Hang detection (alive but unresponsive) is the remaining design work and is **not** in this version.
+race the marker — remain unexercised end to end in a live session.
 
 ## 6. Reporting a problem
 
@@ -587,7 +615,7 @@ No daily report is required, and no feedback is needed for a day without problem
     layout notification has something to place, and it appears as soon as the layout arrives instead of waiting for the
     next key. And a page you have **stopped** looking at stays stopped: the same build gives every hide one door and
     refuses a re-place for a page that is off screen for any other reason (`FENCE kind=reposition hidden cid=…`), so a
-    layout that finishes late can no longer put a candidate window back over the application you moved to. **The [current build](windows-stage6-plan.md#r71-package)
+    layout that finishes late can no longer put a candidate window back over the application you moved to. **The [current build](windows-stage6-plan.md#r69-package)
     carries all of this; the browser case is still the owner's to confirm (R46), and until it is confirmed the
     workaround stays where it was — one more keystroke brings the window back.**
   - **If a field ever shows no popup again:** restart the browser first (see the next bullet) and then, if you want to
@@ -608,7 +636,7 @@ No daily report is required, and no feedback is needed for a day without problem
   the package's `lib\libime` to that exact path and restart the Host (learning data collected while the order was wrong was then
   discarded). **Fixed since the R58 build (`+caddf6a`)**, which loads the package's own `lib\libime\zh_CN.lm`; the current
   release carries the fix. Install the
-  [current build](windows-stage6-plan.md#r71-package) and follow the history reset and — only on the machine where
+  [current build](windows-stage6-plan.md#r69-package) and follow the history reset and — only on the machine where
   that workaround folder exists — the cleanup instruction in §1. See the [R58 row](windows-stage6-plan.md#r58).
 - **Typing can switch to English or stop producing text** (R54).
   In Excel and Notepad--, keys can do nothing at all. One application that has used many fields can
@@ -623,12 +651,12 @@ No daily report is required, and no feedback is needed for a day without problem
   the box stayed dead because `SearchHost` keeps the same `ITfContext` when the box is closed and reopened. Notepad and
   Firefox were unaffected. **Recovery:** with the search box open, switch the Windows input method away from Fusion and
   back (`Win`+`Space`); if that does not work, end `SearchHost.exe` in Task Manager (详细信息) and reopen the box —
-  Windows starts a fresh process. The build to install is the [current release](windows-stage6-plan.md#r71-package).
+  Windows starts a fresh process. The build to install is the [current release](windows-stage6-plan.md#r69-package).
   See the [R55 packaged row](windows-stage6-plan.md#r55-package) for superseded releases. For a report, include the normal and AppContainer TSF logs by running the
   ZIP block in §6. The [R55 row](windows-stage6-plan.md#4-findings-register) records the search-box check
   and daily-use acceptance.
 
-  To check Word on the [current build](windows-stage6-plan.md#r71-package):
+  To check Word on the [current build](windows-stage6-plan.md#r69-package):
 
   1. Open Word and start a blank document.
   2. Type one paragraph quickly in Chinese, then one quickly in English. Press Enter three times during the check.
@@ -646,7 +674,7 @@ No daily report is required, and no feedback is needed for a day without problem
   the R56 owner-test build `0.0.0-winui3+cd9722f` ([R56 packaged row](windows-stage6-plan.md#r56-package), superseded):
   it leaves a key the engine forwards alone, so Fcitx settles the Shift itself
   ([architecture §7.3](windows-architecture.md#73-回调不可用--drain-无法在-pass-前到达所需-terminal)). The current
-  release carries it; install the [current build](windows-stage6-plan.md#r71-package). Its owner acceptance is tracked in
+  release carries it; install the [current build](windows-stage6-plan.md#r69-package). Its owner acceptance is tracked in
   the [R56 row](windows-stage6-plan.md#r56).
 
 - **The taskbar search box: 双拼 activates and composes there on `0.0.0-winui3+51467cf`, but the candidate window is
@@ -742,7 +770,7 @@ No daily report is required, and no feedback is needed for a day without problem
   **stopgap, not the long-term approach**: that first answer now refuses a key when the engine has reported itself off for that
   window, and refuses the character-less keys the idle engine is measured handing back — the function row `F1`–`F24`,
   Apps, PrintScreen, Pause, ScrollLock, and the browser/volume/media block. **The owner verified this on
-  `0.0.0-winui3+4348769` on 2026-11-01** — the seven checks below — and every later build, including the [current 0.4.1 release](windows-stage6-plan.md#r71-package),
+  `0.0.0-winui3+4348769` on 2026-11-01** — the seven checks below — and every later build, including the [current 0.4.2 release](windows-stage6-plan.md#r69-package),
   carries the same behaviour plus the two Host-restart fixes and the [R71](windows-stage6-plan.md#r71) narrowing below. On a build carrying it:
   - **`F2` renames and `F5` refreshes in Explorer again**, in 双拼 and in English alike, and the letters, digits and
     punctuation you type after tapping `Shift` go into the document instead of vanishing; `F5` in Notepad and
@@ -782,11 +810,11 @@ No daily report is required, and no feedback is needed for a day without problem
 - A new application window should start with Fusion open (U6, owner decision 2026-10-19; implemented in fusion-windows
   PR #20 and **awaiting its first real-window confirmation**). Check with Fusion already selected (see §1). If a new
   window still starts closed, press Ctrl+Space once and report it with the time and the application.
-- **The tray reports a process, not a health state** (U7). `Fusion: Host running (pid N)` means this user's Host process
-  exists in this session; it does not mean the Host is responsive, and the tray does not detect an alive-but-unresponsive
-  Host. It does not restart anything by itself yet: **Restart FusionHost** is your action until the automatic restart decided in [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) ships. Its first installed
-  run, the fault balloon and the install/upgrade/uninstall handling are described in §5 "The Fusion tray", including what
-  has not been observed yet.
+- **The tray monitors Host existence and backend health, and restarts the Host automatically up to a cap** (U7, [D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7), released in [0.4.2](windows-stage6-plan.md#r69-package)).
+  `Fusion: Host running (pid N)` is still a process-existence tooltip; when the Host's backend fences (2 s request bound,
+  R7) or exits, `FusionTray` automatically restarts it (up to 3 times in 30 minutes, one
+  balloon at the cap; exiting the tray stops automatic recovery). See §5 for `recovery.log`, gated dumps, uninstall
+  retention and manual recovery after the cap.
 - **Windows shortcut limits.** Fusion does not deliver `Ctrl`/`Alt`/`Win` combinations or lone modifiers other than
   Shift to the engine. The Windows input-scope policy still applies. `Shift`+`Return` commits raw input only because the
   Pinyin `CommitRawInput` option lists it. <a id="lone-shift"></a>**A lone `Shift` is the "temporarily switch input method" key.**
@@ -796,7 +824,7 @@ No daily report is required, and no feedback is needed for a day without problem
   not the Windows input-method switch (`Win+Space`, or `Ctrl+Space` where Windows does it); those stay as they were.
   `Shift`+key combinations are ordinary text input and never toggle, a right `Shift` only does something if you bind the
   setting to it, and holding `Shift` down does not repeat the switch. **Implemented and verified against the engine in isolation,
-  not yet verified in a real application; owner acceptance is pending** (plan R38): install the [current build](windows-stage6-plan.md#r71-package),
+  not yet verified in a real application; owner acceptance is pending** (plan R38): install the [current build](windows-stage6-plan.md#r69-package),
   click into a text field and tap the key the settings page shows. Whether a window is in the switched-off (English) state is
   judged by **that window's own input context**: a background window that is switched off passes its typed characters straight
   to the application even while another window is still composing in Chinese, and it is not read off whichever window most
@@ -813,9 +841,13 @@ No daily report is required, and no feedback is needed for a day without problem
   never reaches the engine, so the lone-Shift toggle does not fire and needs a second press.
 - The TIP is a development build: its description and identifiers are the development ones (R29); the installer is
   **unsigned**, and signing and a distribution channel are not decided (U4).
-- An alive-but-unhealthy Host (2 s request bound, R7) or a Host that has exited is not yet restarted automatically, and the
-  tray does not detect the first case; use the restart shortcut or the tray's **Restart FusionHost**. Capped automatic
-  restart is decided ([D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7)) but not implemented.
+- Automatic Host recovery ([D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7), [R69](windows-stage6-plan.md#r69), released in [0.4.2](windows-stage6-plan.md#r69-package)): an exited or alive-but-unhealthy
+  Host is restarted automatically up to 3 times in 30 minutes (one balloon at the cap; exiting the tray stops automatic
+  recovery; use **Restart FusionHost** after the cap). While the Host is recovering, typing falls back to English, any
+  stale preedit is removed, and **Enter may need a second press** if the preedit could not be cleared synchronously before
+  it; if a stuck Host has to be force-stopped, learning since the last autosave is lost. `%LOCALAPPDATA%\fusion-tray\recovery.log`
+  is always written, dumps are written only with `FUSION_HOST_DIAGNOSTICS=1` on the Host (2 kept, may contain typed text,
+  never share), and both are kept after uninstall (details in §5).
 - Multi-account machines: the logon task name is global (R32, hypothesis); this guide covers one interactive account.
 
 **No zero-loss, zero-corruption or automatic-recovery guarantee is made.** The mechanisms give explicit terminals for the
