@@ -1,21 +1,13 @@
 <a id="candidate-refresh-design"></a>
 # R75 · Windows candidate window refresh
 
-**Proposed design only.** [Stage 6](windows-stage6-plan.md#r75) remains in WP7. Implementation needs a separate owner instruction after [R53 data collection](windows-r53-pairing-and-soak.md#r53-measurement-design) ends and the proposed decision is accepted. This document neither changes the installed product nor accepts D093.
+**Design accepted 2026-12-23. Implementation deferred.** [R75](windows-stage6-plan.md#r75) requires a separate owner instruction after [R53 data collection](windows-r53-pairing-and-soak.md#r53-measurement-design) ends.
 
 ## Goal and scope
 
 Make the candidate window follow Windows appearance and give the user a direct way to open Fusion Settings while composing. Keep typing predictable across displays and focus changes. The only other intended changes are the three owner-authorized corrections below. Windows candidate presentation, its tray request and the approximate preview are the whole scope. Exclude the taskbar input-mode indicator, toolbars, animation, skins, new settings, single-instance work, Android and all engine changes (fcitx5, LibIME and addons).
 
-## D093 — Proposed · System appearance and a Settings entry on Windows candidates
-
-> Allow the Windows candidate panel and full-text box to follow the system light or dark appearance, accent and High Contrast. Lift the Stage 6 §7.4 theme deferral only for these surfaces. Extend the presentation scope beyond D088 without adding any preference, store or engine policy. Keep the user's candidate font and layout precedence.
->
-> Add one explicit user trigger to the tray actions bounded by D084 U7 and D092. A candidate-window gear may ask a compatible running FusionTray for the same user and session to perform its existing Settings action. Only the tray may open or raise Settings for this request. The TIP never starts a process. The request carries no input or arguments and grants no other command. Without that tray the gear is hidden.
->
-> Keep D089 access, D090 ownership and visibility, and the existing focus rules. Status and recovery never take focus. FusionTray remains the sole automatic Host restarter with unchanged detection, limits, logging and startup rules. No Host message, protocol change or configuration change follows from the gear itself.
-
-Acceptance and entry in [DECISIONS](DECISIONS.md) belong to a follow-up. D088 itself granted no theme or font work. D085's storage boundaries and the unfrozen renderer location in [architecture §16](windows-architecture.md#16-candidate-ui--unfrozen) stand.
+[D093](DECISIONS.md#d093) authorizes system appearance for the panel and detail box and an explicit request for the tray's existing Settings action.
 
 ## Evidence and design clarifications
 
@@ -65,7 +57,7 @@ The current panel handler (`src/tsf/candidate_view.cpp:837-951`) has no separate
 
 ### Owner-approved mockup · 2026-12-21
 
-The palettes, system appearance, rounded accent selection, smaller dotless index, drawn chevrons, separator and tray-dependent gear are fixed inputs. No theme picker. The layouts beyond horizontal and the index scale below are recommendations.
+The palettes, system appearance, rounded accent selection, smaller dotless index, drawn chevrons, separator and tray-dependent gear are fixed inputs. No theme picker. The owner decided the remaining layouts on 2026-12-23. The index scale below is a starting point for measurement.
 
 | Surface | Panel | 1 px border | Text | Index |
 |---|---|---|---|---|
@@ -86,7 +78,7 @@ As in `src/tsf/candidate_layout.hpp:60-63,195-219`, keep auxUp followed by panel
 
 Draw previous and next as chevrons, dim unavailable directions, then a thin separator and the gear at the far right. Omit both separator and gear without a compatible tray. Keep distinct half-open targets, rectangular even within rounded highlights. Empty space, gaps and separators have no action. Hidden rows and placeholders retain their indices and empty rectangles. A hidden-row bar inside top or bottom padding indicates more rows in that direction, adds no action and never obscures text (`src/tsf/candidate_view.cpp:477-506`).
 
-| Arrangement | Recommended placement | Alternative and cost |
+| Arrangement | Accepted placement | Alternative and cost |
 |---|---|---|
 | Horizontal | One row of candidates followed by the right-aligned control group. Budget both icons and any gear before sharing remaining width. | A separate footer adds height and departs from the mockup. |
 | Vertical | Keep one column and its cursor-following viewport. Group controls at the right of the existing band above candidates, below auxiliary rows. | A right-side strip throughout trades candidate width for height and clips long vertical text sooner. |
@@ -98,7 +90,7 @@ For vertical and scrolling, when neither direction is available there is no exis
 
 `src/tsf/candidate_layout.hpp:143-155,195-210,255,319-326,356-358` gives scroll row height `r = tmHeight + 2 × max(2, floor(3 × dpi / 96))`, bottom allowance `m = max(3, floor(6 × dpi / 96))` and capacity `clamp(floor((H − m)/r) − a − p, 1, 5)`. Here `a` counts present auxiliary lines and `p` is 1 when either paging direction exists, otherwise 0. Ordinary horizontal and vertical pages report zero, distinct from vertical visible rows.
 
-**Calculated fixtures, before → proposed**, in device pixels with a pager and no auxiliary rows. Point size alone cannot determine GDI `tmHeight` (`src/tsf/candidate_view.cpp:197-201,273-280`). Use explicit reference heights of 20 and 75 at 96 dpi from the layout tests (`tests/candidate_window_layout.cpp:750,1321-1325`), scaled with integer truncation. These illustrative inputs require verification against measured Windows results.
+**Calculated fixtures, before → required**, in device pixels with a pager and no auxiliary rows. Point size alone cannot determine GDI `tmHeight` (`src/tsf/candidate_view.cpp:197-201,273-280`). Use explicit reference heights of 20 and 75 at 96 dpi from the layout tests (`tests/candidate_window_layout.cpp:750,1321-1325`), scaled with integer truncation. These illustrative inputs require verification against measured Windows results.
 
 | pt | Scale | Line | r | m | H = 600 | H = 1080 |
 |---|---|---|---|---|---|---|
@@ -109,17 +101,17 @@ For vertical and scrolling, when neither direction is available there is no exis
 | 48 | 150% | 112 | 120 | 9 | 3 → 3 | 5 → 5 |
 | 48 | 200% | 150 | 162 | 12 | 2 → 2 | 5 → 5 |
 
-Keep the same vertical budget for **every** font, auxiliary count and pager state. Fit border and padding inside existing allowances, reducing decoration before losing a row. The minimum of one is no proof of fit. At 600 px, 48 pt, 200% with two auxiliary lines and a pager, four full rows plus margin would need 660 px in this fixture. Compress the controls into the existing height (use the side placement if necessary), keep both text rows and one candidate row, and retain the original capacity ceiling. Verify actual fonts and all thresholds on Windows before and after. Any reduction requires owner decision before proceeding.
+Keep the same vertical budget for **every** font, auxiliary count and pager state. Fit border and padding inside existing allowances, reducing decoration before losing a row. The minimum of one is no proof of fit. At 600 px, 48 pt, 200% with two auxiliary lines and a pager, four full rows plus margin would need 660 px in this fixture. Reduce the height of the existing upper control band to fit the remaining space (102 px here), keep both text rows and one candidate row, and retain the original capacity ceiling. Verify actual fonts and all thresholds on Windows before and after. No reduction is authorized. Stop and return any measured reduction to the owner.
 
 ## Settings request contract
 
-- FusionTray owns availability for its ready lifetime in the current user × session. The tray singleton and hidden window already exist (`src/tray/main.cpp:462-500`). Neither alone proves compatibility. Recommend a private, versioned, asynchronous, payload-free request scoped to the same installation version, user, session and live tray instance. A generic tray menu command cannot establish these properties. Define shared names once in `include/fusion/`, following the single naming authority illustrated by `include/fusion/host_health.hpp:4-8`. Never reuse Host health, stop or claim objects.
+- FusionTray owns availability for its ready lifetime in the current user × session. The tray singleton and hidden window already exist (`src/tray/main.cpp:462-500`). Neither alone proves compatibility. Require a private, versioned, asynchronous, payload-free request scoped to the same installation version, user, session and live tray instance. A generic tray menu command cannot establish these properties. Define shared names once in `include/fusion/`, following the single naming authority illustrated by `include/fusion/host_health.hpp:4-8`. Never reuse Host health, stop or claim objects.
 - The TIP only observes availability and requests Settings on a deliberate gear click. The input path never waits for the tray. The TIP sends no executable path, arguments, document, key or candidate. It cannot start a process or call the Host for this action. Reject unknown identity, incompatible version, access denial and stale instances. Tray shutdown withdraws availability. A TIP reference cannot keep it advertised. On exit after drawing, consume the stale click without retargeting it to a candidate, remove the gear and separator, and drop the request. Never replay into a replacement tray. A fresh compatible tray becomes eligible on refresh. No fallback launch or permission change.
 - The tray alone handles a valid request like its explicit Settings action. It chooses its packaged executable and matches exact path, session and production endpoint. Restore or raise an identifiable window, flash on foreground refusal, otherwise use the existing launch guard (`src/tray/main.cpp:210-268`, `src/tray/settings_window.cpp:57-84,148-190,197-215`, `src/tray/settings_window.hpp:91`). Repeated clicks do not launch another process while a launch is in flight within 15 s or an identifiable window exists. Failed or exited launches remain retryable. **Known limit** — after 15 s a still-starting process without an identifiable window can be launched again. No single-instance guarantee. Settings' own normal Host interaction remains independent.
 
 ## Existing assertion inventory
 
-The following is the complete proposed change to appearance expectations, including assertions whose helper or expected input changes. Keep independent measurements and existing tolerances. Each line group names the assertions it affects.
+The following is the complete planned change to appearance expectations, including assertions whose helper or expected input changes. Keep independent measurements and existing tolerances. Each line group names the assertions it affects.
 
 | Test and lines | Old expectation | New expectation and reason |
 |---|---|---|
@@ -156,17 +148,17 @@ Repeat each row at **100%, 125% and 150%** in the isolated environment. Record b
 
 ## Module changes and implementation order
 
-1. After the gates above, record baseline measurements. In **three separate commits before any appearance change**, pair each reproduced defect with its regression test, in order — hidden DPI refresh (`src/tsf/candidate_view.cpp` and presentation fence), ownership on delivery (`src/tsf/service.cpp`, `candidate_presentation.hpp`, view lifetime), then last measured capacity (view and service to existing semantic setter). Keep fixes independently reviewable.
+1. After R53 data collection ends and the owner separately authorizes implementation, record baseline measurements. In **three separate commits before any appearance change**, pair each reproduced defect with its regression test, in order — hidden DPI refresh (`src/tsf/candidate_view.cpp` and presentation fence), ownership on delivery (`src/tsf/service.cpp`, `candidate_presentation.hpp`, view lifetime), then last measured capacity (view and service to existing semantic setter). Keep fixes independently reviewable.
 2. `src/tsf/candidate_layout.hpp` owns metrics once, text and control geometry, clipping and hits. `src/tsf/candidate_view.hpp` and its implementation own rendering, window resources and live changes. Define colours once in the presentation palette shared by panel and detail. Verify geometry before applying paint changes.
 3. Define the shared request identity in `include/fusion/`. `src/tray/main.cpp` owns readiness and dispatch to the existing `settings_window.hpp/.cpp` policy. Connect the view's separate gear action after the receiver is tested. No changes to Host health or restart policy.
 4. Update the approximate [Settings preview](windows-settings-ia.md#42-外观候选长什么样) in the same implementation. `src/settings-winui3/FusionSettings.App/Views/AppearancePage.cs:54-110,130-158` currently draws dotted, same-size labels even on the second sample row. Reflect smaller dotless indices only on the active sample row, rounded highlight and accessible system resources. Retain draft layout, font, size, page count and expansion. No live gear, tray probe, duplicated native palette or renderer dependency. Finish isolated regression, cost and owner checks.
 
-## Owner decisions needed
+## Owner decisions · 2026-12-23
 
-| Decision | Options and consequences | Recommendation |
+| Item | Accepted result | Rejected alternatives and costs |
 |---|---|---|
-| Accept D093 in a follow-up | Accept the narrow permission above, or **do not change** the accepted scope and leave implementation deferred. | Accept before separately authorizing implementation. |
-| Vertical and scroll placement | Existing upper band with inline fallback preserves capacity. Side strip always reduces useful width. Footer moves controls or costs rows. **Do not change** placement leaves the split arrows and requires a different gear position. | Use the upper band and inline fallback. |
-| Tray compatibility | Same-version only hides the gear in applications retaining an old TIP after upgrade. Cross-version support requires a compatibility commitment. **Do not change** the tray leaves no candidate request receiver. | Same-version only, recheck on refresh. |
-| Preview timing | Update together for a consistent example, defer to a later batch with temporary visual drift, or **do not change** and retain misleading dotted numbers. | Update together. |
-| Only if measurements show fewer rows | **Do not change** capacity and retune decoration, or explicitly approve a quantified paging change in a revised scope. | Preserve capacity. Stop and report any reduction. |
+| Scope | [D093](DECISIONS.md#d093) accepted. Implementation remains deferred. | Leaving the previous scope unchanged would keep the refresh outside it. |
+| Vertical and automatic scrolling | Use the existing upper band when paging is available. With neither direction available, place controls inline beside the first visible row. The gear may move between these positions. Never add a row. | Split arrows leave no grouped control area. A permanent side strip consumes text width. A footer moves or costs a row. |
+| Tray compatibility | Same version only. After an upgrade, applications retaining an older TIP show no gear until sign-out. | Cross-version support would require a compatibility commitment. Leaving the tray unchanged would provide no receiver. |
+| Settings preview | Update in the same implementation. | A later batch would temporarily show a different style. Leaving it unchanged retains misleading dotted numbers. |
+| Row capacity | Preserve capacity. Stop and return any measured reduction to the owner. | Trading rows for decoration would change paging. No reduction is approved. |
