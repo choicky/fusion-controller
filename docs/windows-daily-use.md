@@ -20,6 +20,8 @@ install, and reports what happened at the end.
 | uninstall, keeping user data | **设置 → 应用 → 已安装的应用 → Fusion 输入法 → 卸载** (or `C:\Program Files\Fcitx5 Fusion\uninstall.exe`), answering 否 to the user-data question |
 | uninstall, removing user data | the same uninstaller, answering 是 — it also deletes `%APPDATA%\Fcitx5` and `%LOCALAPPDATA%\Fcitx5` |
 
+**Planned upgrade behaviour ([R76](windows-input-indicator.md#input-indicator-design), not in 0.4.2).** Look for **Fusion 输入法** under Chinese (Simplified) in Win+Space. Setup will remove Fusion's English and other legacy entries only after confirming you can use the Chinese one. It leaves the US keyboard alone. If Chinese is missing, setup keeps existing access and continues. Open Windows Settings → Time & language → Language & region (Language on Windows 10) → Add a language. Choose Chinese (Simplified, China), finish adding it, then check Win+Space and run setup again. If your default still points to English Fusion, choose Chinese Fusion explicitly in Advanced keyboard settings before retrying. Setup will not choose a default for you. Sign out and back in if old names or icons remain or an application still uses the older DLL. Uninstall will target Fusion entries in every language for the account running setup. Check any cleanup warnings.
+
 The wizard runs the package's own `install.ps1` / `uninstall.ps1`; the progress page shows the same phase-by-phase output
 those scripts print, and both write a transcript to `%LOCALAPPDATA%\fusion-installer\`. The progress page ends with
 `清理临时安装文件…`, which deletes the payload the wizard unpacked **before** the 完成 page
@@ -847,7 +849,7 @@ No daily report is required, and no feedback is needed for a day without problem
   **Known behaviour:** every Shift key-down is consumed by the TSF service so the engine can see a lone press; a Shift release
   that is not admissible (because document work is outstanding) is not claimed by the TIP — it is passed to the application and
   never reaches the engine, so the lone-Shift toggle does not fire and needs a second press.
-- The TIP is a development build: its description and identifiers are the development ones (R29); the installer is
+- The 0.4.2 TIP has a development description and identifiers (R29). Only the description moves to [R76](windows-input-indicator.md#input-indicator-design). The installer is
   **unsigned**, and signing and a distribution channel are not decided (U4).
 - Automatic Host recovery ([D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7), [R69](windows-stage6-plan.md#r69), released in [0.4.2](windows-stage6-plan.md#r69-package)): an exited or alive-but-unhealthy
   Host is restarted automatically up to 3 times in 30 minutes (one balloon at the cap; exiting the tray stops automatic
