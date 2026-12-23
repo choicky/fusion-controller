@@ -1,7 +1,7 @@
 <a id="input-indicator-design"></a>
 # R76 · Windows input indicator and TIP registration
 
-**Design proposed, 2026-12-23.** Documentation only. [Stage 6](windows-stage6-plan.md#r76) remains in WP7. Implementation requires a separate owner instruction after [R53 data collection](windows-stage6-plan.md#r53) ends. No package or device result is claimed here.
+**Design and [D094](DECISIONS.md#d094) accepted 2026-12-23.** [Stage 6](windows-stage6-plan.md#r76) remains in WP7. Implementation is deferred until a separate owner instruction after [R53 data collection](windows-stage6-plan.md#r53) ends and R75 is complete. No package or device result is claimed here.
 
 ## Goal and owner inputs
 
@@ -9,15 +9,9 @@ Let someone looking at the taskbar distinguish Fusion's typing state from the Wi
 
 On the 5700X with Windows 11 and installed 0.4.2+91fd1b7 the owner saw 简体 in both Shuangpin and English. Win+Space showed “Fusion Stage 3B (Real Fcitx5 Backend PoC)” under both Chinese (Simplified) and English (United States). The latter and the US keyboard both showed ENG. Microsoft Pinyin showed 拼 and WeChat IME its brand in the corresponding area. Win+Space and Left Alt+Shift worked. These observations establish neither language-list membership nor which icon Windows will display after registration.
 
-**Decided by the owner on 2026-12-23.** Show 双, 拼 or 英 plus a Fusion brand icon intended to replace 简体. The mode item is display only. No toggle or menu on click. Left-click toggle and right-click Settings are future work. Shift remains inside Fusion. Register new profiles only under Chinese (Simplified), LANGID 0804. Use **Fusion 输入法** for the visible name. Keep both GUIDs. The rest of R29 stays deferred. The guarded cleanup below is also decided.
+The intended Win+Space entry is **Fusion 输入法** under Chinese (Simplified), LANGID 0804. The brand should replace 简体. Left-click toggle and right-click Settings remain future work. Shift stays inside Fusion. R29’s identifier work remains deferred.
 
-## D094 — Proposed · Windows input state and profile migration
-
-> Permit the Windows TIP to display the current context's engine mode through the system input indicator. Allow a display-only observation in existing replies and a coordinated protocol step. Keep Windows policy, key decisions, recovery and engine configuration independent of the observation.
->
-> Register Fusion 输入法 under Chinese (Simplified) with the existing identities and a brand icon. Preserve usable legacy access until the replacement is offered. As the sole exception to R72 on install or upgrade, allow removal of this user's own exact non-0804 Fusion entries without prompting after that check. Uninstall targets Fusion entries in all languages. Preserve all unrelated user choices. Adding languages and changing the default still require explicit choice.
-
-This proposal summarizes the owner inputs for a later accepted decision. D072's thin TIP and context fences, D084 U6, D088 storage, D089 access and D092 recovery stand. D093 covers the candidate surfaces only. No new settings, actions, default chooser, Ctrl+Shift policy, identifiers, Fcitx5, LibIME, addon or Android changes.
+D072's thin TIP and context fences, D084 U6, D088 storage, D089 access and D092 recovery stand. D093 covers the candidate surfaces only. No new settings, actions, default chooser, Ctrl+Shift policy, identifiers, Fcitx5, LibIME, addon or Android changes.
 
 ## Source map and invariants
 
@@ -36,7 +30,7 @@ Today bind returns a Boolean and Send returns a remapped batch (`src/host/host_s
 
 1. Capture a value on the engine loop from the same per-context observation as R52, **before** repeat suppression, after bind activation and each successful dispatch including forwarded keys, modifier releases and candidate actions. Return it with that call's result. Never read a global last event after unlocking. Missing observation yields unknown. Keep the log's sampling, suppression and history unchanged.
 2. Step `protocol_version` **10 → 11** together in C++ and C# (`include/fusion/ipc_protocol.hpp:77,85-87,191-193`, `src/settings-winui3/FusionSettings.Core/Ipc/Wire.cs:59-66`). Keep `settings_api_version` at 5 (`include/fusion/settings_protocol.hpp:24`) and its compatibility range unchanged. The two Hello paths compare the transport version exactly. The Host returns version zero on mismatch, Settings also gets VersionMismatch. Each shipped client must refuse before use, with no downgrade, replay or mixed decoding (`src/host/host_server.cpp:405-429,607-656`, `src/ipc/ipc_backend.cpp:61-100`, `src/settings-winui3/FusionSettings.Core/Client/SettingsClient.cs:367-378`). The TIP loop tests connection liveness after Hello. Do not infer server-side disconnect from a zero reply alone.
-3. Proposed codes are 0 unknown, 1 inactive, 2 active shuangpin, 3 active pinyin, 4 other active. Empty or indeterminate observations are unknown. Reserved codes display as unknown. After the unchanged incarnation envelope, BindResponse contains the acceptance byte followed by one mode byte (zero on refused bind). The first accepted bind thus supplies state before any Send. Keep Reset and Unbind Boolean replies. For SendResponse use bit 0 of the existing activity byte for the legacy Boolean and bits 1–7 for the independent unsigned mode code. Mask them separately, never interpret the whole byte as truth. This preserves the 65,536-byte limit even for a formerly full reply. Appending a byte would otherwise displace payload or require a larger limit. Keep every other field and the exact end check (`include/fusion/ipc_protocol.hpp:595-649`).
+3. Mode codes are 0 unknown, 1 inactive, 2 active shuangpin, 3 active pinyin, 4 other active. Empty or indeterminate observations are unknown. Reserved codes display as unknown. After the unchanged incarnation envelope, BindResponse contains the acceptance byte followed by one mode byte (zero on refused bind). The first accepted bind thus supplies state before any Send. Keep Reset and Unbind Boolean replies. For SendResponse use bit 0 of the existing activity byte for the legacy Boolean and bits 1–7 for the independent unsigned mode code. Mask them separately, never interpret the whole byte as truth. This preserves the 65,536-byte limit even for a formerly full reply. Appending a byte would otherwise displace payload or require a larger limit. Keep every other field and the exact end check (`include/fusion/ipc_protocol.hpp:595-649`).
 4. A valid reply with an unavailable observation still succeeds. A malformed frame, missing required byte, excess data or wrong envelope follows existing protocol failure handling. No display failure turns a successful key into Reject. Keep pre-write forwarding and uncertain/post-write rejection distinct. Never use a refused bind, rejected batch, synthetic transport forward or stale reply to set a mode.
 5. Associate the bind sample with the exact outstanding request and accepted binding. Accept Send samples only for the matching session, binding including generation, stimulus, Host incarnation and connection generation. Publish only for the current focused top context on its TSF thread. Recheck identity after re-entry. Discard on eviction, teardown, unbind or link invalidation. Rebind replaces the sample. Invalidate on reset until another sample. No background connection probe (`src/tsf/semantic.cpp:205-215,245-299,1143-1170`, `src/tsf/service.cpp:1325-1348,1402-1448,1542-1555`).
 
@@ -97,7 +91,7 @@ Uninstall targets **every** exact Fusion pair, including 0804, regardless of whi
 | Case | Required handling |
 |---|---|
 | Active target | Do not force a switch or terminate composition. Verify whether safe removal can take effect on sign-out. Otherwise ask the user to switch via Win+Space and retry. Keep a pending result until verified. |
-| Default resolves to the legacy pair | Never silently retarget or clear a default. Preserve the legacy route on upgrade if removing it would invalidate the default. Offer instructions to explicitly choose 0804 Fusion in Windows Advanced keyboard settings, then retry. On uninstall warn that the chosen method will disappear, ask the user to select a replacement and report any dangling override. Do not set one. |
+| Default resolves to the legacy pair | Leave the default and override unchanged. Keep legacy access on upgrade. Tell the user to select 0804 Fusion explicitly in Windows Advanced keyboard settings and rerun setup. Any installer migration choice belongs to R72. On uninstall warn that the chosen method will disappear, ask the user to select a replacement and report any dangling override. Do not set one. |
 | Only method for a language | Never delete the language, add a keyboard or accept automatic substitution as clean. If preservation cannot be ensured, leave the unsafe list change undone, warn and request a user-selected alternative before retry. |
 | Listed but unregistered | Still a list target. Apply the upgrade guard or uninstall scope. An absent TSF profile does not establish removal from the list. |
 | List unreadable, identity uncertain or write fails | No speculative rewrite. Protect legacy access on upgrade. Continue other independently safe work, report affected layer and retry guidance. Never report empty on a failed read. |
@@ -106,7 +100,7 @@ Uninstall targets **every** exact Fusion pair, including 0804, regardless of whi
 
 Prefer [InstallLayoutOrTip](https://learn.microsoft.com/en-us/windows/win32/tsf/installlayoutortip) from **Windows system directory input.dll only**, with one exact token and ILOT_UNINSTALL (0x1) alone. No default, global or clean-install flags. Microsoft describes disabling the method. **Actual removal from InputMethodTips is unverified.** An API success or disappearance from the enabled set is insufficient.
 
-[Set-WinUserLanguageList](https://learn.microsoft.com/en-us/powershell/module/international/set-winuserlanguagelist?view=windowsserver2025-ps) submits the entire list with other properties. Consider it a fallback only after an owner trial proves the narrow operation insufficient and a full-list round trip preserves every non-target value and order. Use a fresh unchanged inventory with just the exact tokens removed. Do not automatically chain a whole-list write after a failed or ambiguous single-entry call. If preservation cannot be established, skip, warn and record incomplete cleanup.
+[Set-WinUserLanguageList](https://learn.microsoft.com/en-us/powershell/module/international/set-winuserlanguagelist?view=windowsserver2025-ps) submits the entire list with other properties. Allow it only after the owner’s device trial proves the narrow operation insufficient and a full-list round trip preserves every non-target value and order. Use a fresh unchanged inventory with just the exact tokens removed. Do not automatically chain a whole-list write after a failed or ambiguous single-entry call. Without both proofs, make no whole-list rewrite, keep the residual entry and report incomplete cleanup.
 
 Expect inventory changes on readback. Win+Space, active selection, DLLs and cached icons may lag until application restart or sign-out. Record immediate results and repeat after sign-in. Pending visibility is distinct from confirmed success. Never sign the user out automatically.
 
@@ -114,7 +108,7 @@ The owner rejected reporting only (leaves duplicate choices), a checkbox (adds a
 
 ## Change inventory and implementation order
 
-Recommend [R75](windows-candidate-refresh.md#candidate-refresh-design) first. Its three independently reproduced corrections and presentation work keep protocol 10. Reuse read-only appearance, contrast and DPI observation and resource-lifetime tests where applicable. The taskbar and application can have different themes. Do not share panel colours, window ownership, tray signalling or key handling. Keep the version step in R76 only.
+Complete [R75](windows-candidate-refresh.md#candidate-refresh-design) first. Its regression work and presentation changes keep protocol 10. Reuse read-only appearance, contrast and DPI observation and resource-lifetime tests where applicable. The taskbar and application can have different themes. Do not share panel colours, window ownership, tray signalling or key handling. Keep the version step in R76 only.
 
 After the implementation gate, take the performance and key baseline first. Then work in this order.
 
@@ -151,11 +145,3 @@ Automated tests use isolated clients, endpoints, identities, owned windows, synt
 - [ ] Verify all three glyphs, focus across two differently toggled windows, blocked fields, Ctrl+Space before and after first key, Settings change timing, Shift without language change, inert mode clicks, Win+Space and Left Alt+Shift. Stop and restart Host, check reconnection and mixed DLLs before and after sign-out.
 - [ ] On an owner-controlled test account record full ordered language list including properties, default, active input, machine profiles, per-user enablement and actual Win+Space choices before, immediately after and after sign-out/sign-in. Keep full records private. Compare both category variants. Confirm the guard predicts selectable Chinese Fusion and successful typing before legacy removal.
 - [ ] Trial the single-entry operation separately. If only disabled or the token returns, mark it insufficient. Trial the whole-list alternative from an equivalent clean baseline. Reject any collateral changes. Check active, default, sole, orphaned and missing Chinese cases. Verify upgrade from dual registration, no duplicate English Fusion, US keyboard intact, uninstall without English loaded, reinstall and downgrade/re-upgrade against [§8.1](windows-stage6-plan.md#windows-release-uninstall-check).
-
-## Remaining owner questions
-
-| Question | Options and consequences | Recommendation |
-|---|---|---|
-| How should a user retain Fusion as default when the old override names the English profile? | **Do not change** the override automatically. Explain explicit Windows selection and retry, with legacy cleanup deferred if needed. A future explicit R72 installer choice could migrate to 0804 conveniently but would change the default setting and needs separate scope. | Keep manual selection for R76. |
-| How to show an unknown active engine? | **Do not change** the last glyph risks showing the wrong mode. 英 suggests English. Brand only leaves mode unspecified. | Brand only until an observation resolves it. |
-| If single-entry removal only disables, should a verified whole-list fallback ship? | **Do not change** the list further and report residual entries, or allow the fallback only on proven configurations. A whole-list write risks normalization of unrelated choices. | Qualify the fallback on device and withhold it wherever preservation is uncertain. |

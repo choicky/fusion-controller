@@ -11,7 +11,7 @@ not current authority.
 
 - **Punctuation:** [D051](#d051--paired-punctuation) records the paused experiment and its surviving requirements boundary. [D061 / D066](#d061--d066--punctuation-and-rc-supersession) records the reversal of the first-release pin decision.
 - **Windows architecture:** [D072](#d072--windows-boundary) establishes the architecture authority. [D082](#d082--advanced-windows-native-architecture--faithful-fcitx5-port) scopes the semantic-authority change. [D083](#d083--stage-4-closure-and-onpopcontext-scope) scopes the popped-context lifecycle change.
-- **Windows settings:** [D085](#d085--windows-next-work-after-the-minimal-tray-official-settings-ui-then-the-exe-installer-partial-supersession-of-u1s-selection-method-and-of-the-broad-settings-ui-exclusion) governs order, installer form and user data. [D086](#d086--scoped-windows-settings-executable-licence-and-upstream-integration) governs the upstream-derived executable's licence. [D087](#d087--windows-settings-ui-fusion-owned-c--winui-3-presentation-supersedes-d085s-presentation-clause-only) governs presentation. [D088](#d088--windows-candidate-presentation-configuration-narrow-supersession-of-d085d087s-no-additional-configuration-store-for-presentation-only) governs the candidate-layout storage exception. [D093](#d093) covers candidate appearance and the Settings gear.
+- **Windows settings:** [D085](#d085--windows-next-work-after-the-minimal-tray-official-settings-ui-then-the-exe-installer-partial-supersession-of-u1s-selection-method-and-of-the-broad-settings-ui-exclusion) governs order, installer form and user data. [D086](#d086--scoped-windows-settings-executable-licence-and-upstream-integration) governs the upstream-derived executable's licence. [D087](#d087--windows-settings-ui-fusion-owned-c--winui-3-presentation-supersedes-d085s-presentation-clause-only) governs presentation. [D088](#d088--windows-candidate-presentation-configuration-narrow-supersession-of-d085d087s-no-additional-configuration-store-for-presentation-only) governs the candidate-layout storage exception. [D093](#d093) covers candidate appearance and the Settings gear. [D094](#d094) governs the input indicator and TIP registration cleanup.
 - **Windows Host recovery:** [D084](#d084--windows-stage-6-wp7-daily-use-acceptance-u6-open-on-new-window-u7-presentation) decides the U7 presentation. [D092](#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) replaces its no-automatic-restart and no-hang-detection exclusion and is the only automatic Host restarter.
 
 ## D001–D021 — project and initial architecture
@@ -552,6 +552,7 @@ effective (before or after the first key) and ordinary focus changes are not ove
 status are tracked in the Stage 6 plan (U6 row) and in the fusion-windows PR, not in this decision; the evidence that
 motivated it is that the keyboard open/close compartment reads open at activation and closed at the first key of a new
 context, and that attributing the change to the application or to Windows is an unconfirmed hypothesis.
+[D094](#d094) observes this state without writing the compartments.
 
 **U7 presentation decided:** a persistent tray status, a fault balloon notification, and actions to restart the Host and
 open its log directory; no focus stealing, no input content and no repeated per-key notifications. The minimal design is
@@ -598,7 +599,7 @@ D087 superseded D085's presentation clause on 2026-10-21. The upstream
 adaptation investigation is retained in the [feasibility record](windows-settings-ui-feasibility.md).
 
 **Other boundaries retained.** D084 still governs WP7 acceptance, the tray's
-first installed run is the owner's check, and U6 and the minimal tray scope remain effective with two extensions. See [D092](#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) for automatic recovery and [D093](#d093) for the candidate-window Settings trigger.
+first installed run is the owner's check, and U6 and the minimal tray scope remain effective with two extensions. See [D092](#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) for automatic recovery and [D093](#d093) for the candidate-window Settings trigger. [D094](#d094) scopes TIP registration and cleanup.
 
 ## D086 — scoped Windows settings executable licence and upstream integration
 
@@ -687,7 +688,7 @@ govern the configuration formats and paths, user data and work order. D086
 and D087 continue to govern scoped licensing and presentation technology.
 D088 authorizes no duplicate engine or global value, engine-semantic
 change, new key-routing policy, matrix layout, theme or font work, or
-general configuration-framework expansion. [D093](#d093) separately authorizes system appearance within its narrow scope.
+general configuration-framework expansion. [D093](#d093) separately authorizes system appearance within its narrow scope. [D094](#d094) adds no presentation preference.
 
 **Precedence.** The stored preference is a **default**; an engine `CandidateLayoutHint` that names a layout wins. This is
 classicui's own rule (`inputwindow.cpp:598-603`, again at `938-943`) adopted verbatim, so a semantic hint (clipboard,
@@ -944,7 +945,40 @@ independent. Keep the D089 taskbar search grant unchanged and apply D090 to ever
 
 **Status.** Accepted. See the [R75 design](windows-candidate-refresh.md#candidate-refresh-design) for
 the owner's layout, compatibility, preview and capacity choices and [Stage 6](windows-stage6-plan.md#r75)
-for implementation status.
+for implementation status. The later input indicator and its protocol step belong to [D094](#d094).
+
+<a id="d094"></a>
+## D094 — Windows input state and profile migration
+
+Accepted by the owner on 2026-12-23. Windows only.
+
+**The decision.** Permit the Windows TIP to display the current context's engine mode through the system input indicator. Allow a display-only observation in existing replies and a coordinated protocol step. Keep Windows policy, key decisions, recovery and engine configuration independent of the observation.
+
+Show 双 for Shuangpin, 拼 for full Pinyin and 英 for Fusion English, closed or disconnected.
+For an unknown active engine show the brand alone until an observation resolves the mode.
+The mode item has no click actions. Shift switches inside Fusion and never changes the Windows language.
+
+Register Fusion 输入法 only under Chinese (Simplified), with the existing CLSID and profile GUID
+and a brand icon. As the sole R72 exception, install and upgrade may remove the current user's
+exact non-0804 Fusion entries without asking only after confirming that 0804 Fusion is registered,
+enabled and actually offered to that user. Otherwise preserve access, continue and explain how to add
+Chinese (Simplified). Uninstall targets exact Fusion entries in every language. Preserve all other
+methods, languages, properties and ordering. Report cleanup failures without failing setup or uninstall.
+
+R76 never changes the default input method or its override. If the legacy English profile is the default,
+keep legacy access on upgrade, explain how to select Chinese (Simplified) Fusion in Windows Advanced
+keyboard settings and ask the user to rerun setup. An installer migration choice stays with R72.
+Adding languages and changing the default still require explicit user choice.
+
+Allow a whole-list fallback only if the owner's device trial shows both that single-entry removal is
+insufficient and that a whole-list round trip preserves every non-target value and its order. Otherwise
+do not rewrite the list. Keep any residual entry and report it.
+
+**Boundaries.** D072 context identity, D084 U6, D085 user data, D088 storage, D089 access and D092
+recovery stand. The protocol step belongs to the indicator alone. D093's candidate work stays separate.
+
+**Status.** Accepted (2026-12-23). See the [R76 design](windows-input-indicator.md#input-indicator-design)
+for migration and verification and [Stage 6](windows-stage6-plan.md#r76) for implementation status.
 
 ## Current authority rule
 
