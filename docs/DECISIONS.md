@@ -11,7 +11,7 @@ not current authority.
 
 - **Punctuation:** [D051](#d051--paired-punctuation) records the paused experiment and its surviving requirements boundary. [D061 / D066](#d061--d066--punctuation-and-rc-supersession) records the reversal of the first-release pin decision.
 - **Windows architecture:** [D072](#d072--windows-boundary) establishes the architecture authority. [D082](#d082--advanced-windows-native-architecture--faithful-fcitx5-port) scopes the semantic-authority change. [D083](#d083--stage-4-closure-and-onpopcontext-scope) scopes the popped-context lifecycle change.
-- **Windows settings:** [D085](#d085--windows-next-work-after-the-minimal-tray-official-settings-ui-then-the-exe-installer-partial-supersession-of-u1s-selection-method-and-of-the-broad-settings-ui-exclusion) governs order, installer form and user data. [D086](#d086--scoped-windows-settings-executable-licence-and-upstream-integration) governs the upstream-derived executable's licence. [D087](#d087--windows-settings-ui-fusion-owned-c--winui-3-presentation-supersedes-d085s-presentation-clause-only) governs presentation. [D088](#d088--windows-candidate-presentation-configuration-narrow-supersession-of-d085d087s-no-additional-configuration-store-for-presentation-only) governs the candidate-layout storage exception.
+- **Windows settings:** [D085](#d085--windows-next-work-after-the-minimal-tray-official-settings-ui-then-the-exe-installer-partial-supersession-of-u1s-selection-method-and-of-the-broad-settings-ui-exclusion) governs order, installer form and user data. [D086](#d086--scoped-windows-settings-executable-licence-and-upstream-integration) governs the upstream-derived executable's licence. [D087](#d087--windows-settings-ui-fusion-owned-c--winui-3-presentation-supersedes-d085s-presentation-clause-only) governs presentation. [D088](#d088--windows-candidate-presentation-configuration-narrow-supersession-of-d085d087s-no-additional-configuration-store-for-presentation-only) governs the candidate-layout storage exception. [D093](#d093) covers candidate appearance and the Settings gear.
 - **Windows Host recovery:** [D084](#d084--windows-stage-6-wp7-daily-use-acceptance-u6-open-on-new-window-u7-presentation) decides the U7 presentation. [D092](#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) replaces its no-automatic-restart and no-hang-detection exclusion and is the only automatic Host restarter.
 
 ## D001–D021 — project and initial architecture
@@ -555,7 +555,7 @@ context, and that attributing the change to the application or to Windows is an 
 
 **U7 presentation decided:** a persistent tray status, a fault balloon notification, and actions to restart the Host and
 open its log directory; no focus stealing, no input content and no repeated per-key notifications. The minimal design is
-in `docs/windows-daily-use.md` §4. **Partially superseded by [D092](#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) (2026-12-14):** this record
+in `docs/windows-daily-use.md` §5. [D093](#d093) adds the explicit candidate-window Settings trigger. **Partially superseded by [D092](#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) (2026-12-14):** this record
 also excluded automatic restart and hang detection; D092 now decides detection and a capped automatic restart of an
 alive-but-unhealthy or exited Host. The presentation above still stands. Implementation, validation and package state are
 **not** part of this record — they are tracked in the Stage 6 plan's U7 row, `docs/windows-daily-use.md` §4 and the
@@ -598,8 +598,7 @@ D087 superseded D085's presentation clause on 2026-10-21. The upstream
 adaptation investigation is retained in the [feasibility record](windows-settings-ui-feasibility.md).
 
 **Other boundaries retained.** D084 still governs WP7 acceptance, the tray's
-first installed run is the owner's check, and U6 and the minimal tray scope
-remain effective.
+first installed run is the owner's check, and U6 and the minimal tray scope remain effective with two extensions. See [D092](#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) for automatic recovery and [D093](#d093) for the candidate-window Settings trigger.
 
 ## D086 — scoped Windows settings executable licence and upstream integration
 
@@ -688,7 +687,7 @@ govern the configuration formats and paths, user data and work order. D086
 and D087 continue to govern scoped licensing and presentation technology.
 D088 authorizes no duplicate engine or global value, engine-semantic
 change, new key-routing policy, matrix layout, theme or font work, or
-general configuration-framework expansion.
+general configuration-framework expansion. [D093](#d093) separately authorizes system appearance within its narrow scope.
 
 **Precedence.** The stored preference is a **default**; an engine `CandidateLayoutHint` that names a layout wins. This is
 classicui's own rule (`inputwindow.cpp:598-603`, again at `938-943`) adopted verbatim, so a semantic hint (clipboard,
@@ -927,6 +926,25 @@ restart-on-failure off).
 
 How these requirements are met is designed in the [Stage 6 plan §8.7](windows-stage6-plan.md#r69-recovery-design); the
 implementation state is tracked in the [R69 row](windows-stage6-plan.md#r69).
+
+<a id="d093"></a>
+## D093 — Windows candidate appearance and Settings entry
+
+Accepted by the owner on 2026-12-23. Windows only.
+
+**The decision.** Allow the Windows candidate panel and full-text box to follow the system light or dark appearance, accent and High Contrast. Lift the Stage 6 §7.4 theme deferral only for these surfaces. Extend the presentation scope beyond D088 without adding any preference, store or engine policy. Keep the user's candidate font and layout precedence.
+
+Add one explicit user trigger to the tray actions bounded by D084 U7 and D092. A candidate-window gear may ask a compatible running FusionTray for the same user and session to perform its existing Settings action. Only the tray may open or raise Settings for this request. The TIP never starts a process. The request carries no input or arguments and grants no other command. Without that tray the gear is hidden.
+
+Keep D089 access, D090 ownership and visibility, and the existing focus rules. Status and recovery never take focus. FusionTray remains the sole automatic Host restarter with unchanged detection, limits, logging and startup rules. No Host message, protocol change or configuration change follows from the gear itself.
+
+**Boundaries.** D085 continues to govern configuration formats, paths and user data. D088's storage
+exception stays unchanged. The D084 U7 extension uses the existing tray action and leaves D092 recovery
+independent. Keep the D089 taskbar search grant unchanged and apply D090 to every refresh.
+
+**Status.** Accepted. See the [R75 design](windows-candidate-refresh.md#candidate-refresh-design) for
+the owner's layout, compatibility, preview and capacity choices and [Stage 6](windows-stage6-plan.md#r75)
+for implementation status.
 
 ## Current authority rule
 
