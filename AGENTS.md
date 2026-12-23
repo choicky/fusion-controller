@@ -179,9 +179,13 @@ rewritten.
 - 设计差异按「事实来源与设计核对」处理，只有实质冲突要求停工报告。其他独立停止条件仍包括扩大范围、破坏性或高风险操作、凭据/秘密/签名/支付问题、未解决回归及需用户决定的架构选择。
 - 本地 commit 不视为交付完成（push 可用时）；不得未经明确授权 merge 任何仓库的 canonical 产品主干（见 `docs/branch-policy.md`）。
 - 需要签名产物时按 D063 执行：所有者本地签名路线与 CI fallback 都是受支持路线。本地路线的已发布版本由所有者以 D058 身份构建并签名，再从已记录 SHA-256 的同一产物晋升，不经 CI 重建（当前发布状态见 `docs/ROADMAP.md`）。普通 agent 会话无法安全访问本地发布凭证时，记录
-  `LOCAL_SIGNING = UNAVAILABLE_IN_CURRENT_SESSION`（正常、受支持状态），走 CI fallback
-  （`contribution/signed-rc-workflow` 的 dispatch+draft 路径），同样以已记录 SHA-256 的同一产物做设备验收与
-  晋升；不得反复尝试读取、导出或注入私有签名材料，也不得为此削弱任何安全约束。
-- Debug/Test 签名按 D064 执行：本地使用 `DEBUG_SIGN_KEY_FILE` + `DEBUG_SIGN_KEY_PWD_FILE`（只传路径，
-  口令与密钥内容不得出现在命令行、shell 历史、属性文件或输出中）；CI 继续使用 `DEBUG_SIGN_KEY_BASE64/PWD/ALIAS`
-  Secrets。D058 Release 身份与 Debug 身份永不互用。
+  `LOCAL_SIGNING = UNAVAILABLE_IN_CURRENT_SESSION`（正常、受支持状态）。使用 CI fallback 时，在
+  `choicky/fcitx5-android` 的 `fusion` 分支手动运行 `.github/workflows/release-apk.yml`，
+  `tag` 填已存在的发布标签，`draft` 保持 `true`。构建提交取自该标签，标签中的 addons gitlink 必须与
+  工作流的 `ADDON_COMMIT` 一致。记录 APK 的 SHA-256，用同一份 APK 完成设备验收并从草稿晋升。
+  不得反复尝试读取、导出或注入私有签名材料，也不得为此削弱任何安全约束。
+- Debug/Test 签名按 D064 执行。本地用 `DEBUG_SIGN_KEY_FILE` 和 `DEBUG_SIGN_KEY_PWD_FILE` 分别指定
+  密钥库和口令文件的路径，别名沿用 `DEBUG_SIGN_KEY_ALIAS`。两个文件设置各自优先，指定的文件缺失或
+  不可读时构建失败。口令与密钥内容不得出现在命令行、shell 历史、属性文件或输出中。
+  CI 手动运行 `test-apk.yml`，沿用 `DEBUG_SIGN_KEY_BASE64`、`DEBUG_SIGN_KEY_PWD` 和
+  `DEBUG_SIGN_KEY_ALIAS` Secrets。D058 Release 身份与 Debug 身份永不互用。
