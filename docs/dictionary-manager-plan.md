@@ -189,7 +189,7 @@ owner 于 2026-12-06 选定 **方案 B（`fcitx5-moqi-dictionary-index-v4`）**�
 
 ## 2. 当时的研究状态与证据边界
 
-以下成果位于 `origin/tools/wanxiang-libime-build`，尚未合入 `main`，因此只能作为研究分支已验证的脚本/PoC 记录：
+以下成果保存在本仓库的 annotated tag `archive/wanxiang-libime-build-0294bd3a`，当时尚未合入 `main`，因此只能作为研究分支已验证的脚本/PoC 记录：
 
 | 研究成果 | 研究分支提交 | 已验证内容 | `main` 状态 |
 |---|---|---|---|

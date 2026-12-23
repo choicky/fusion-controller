@@ -91,11 +91,13 @@ Phase 3 已完成；Phase 4 的 Voice/ASR 产品化、Phase 5 的词库管理和
 - 总控仓库（仅文档与跨项目权威，不含代码）：[`choicky/fusion-controller`](https://github.com/choicky/fusion-controller)（历史旧名 `choicky/fcitx5-fusion`；更早的历史旧名 `choicky/fcitx5-moqi` 保留在历史证据中）
 - 共享词库仓库：[`choicky/fusion-dictionaries`](https://github.com/choicky/fusion-dictionaries)（共享拼音词库数据发布、构建工具、目录合同、CI 与词库测量脚本。发布状态和两条线的采用进度见 [ROADMAP](docs/ROADMAP.md#shared-engine-pin-set)）
 - Phase 2 fork：`choicky/fcitx5-chinese-addons`；MoQi Auxiliary Filter 当前为
-  downstream-only，不再计划上游 PR。历史上游提案 PR #300 已关闭；干净参考快照
-  `contribution/moqi-upstream-v2` @ `ad4398c1252e4ad508b99e4300a4c3a1a7f1a59a`
-  保留，不删除。
+  downstream-only（D052–D053），历史上游提案 PR #300 已关闭。2026-12-23 owner 决定删除
+  `contribution/moqi-upstream-v2` 分支，改用 annotated tag `archive/upstream-moqi-v2-ad4398c1`
+  保存参考快照（`ad4398c1252e4ad508b99e4300a4c3a1a7f1a59a`）。目前没有上游提交计划。
 - 当前不 fork LibIME
 - `choicky/fcitx5-android`：当前 fork 已承载 Voice/ASR、Local Model Manager、词库管理、Toolbar 及发布 workflow/包名/签名配置等产品代码；早期“仅发行用途、约 3 文件差异”的判断只适用于早期墨奇集成，已由当前 fork 评估记录替代。未来按功能边界评估向上游贡献，不预设上游接受。
+
+旧提案快照仅供参考，不再维护。今后如决定向上游提交，将从届时的产品主干（`fusion`）重新准备。
 
 MoQi 的 downstream-only 决定不撤回 Unified Auxiliary Filter 架构，也不恢复
 Stroke/MoQi 平行 handler；现有 Disabled / Stroke / MoQi 产品行为继续维护。
