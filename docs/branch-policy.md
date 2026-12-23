@@ -132,7 +132,7 @@ durable annotated tag `archive/d068-release-pin-47401b04` 保护（Gate 2 建立
 
 ## 12. 删除前 cleanup 不变量清单
 
-删除任何分支前逐项检查并记录：
+除下述自动删除外，删除任何分支前逐项检查并记录：
 
 1. gitlink / release-pin / tag 可达性（§10）；
 2. 文档引用（ROADMAP/DECISIONS/checkpoints/baseline 中对该分支名或 head SHA 的引用）；
@@ -140,6 +140,14 @@ durable annotated tag `archive/d068-release-pin-47401b04` 保护（Gate 2 建立
 4. 上游贡献价值（contribution/* 是否仍是 open/closed PR head、是否有重开价值）；
 5. worktree 占用（该分支是否被任何 worktree checked out）；
 6. open PR（该分支是否为任一 open PR 的 base 或 head）。
+
+**合并后自动删除（owner 2026-12-23）。** 仓库只允许 merge commit 合并（关闭 squash 与 rebase）后，可开启
+GitHub 的 Automatically delete head branches。以 merge commit 合入永久分支（§1）的 PR，其 head 提交仍是永久
+分支的祖先，满足 §10，因此该 head 分支由 GitHub 自动删除，不逐项检查。
+
+- 合入非永久分支的 PR 不适用：合并后在 PR 页面恢复其 head 分支，待提交进入永久分支或完成上述检查后再删。
+- 仍需保留的分支（如仍有上游贡献价值的 `contribution/*`）若被自动删除，同样恢复。
+- 本例外只适用于开启后合并的 PR，不授权清理已有分支。
 
 ## 13. 机械强制 vs 政策约束
 
@@ -149,6 +157,7 @@ durable annotated tag `archive/d068-release-pin-47401b04` 保护（Gate 2 建立
   `master` = 禁删除、禁 force-push。id 与配置（含 Gate 1 初值 ≥1 approval 及随后的
   zero-approval 校正）见
   `evidence/branch-governance-gate1-2026-10-11/github-settings-before-after.md`。
+- 合并方式与合并后自动删除由各仓库的 GitHub 设置执行，条件见 §12。
 - 两层要求须分开理解：**GitHub 机械规则** = fusion 变更必须是 PR、且不强制任何
   GitHub approval 计数（单维护者仓库的操作性安排）；**项目流程规则** = 进入
   fusion 的 PR 在判定 PASS/合并前仍必须通过独立评审（项目独立 AI review + owner
