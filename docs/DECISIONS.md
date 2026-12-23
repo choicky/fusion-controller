@@ -558,7 +558,7 @@ open its log directory; no focus stealing, no input content and no repeated per-
 in `docs/windows-daily-use.md` §5. [D093](#d093) adds the explicit candidate-window Settings trigger. **Partially superseded by [D092](#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) (2026-12-14):** this record
 also excluded automatic restart and hang detection; D092 now decides detection and a capped automatic restart of an
 alive-but-unhealthy or exited Host. The presentation above still stands. Implementation, validation and package state are
-**not** part of this record — they are tracked in the Stage 6 plan's U7 row, `docs/windows-daily-use.md` §4 and the
+**not** part of this record — they are tracked in the Stage 6 plan's U7 row, `docs/windows-daily-use.md` §5 and the
 fusion-windows PR, so a moving implementation head never has to be edited into an accepted decision.
 
 **Not changed:** U2's scheduled-task start mechanism and its no-restart-on-failure task setting, which stays off (D092 makes its own path the only automatic restarter, crash included); U3 (diagnostics off by default,
