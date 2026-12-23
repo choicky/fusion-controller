@@ -99,9 +99,11 @@ Gate 2 之后不再新建。
   不得用分支名表达“已冻结的发布点”。
 - 产品发布 tag：使用 **Fusion Versioning Policy（D077）**定义的 canonical 语法
   `v<complete-upstream-version>-fusion.<N>`（可带已接受的成熟度后缀 `-rc.K`）。
-  该形式匹配 Android 现行 `release-apk.yml` 的 `v*` tag 触发器（D077 §验证）。
+  自 [Android PR #33](https://github.com/choicky/fcitx5-android/pull/33) 起，推送采用该版工作流的
+  `v*` tag 不再自动触发 Release APK，无需取消重复构建。CI 签名仅按需在 `fusion` 手动运行，
+  见 [AGENTS.md](../AGENTS.md#execution-policy)。
   版本/tag 语义的唯一 primary authority 是 D077；本文件只引用、不重复。
-  （本 policy 早期草案曾提出 `fusion/v<version>` 命名空间；它与 `v*` 触发器不
+  （本 policy 早期草案曾提出 `fusion/v<version>` 命名空间；它与当时的 `v*` 触发器不
   兼容，已在 PR #5 评审轮废弃，从未生效。）
 - 治理用 tag 命名空间：
   - `archive/<name>` — annotated，**仅**给有持续复现/审计价值的固定点；

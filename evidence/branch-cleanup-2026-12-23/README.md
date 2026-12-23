@@ -53,3 +53,18 @@ Owner 从第一批的 17 个 `KEEP` 分支中另行批准清理下列 15 个远�
 推送本仓库的研究快照 tag 时，GitHub 记录了 [Actions 运行 51320813536](https://github.com/choicky/fusion-controller/actions/runs/51320813536)。
 归档提交 `0294bd3a` 的 `.github/workflows/analyze-pinyin-overlap-fixed.yml` 第 36–37 行断行导致 YAML 无效。
 该文件不在 `main`。运行在解析阶段失败，执行 0 个 job，生成 0 个 artifact。Owner 已审核并接受此结果。
+
+## 第三批授权（2026-12-23）
+
+[Android PR #33](https://github.com/choicky/fcitx5-android/pull/33) 已合入 `fusion`（`940070cd`）。
+签名流程已在主干重新实现。[Test APK](https://github.com/choicky/fcitx5-android/actions/runs/51332941313)
+验证了 D064 证书及当前 addons gitlink。未运行 Release APK。
+
+Owner 批准在本记录合并后删除 Android 最后两个非永久远端分支。保留原始清单、本地分支和 worktree。
+删除前逐项复核 [§12](../../docs/branch-policy.md#12-删除前-cleanup-不变量清单)，确认远端归档标签的可达性，
+并按下表的完整 head SHA 限定删除。
+
+| 分支 | head SHA | 保留方式 |
+|---|---|---|
+| `contribution/signed-rc-workflow` | `5f50c64cea5af7d5f2a939b0ab3d8c0cf214f7e4` | 先建立 annotated tag `archive/signed-rc-workflow-5f50c64c`，保留[首发验收记录](../../docs/first-release-rc-validation.md)引用的 `45000477` 和分支末次提交 |
+| `contribution/debug-signing-identity` | `531e80b9f0d793daa93db9c23af6b0c24b763609` | 已由 `archive/d074-aprime-r6-android-dc5b6c15` 覆盖，无需新标签 |
