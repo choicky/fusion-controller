@@ -295,7 +295,8 @@ None.
 ## How to read the groups
 
 The 156 LOST cells are not 156 independent defects. They fall into four shapes, and each one is a
-different question for the [R53](windows-stage6-plan.md#r53) long-term approach:
+different question. The owner accepted them as current limits on 2026-12-24
+([R53 results](windows-r53-pairing-and-soak.md#r53-results)):
 
 | shape | cells | what it is |
 |---|---|---|

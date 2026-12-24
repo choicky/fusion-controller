@@ -292,6 +292,9 @@ received it** (the new pid's log file must exist; a launcher with a cached envir
   names **which of the eight modifier positions** a keystroke was and whether it reached the backend and with what result
   (`BACKEND mod=lctrl down sent=1 result=forward`), every change of the OpenClose compartment and who wrote it
   (`OPENCLOSE old=… new=… source=self|other`), and every Host reset that actually ran (`BACKEND_RESET reason=… cid=… ok=…`).
+  With either switch on, a separate summary file (`fusion-summary-tsf-<pid>.log`, `fusion-summary-host-<pid>.log`) records
+  timing and counts. **Each TIP summary names its application** (`PROCESS exe=<name>`), so share these files only with
+  people you trust to see which programs you use, and delete them after the measurement.
   **Every other key keeps the redaction it has always had** — the new lines name a key's role, never a character, and the
   privacy test asserts both halves of that sentence.
   **The taskbar search box is an AppContainer:** its TIP log is written under
@@ -776,8 +779,8 @@ No daily report is required, and no feedback is needed for a day without problem
 - **Explorer: `F2` renamed nothing and `F5` refreshed nothing; Notepad++: the letters stopped appearing after the `Shift`
   toggle to English** (R53, owner report 2026-10-30). Same mechanism as the two bullets above, one state further out:
   Fusion claimed the key in its first answer, the engine then only handed it back, and an application that decides from
-  that first answer never delivers the key itself — so the key was claimed and lost. fusion-windows PR #59 is a
-  **stopgap, not the long-term approach**: that first answer now refuses a key when the engine has reported itself off for that
+  that first answer never delivers the key itself — so the key was claimed and lost. fusion-windows PR #59 fixed
+  it, and the owner kept its rules on 2026-12-24: that first answer now refuses a key when the engine has reported itself off for that
   window, and refuses the character-less keys the idle engine is measured handing back — the function row `F1`–`F24`,
   Apps, PrintScreen, Pause, ScrollLock, and the browser/volume/media block. **The owner verified this on
   `0.0.0-winui3+4348769` on 2026-11-01** — the seven checks below — and every later build, including the [current 0.4.2 release](windows-stage6-plan.md#r69-package),
@@ -796,8 +799,8 @@ No daily report is required, and no feedback is needed for a day without problem
     cursor move are not key events and carry no engine state; before that fix one click made Fusion read "the engine is
     off", so every letter after it went in as English until you pressed `Shift`.
   - **A Fcitx hotkey you bind to one of those keys stops working while nothing is composing**, in the applications that
-    decide from the first answer. Fcitx's own defaults bind none of them, which is measured here; reconciling a personal
-    binding with a working `F2` belongs to the [R53 long-term approach](windows-stage6-plan.md#r53), not this stopgap.
+    decide from the first answer. Fcitx's own defaults bind none of them, which is measured here; the owner kept
+    this rule on 2026-12-24 ([R53 results](windows-r53-pairing-and-soak.md#r53-results)).
   - `ScrollLock` no longer types an `e`, and it no longer needs a workaround: `VK_SCROLL` is `0x91` in `winuser.h`, not
     `0x45` — `0x45` is the letter `E` — so the earlier note that the two were one key was simply wrong. ScrollLock now
     belongs to the keys refused while nothing is composing, like `F2` and `F5`, and the keyboard's ScrollLock light still
@@ -842,8 +845,8 @@ No daily report is required, and no feedback is needed for a day without problem
   is composing except a lone `Shift`, and a character you type reaches the document either way: a key you bound to
   切换输入法 (for example `F6`) no longer turns Chinese back on in an application that
   decides the key's owner from that first answer, because claiming it there is what lost the keys in the first place. Tap
-  `Shift` again, or use `Win`+`Space`, to come back. Before that change such a binding did reach Fcitx, and whether it comes back depends
-  on the long-term approach the owner chooses for [R53](windows-stage6-plan.md#r53). A lone `Shift` does not commit raw input either, and
+  `Shift` again, or use `Win`+`Space`, to come back. Before that change such a binding did reach Fcitx. The owner kept
+  the current rule on 2026-12-24 ([R53 results](windows-r53-pairing-and-soak.md#r53-results)). A lone `Shift` does not commit raw input either, and
   numpad Enter behaves as ordinary `Return` because Windows delivers it as the same virtual key. The list manages the two
   methods this runtime defines (pinyin, shuangpin); dictionaries, addons and `External` tools are not included.
   **Known behaviour:** every Shift key-down is consumed by the TSF service so the engine can see a lone press; a Shift release

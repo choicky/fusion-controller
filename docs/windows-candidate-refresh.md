@@ -1,7 +1,7 @@
 <a id="candidate-refresh-design"></a>
 # R75 · Windows candidate window refresh
 
-**Design accepted 2026-12-23. Implementation deferred.** [R75](windows-stage6-plan.md#r75) requires a separate owner instruction after [R53 data collection](windows-r53-pairing-and-soak.md#r53-measurement-design) ends.
+**Design accepted 2026-12-23. Implementation deferred.** [R75](windows-stage6-plan.md#r75) requires a separate owner instruction.
 
 ## Goal and scope
 
@@ -148,7 +148,7 @@ Repeat each row at **100%, 125% and 150%** in the isolated environment. Record b
 
 ## Module changes and implementation order
 
-1. After R53 data collection ends and the owner separately authorizes implementation, record baseline measurements. In **three separate commits before any appearance change**, pair each reproduced defect with its regression test, in order — hidden DPI refresh (`src/tsf/candidate_view.cpp` and presentation fence), ownership on delivery (`src/tsf/service.cpp`, `candidate_presentation.hpp`, view lifetime), then last measured capacity (view and service to existing semantic setter). Keep fixes independently reviewable.
+1. After the owner separately authorizes implementation, record baseline measurements. In **three separate commits before any appearance change**, pair each reproduced defect with its regression test, in order — hidden DPI refresh (`src/tsf/candidate_view.cpp` and presentation fence), ownership on delivery (`src/tsf/service.cpp`, `candidate_presentation.hpp`, view lifetime), then last measured capacity (view and service to existing semantic setter). Keep fixes independently reviewable.
 2. `src/tsf/candidate_layout.hpp` owns metrics once, text and control geometry, clipping and hits. `src/tsf/candidate_view.hpp` and its implementation own rendering, window resources and live changes. Define colours once in the presentation palette shared by panel and detail. Verify geometry before applying paint changes.
 3. Define the shared request identity in `include/fusion/`. `src/tray/main.cpp` owns readiness and dispatch to the existing `settings_window.hpp/.cpp` policy. Connect the view's separate gear action after the receiver is tested. No changes to Host health or restart policy.
 4. Update the approximate [Settings preview](windows-settings-ia.md#42-外观候选长什么样) in the same implementation. `src/settings-winui3/FusionSettings.App/Views/AppearancePage.cs:54-110,130-158` currently draws dotted, same-size labels even on the second sample row. Reflect smaller dotless indices only on the active sample row, rounded highlight and accessible system resources. Retain draft layout, font, size, page count and expansion. No live gear, tray probe, duplicated native palette or renderer dependency. Finish isolated regression, cost and owner checks.

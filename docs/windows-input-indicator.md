@@ -1,7 +1,7 @@
 <a id="input-indicator-design"></a>
 # R76 · Windows input indicator and TIP registration
 
-**Design and [D094](DECISIONS.md#d094) accepted 2026-12-23.** [Stage 6](windows-stage6-plan.md#r76) remains in WP7. Implementation is deferred until a separate owner instruction after [R53 data collection](windows-stage6-plan.md#r53) ends and R75 is complete. No package or device result is claimed here.
+**Design and [D094](DECISIONS.md#d094) accepted 2026-12-23.** [Stage 6](windows-stage6-plan.md#r76) remains in WP7. Implementation is deferred until a separate owner instruction after R75 is complete. No package or device result is claimed here.
 
 ## Goal and owner inputs
 
