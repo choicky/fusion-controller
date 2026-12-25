@@ -39,7 +39,7 @@ The table sets the shared engine target. The [R59 common words and AI phrases](w
 | Line | Current addons pin (fcitx5 and LibIME match the set) | Adoption of the new addons pin | Dictionary delivery |
 |---|---|---|---|
 | Android | `36b9610d648e9a201078459eae8bed1b63ba05e6` since v0.1.3-fusion.19 | Complete. | Embeds the verified v4 index from `dictionary-v2.0.0` since v0.1.3-fusion.18. |
-| Windows | `051c59475a6d74837ac454b5d6be8410da822146` since [`v0.1.1`](windows-stage6-plan.md#r64-package) | Wait for [R53 data collection](windows-stage6-plan.md#r53) to end. Target the next Windows package. | Current release [`0.4.2`](windows-stage6-plan.md#r69-package) packages the verified v4 index from `dictionary-v2.0.0`. |
+| Windows | `051c59475a6d74837ac454b5d6be8410da822146` since [`v0.1.1`](windows-stage6-plan.md#r64-package) | Not started. Follows [R75](windows-stage6-plan.md#r75) and [R76](windows-stage6-plan.md#r76). Target the next Windows package. | Current release [`0.4.2`](windows-stage6-plan.md#r69-package) packages the verified v4 index from `dictionary-v2.0.0`. |
 
 ## Completed phases
 
@@ -122,11 +122,12 @@ explicitly open/deferred items are:
 - Shared Pinyin language-model improvement, deferred by the owner on 2026-12-06. See the [sentence-conversion measurement](sentence-conversion-measurement-2026-12-06.md).
 - Run Windows Core tests on `net8.0`. This requires a one-time offline .NET 8 reference-pack cache and a test-project change. See the [coverage gap](windows-stage6-plan.md#r68-net8-coverage-gap).
 - **Windows next, in this order (owner 2026-12-14).** [R71](windows-stage6-plan.md#r71) fix A is done and released in 0.4.1; [R69](windows-stage6-plan.md#r69) (with [R74](windows-stage6-plan.md#r74)) is done and released in [0.4.2](windows-stage6-plan.md#r69-package) ([fusion-windows PR #89](https://github.com/choicky/fusion-windows/pull/89), merge `ae6e6e8`; [PR #90](https://github.com/choicky/fusion-windows/pull/90), merge `8bf4395`).
-  1. [R53](windows-stage6-plan.md#r53) measurement per the [design](windows-r53-pairing-and-soak.md#r53-measurement-design), then the comparison of (B), (C) and status quo + narrowing. The owner chooses the long-term approach after it.
+  1. [R53](windows-stage6-plan.md#r53) is closed (2026-12-24). The owner kept both timeouts and the current key rules after the [measurement](windows-r53-pairing-and-soak.md#r53-results).
+  2. R75, then R76, then adoption of the new addons pin.
 - [R72 installer default input method option](windows-stage6-plan.md#r72): requirement recorded, preselection decided, feasibility check pending. The default chooser remains unscheduled. See R76 for the cleanup exception.
 - [R73 TIP profile languages](windows-stage6-plan.md#r73) — Chinese (Simplified) only, owner decision handled by R76.
-- [R75 Windows candidate refresh and Settings gear](windows-candidate-refresh.md#candidate-refresh-design) — design and [D093](DECISIONS.md#d093) accepted 2026-12-23. Implementation deferred until a separate owner instruction after R53 data collection ends.
-- [R76 Windows input indicator and TIP registration](windows-input-indicator.md#input-indicator-design) — design and [D094](DECISIONS.md#d094) accepted 2026-12-23. Implementation deferred until a separate owner instruction after R53 data collection ends and R75 is complete.
+- [R75 Windows candidate refresh and Settings gear](windows-candidate-refresh.md#candidate-refresh-design) — design and [D093](DECISIONS.md#d093) accepted 2026-12-23. Implementation is next and needs a separate owner instruction.
+- [R76 Windows input indicator and TIP registration](windows-input-indicator.md#input-indicator-design) — design and [D094](DECISIONS.md#d094) accepted 2026-12-23. Implementation deferred until a separate owner instruction after R75 is complete.
 - [R74 transport fail-open read as an engine Forward leaves a preedit without an engine](windows-stage6-plan.md#r74): done and released in [0.4.2](windows-stage6-plan.md#r69-package) ([fusion-windows PR #89](https://github.com/choicky/fusion-windows/pull/89), merge `ae6e6e8`), resolved by [R69](windows-stage6-plan.md#r69) ([§8.7 e](windows-stage6-plan.md#r69-recovery-design)).
 - [Offline Windows Settings publish on the 7700](windows-stage6-plan.md#r70). Not scheduled. MSBuild looked for `Microsoft.Windows.SDK.BuildTools.MSIX.BeforeCommon.props` under `buildTransitive`, while the package ships it only under `build`. The original error log is unavailable.
 - Release- or feature-specific work only when authorized by a new decision or concrete regression; do not reopen closed Local, Model Manager, Voice, Toolbar, D035, Qwen/Tencent, MoQi, Dictionary Manager, or Phase 11 gates.

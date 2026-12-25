@@ -321,7 +321,7 @@ answer.
 
 ## 5. R53 measurement design
 
-> **Status:** design only (`docs/windows-r53-pairing-and-soak.md`, linked from [R53](windows-stage6-plan.md#r53) and [ROADMAP](ROADMAP.md#current-next)), updated with the owner's 2026-12-20 to 2026-12-22 decisions ([§5 j](#j-owner-decisions-2026-12-20-to-2026-12-22)). Implements no code and changes no current runtime behaviour.
+> **Status:** implemented and run; the results and the owner's choice are in [§6](#r53-results). This section is the design (linked from [R53](windows-stage6-plan.md#r53) and [ROADMAP](ROADMAP.md#current-next)), updated with the owner's 2026-12-20 to 2026-12-22 decisions ([§5 j](#j-owner-decisions-2026-12-20-to-2026-12-22)). It changes no typing behaviour.
 > **Pinned code baseline:** all `fusion-windows` source and test citations in this section refer to commit [`8bf4395344bf60f6aaf7ae86d1753dab13a98d06`](https://github.com/choicky/fusion-windows/tree/8bf4395344bf60f6aaf7ae86d1753dab13a98d06) (`v0.4.2`, current `main`).
 > **Architecture invariants ([D072](DECISIONS.md#d072--windows-boundary), [U3](windows-stage6-plan.md)):** per-key latency and pairing telemetry (both detail and summary files) live under `FUSION_TSF_DIAGNOSTICS` / `FUSION_HOST_DIAGNOSTICS` (default off), carry zero key identity or text, emit no new per-key log line, keep `tests/key_matrix` byte-identical, change neither IPC protocol nor `FusionHost` / `fcitx5` behaviour, and ship no test-only target in the installer package.
 
@@ -582,3 +582,98 @@ Collection runs in **two parts** ([§5 j](#j-owner-decisions-2026-12-20-to-2026-
 
 9. **Summary file name collision:** A summary file must never be written into an existing file and never overwrite one. If `fusion-summary-tsf-<pid>.log` (or the `FUSION_TSF_LOG`-derived name, or `fusion-summary-host-<pid>.log`) already exists when a process opens its summary stream (for example after PID reuse during a multi-day run), the process uses the first free name with a numeric suffix before `.log`: `fusion-summary-tsf-<pid>-2.log`, `-3.log`, and so on (same for the derived and Host names). Each file still starts with exactly one `PROCESS` line (TIP) and holds one process only. The suffixed names still match `fusion-summary-tsf-*.log` / `fusion-summary-host-*.log` and none of the existing globs; the Host's 20-file retention counts them. `§5 g` groups by file, not by `pid` alone, and reports suffixed files. *(Reason: keeping an existing file left a later process with no summary at all, a silent loss the summary streams exist to prevent.)*
 10. **`k_rpc` samples requests written or possibly written to the pipe:** `k_rpc` samples requests written or possibly written to the pipe: [`WriteOutcome::Written`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/ipc/pipe_client.hpp#L26-L31), `WriteOutcome::Uncertain` (bytes possibly accepted), and a post-write response timeout ([`ipc_backend.cpp#L186-L216`](https://github.com/choicky/fusion-windows/blob/8bf4395344bf60f6aaf7ae86d1753dab13a98d06/src/ipc/ipc_backend.cpp#L186-L216)) all remain `k_rpc` samples, because such a request may have reached the Host and its time is real. A provably unwritten request (link down at send, or `WriteOutcome::NotWritten`) is excluded from `k_rpc` and counted in `k_link_fail`, the link-failure counter. `k_local_only` counts only keys that needed no RPC at all ([§5 e](#e-r54-refused-bind-key-loss)).
+
+---
+
+<a id="r53-results"></a>
+
+## 6. R53 results and decision (2026-12-24)
+
+Collected on the owner's 5700X from 2026-12-22 to 2026-12-24 on `0.4.2+91fd1b7`: a targeted typing session, then daily
+use. The raw logs name the owner's applications, so they are not committed.
+
+**Completeness.** 102 summary files. None reached the 2 MiB cap or carried a collision suffix, no `window_seq` is
+missing, and the `k_total` samples equal the `KEY_PAIRING` `k` total (26,273). One Host ran for about 32 hours without a
+restart.
+
+### Pairing and outcomes
+
+| Application | `t` | `t_true` | `k` | `t_true_without_k` | `t_repeated` | `k_without_t` |
+|---|---:|---:|---:|---:|---:|---:|
+| Firefox | 13,782 | 11,196 | 11,196 | 0 | 315 | 0 |
+| Word | 9,752 | 4,421 | 5,600 | 0 | 1,338 | 1,179 |
+| WeChat | 6,160 | 4,800 | 4,800 | 0 | 450 | 0 |
+| Notepad++ | 1,373 | 1,225 | 1,225 | 0 | 9 | 0 |
+| Notepad | 0 | 0 | 1,367 | 0 | 0 | 1,367 |
+| Windows Terminal | 0 | 0 | 1,400 | 0 | 0 | 1,400 |
+| Other | 847 | 654 | 685 | 0 | 62 | 31 |
+| **All** | **31,914** | **22,296** | **26,273** | **0** | **2,174** | **3,977** |
+
+`t_true_k_fail_open`, `bind_refused`, `k_link_fail` and `async_effects` are all 0. `k_rpc` is 24,765 and `k_local_only`
+is 1,508. `t_repeated` may include auto-repeat of a held key, whose identity does not change.
+
+### Latency (ms)
+
+Percentiles are interpolated inside each bucket ([§5 g](#g-analysis-and-outputs)). P99.9 is indicative below 3,000 samples.
+
+| Application (`k_total`) | n | Mean | P50 | P95 | P99 | P99.9 | Max |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Firefox | 11,196 | 9.2 | 7.7 | 22.8 | 29.3 | 39.6 | 436.6 |
+| Word | 5,600 | 10.7 | 10.6 | 26.7 | 35.4 | 47.4 | 721.0 |
+| WeChat | 4,800 | 8.7 | 6.9 | 23.1 | 29.5 | 39.1 | 54.0 |
+| Notepad | 1,367 | 12.3 | 10.6 | 26.2 | 40.5 | indicative 96.3 | 871.2 |
+| Notepad++ | 1,225 | 9.3 | 8.4 | 21.1 | 28.7 | indicative 35.9 | 38.5 |
+| Windows Terminal | 1,400 | 0.3 | 0.2 | 0.4 | 6.0 | indicative 19.6 | 29.2 |
+
+| Series, all applications | n | Mean | P50 | P95 | P99 | P99.9 | Max |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `t` | 31,914 | 0.09 | 0.07 | 0.19 | 0.39 | 1.67 | 97.7 |
+| `k_total` | 26,273 | 9.1 | 7.9 | 23.8 | 29.9 | 45.7 | 871.2 |
+| `k_link` | 26,273 | 0.00 | <0.1 | <0.1 | <0.1 | <0.1 | 1.1 |
+| `k_rpc` | 24,765 | 5.8 | 4.6 | 18.4 | 25.4 | 35.4 | 854.5 |
+| `k_local` | 26,273 | 3.6 | 3.1 | 8.9 | 17.4 | 28.2 | 704.6 |
+| `host_invoke` | 25,601 | 5.7 | 4.4 | 18.3 | 25.2 | 37.3 | 854.3 |
+
+- **Slow keys.** Four keys took longer than 100 ms. Three waited for the Host (291, 427 and 855 ms) within about a minute
+  of its first request. The fourth spent 705 ms on the TIP side in Word's first window.
+- **Autosave.** Both learning files were written at 18:40:37 on 2026-12-24 while the Host was still running, which
+  confirms that periodic saving works. That write came after the logs were collected. The eleven Host requests of
+  50 ms or more show no 30-minute pattern.
+- **Observed, no action.** Word's `k_total` exceeded 30 ms on 2.2 % of keys on 2026-12-24, against 0.5 % the day before.
+  Firefox's mean `k_local` rose from about 3 ms to 4 ms over the same process lifetime. Neither has a known cause.
+- **Not measured.** Chrome and VS Code. The counters also cannot see a key that an application never received.
+- **Owner report.** No stutter, lost key or missing response from the afternoon of 2026-12-23 to the evening of 2026-12-24.
+
+### Decision 1: timeouts stay as they are (T1)
+
+`kLinkTimeout` stays 200 ms and `kRequestTimeout` stays 2000 ms.
+
+| Rule | Value on this data | Why not |
+|---|---|---|
+| **T1 (chosen)** | 200 / 2000 ms | Slowest link 1.1 ms, slowest request 855 ms |
+| T2 | request about 1710 ms (2 × max); 3–5 × P99.9 gives about 110–180 ms | The first changes little. The second would have cut off three real keys |
+| T3 | request 1000 or 500 ms | 1000 leaves 145 ms of headroom, 500 would have cut off one key |
+| T4 | shorter link only | No link came near the limit, so typing gains nothing |
+
+A shorter request limit does not speed up typing. It only fences a slow but healthy Host earlier.
+
+### Decision 2: keep the current key rules
+
+- **(B) is not needed now.** The keys lost while idle are fixed ([R53 and R71](windows-stage6-plan.md#r53)). What remains
+  occurs only while composing.
+- **What the data says about (B).** No claimed T went without its K in 22,296 cases, which favours it. But Notepad and
+  Windows Terminal never call T, and 21 % of Word's K calls came without one, so (B) would have to keep a second path for
+  K without T. It fails the `k_without_t == 0` test in [§5 g](#g-analysis-and-outputs).
+- **(C) is not needed either.** It would still predict the engine from outside.
+- **No further narrowing.** The owner compared Fusion with the WeChat IME on 2026-12-24 while composing `nihk`.
+  `Shift+Home` in Notepad++ committed the letters in both, and `F5` in a Firefox text field did not reload the page in
+  either. Handing these keys to the application could reload a page and lose typed text. `Insert` and the other
+  `Shift` + navigation keys were not compared.
+
+**(B) stays the long-term alternative.** Reopen it when either happens:
+
+1. a new class of lost key appears;
+2. the owner needs a Fcitx hotkey that a local rule blocks.
+
+Start then with only the keys the local rule cannot decide, as Qingjian does for digits
+([survey](windows-key-decision-survey.md)), instead of sending every key in T.
