@@ -1,7 +1,7 @@
 <a id="input-indicator-design"></a>
 # R76 · Windows input indicator and TIP registration
 
-**Design and [D094](DECISIONS.md#d094) accepted 2026-12-23.** [Stage 6](windows-stage6-plan.md#r76) remains in WP7. Implementation is deferred until a separate owner instruction after R75 is complete. No package or device result is claimed here.
+**Design and [D094](DECISIONS.md#d094) accepted 2026-12-23.** [Stage 6](windows-stage6-plan.md#r76) remains in WP7. Implementation was authorized by the owner on 2026-12-25 after R75. No package or device result is claimed here.
 
 ## Goal and owner inputs
 
@@ -108,9 +108,15 @@ The owner rejected reporting only (leaves duplicate choices), a checkbox (adds a
 
 ## Change inventory and implementation order
 
-Complete [R75](windows-candidate-refresh.md#candidate-refresh-design) first. Its regression work and presentation changes keep protocol 10. Reuse read-only appearance, contrast and DPI observation and resource-lifetime tests where applicable. The taskbar and application can have different themes. Do not share panel colours, window ownership, tray signalling or key handling. Keep the version step in R76 only.
+[R75](windows-candidate-refresh.md#candidate-refresh-design) is complete. Its regression work and presentation changes keep protocol 10. Reuse read-only appearance, contrast and DPI observation and resource-lifetime tests where applicable. The taskbar and application can have different themes. Do not share panel colours, window ownership, tray signalling or key handling. Keep the version step in R76 only.
 
-After the implementation gate, take the performance and key baseline first. Then work in this order.
+<a id="r76-delivery"></a>
+Take the performance and key baseline first. Deliver in two parts, each with its own pull request and owner trial.
+
+- **Part 1, indicator.** Items 3 and 4 below, plus the additive half of item 2: product name, brand icon, icon resources and the system-tray category with its symmetric removal. It keeps the present language registrations, removes no entry and calls no language-list API.
+- **Part 2, registration cleanup.** Item 1, then the rest of item 2. Nothing is deleted before the owner trial qualifies the availability test and the single-entry removal.
+
+Part 1 changes no user setting, so it does not depend on the proof in item 1. The items are:
 
 1. **Inventory and proof.** Extend `tools/package/host-state.ps1:150-171,198-208,414-445,452-502` with one guarded cleanup boundary. Update `tools/test/snapshot-install-state.ps1:49-65` and `tools/package/verify-wp4.ps1:118-127,1079-1103` for all languages and unknown results. Qualify availability and single-entry removal using the owner trial before enabling deletion.
 2. **Registration and package.** In `src/tsf/register.cpp:62,91,137-164,199-214` replace both visible descriptions, the loaded-layout loops and null icon. Add DLL icon resources. Coordinate install and uninstall, preserving migration order. `tools/tsf/profile.cpp:98-133` assumes the current layout for activation and fallback enumeration. Target 0804 explicitly for Fusion in the manual tool, restore the saved original and retain non-Fusion fallback. No typing-time language switch. `tools/tsf/check-state.ps1:5-18` already walks languages. Keep the registration wrappers and module proof independent of names (`tools/package/walkthrough-assertions.ps1:5-9`). No existing build or test selects Fusion by its development label. Controller references are `docs/windows-stage6-plan.md:169,220-223`, `docs/ROADMAP.md:127` and `docs/windows-daily-use.md:850-851`. WP4 descriptions (`docs/windows-stage6-wp4.md:523,713,893-896`) and dual-language package snapshots remain historical evidence.
