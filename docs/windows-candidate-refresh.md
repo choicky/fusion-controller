@@ -1,7 +1,7 @@
 <a id="candidate-refresh-design"></a>
 # R75 · Windows candidate window refresh
 
-**Design accepted 2026-12-23. Implementation deferred.** [R75](windows-stage6-plan.md#r75) requires a separate owner instruction.
+**Design accepted 2026-12-23. Implemented and accepted by the owner 2026-12-25.** [R75](windows-stage6-plan.md#r75) records the merges and the evidence. The source references below describe the code before the change.
 
 ## Goal and scope
 
