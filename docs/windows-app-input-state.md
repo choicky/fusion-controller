@@ -35,7 +35,7 @@ Both need one new fact from the TIP to the Host, so they share one protocol step
 
 - The upstream option `HalfWidthPuncAfterLetterOrNumber` switches all of it. No new option.
 - **Getting 。 after a number on Windows** (owner): `.` first gives a full stop, Backspace deletes it, and the next `.` gives 。. This follows from the rule, because Backspace is then the last key.
-- **Upstream undo.** Where the engine receives Backspace, as it can on Android, upstream already replaces a half-width `.` or `,` with the Chinese mark. `:` follows the same path.
+- **Upstream undo.** Where the engine receives Backspace, as it can on Android, upstream already replaces a half-width `.` or `,` with the Chinese mark. `:` follows the same path. On Android one Backspace after `3.` therefore gives `3。` at once. The owner tried this on 2026-12-27 and wants to keep it.
 - The rule sits in the shared module, so table input methods follow it too.
 
 ### Shared engine change (Android and Windows)
@@ -58,7 +58,7 @@ The document is not read. WindInput read the character before the caret and drop
 <a id="r81-design"></a>
 ## R81 part 1 · Input state per application
 
-The approved settings structure and user-visible rules are in the [settings design](windows-settings-ia.md#r81-中英文状态与按应用设置owner-于-2026-12-26-批准结构尚未实现). This section adds what the design had to settle.
+The approved settings structure and user-visible rules are in the [settings design](windows-settings-ia.md#input-state). This section adds what the design had to settle.
 
 ### What counts as entering an application
 
@@ -117,7 +117,7 @@ The names are expectations, not measurements. The trial confirms Windows Termina
 ### Recent applications, tray and privacy
 
 - The Host keeps a short list, in memory only, of applications in which a character was typed through Fusion. Blocked fields do not add to it. Names go to the user's settings only when the user adds an entry. The feature writes no name to any log or diagnostic. Three existing behaviours stay as they are: the opt-in process line of [R53](windows-r53-pairing-and-soak.md), the modifier names in the R52 diagnostics, and the process name in the R51 busy message shown in Settings. The recent list feeds none of them.
-- The tray offers the choice for the most recent application and saves it through the existing settings channel. An unavailable Host leaves the item disabled and never delays the menu.
+- The tray offers the choice for the most recent application and saves it through the existing settings channel. A save states the rules it started from. The Host compares them with its current rules and writes in one step, so Settings and the tray cannot overwrite each other. An unavailable Host leaves the item disabled and never delays the menu.
 
 ## Protocol
 
@@ -131,10 +131,10 @@ One step of `protocol_version`, 11 to 12, in C++ and C# together, for the entry 
 | 1 | minis | **Done 2026-12-27.** addons PR: colon and modifier rule, with tests. [fcitx5-chinese-addons PR #24](https://github.com/choicky/fcitx5-chinese-addons/pull/24), merge `06d2b11` |
 | 2 | — | Move the addons pin in [Shared engine pin set](ROADMAP.md#shared-engine-pin-set), with a status for each line. **Done 2026-12-27** |
 | 3 | 7700 | **Done 2026-12-27.** [fusion-windows PR #105](https://github.com/choicky/fusion-windows/pull/105), merge `1e869d6`: adopt the pin, protocol, R88 report, R81 Host and TIP behaviour, storage and migration |
-| 4 | 7700 | fusion-windows PR: Settings pages and tray entry |
+| 4 | 7700 | **Done 2026-12-27.** [fusion-windows PR #107](https://github.com/choicky/fusion-windows/pull/107), merge `6e7c52d`: Settings pages and tray entry |
 | 5 | 7700 | One package, together with [R89](windows-stage6-plan.md#r89) from its own PR, then the owner's trial |
 
-Android adopts the new pin in its own PR and release notes with its next release. Until then it is validated on its current pin. Step 3 is not released without step 4. D072 [§9 and §10](windows-architecture.md) state the entry exchange and key admission. The record of step 4 merges the [settings design](windows-settings-ia.md) section into its table.
+Android adopts the new pin in its own PR and release notes with its next release. Until then it is validated on its current pin. Step 3 is not released without step 4. D072 [§9 and §10](windows-architecture.md) state the entry exchange and key admission. The [settings design](windows-settings-ia.md#input-state) holds the pages of step 4.
 
 ## Acceptance
 
