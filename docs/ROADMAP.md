@@ -24,7 +24,7 @@ The first Fusion Enhanced release is published. This table records post-D068 cur
 
 ### Shared engine pin set
 
-The table sets the shared engine target. The addons pin adds [R79 emoji positions](windows-stage6-plan.md#r79) to the [R59 common words and AI phrases](windows-stage6-plan.md#r59). Both affect Android and Windows. Android has adopted both R59 and R79. Windows has adopted neither. Validate each line against its actual pins. Evidence from one line does not validate the other.
+The table sets the shared engine target. The addons pin adds [R79 emoji positions](windows-stage6-plan.md#r79) to the [R59 common words and AI phrases](windows-stage6-plan.md#r59). Both affect Android and Windows. Both lines have adopted them. Validate each line against its actual pins. Evidence from one line does not validate the other.
 
 | Component | Repository | SHA | Commit date | Source branch |
 |---|---|---|---|---|
@@ -39,7 +39,7 @@ The table sets the shared engine target. The addons pin adds [R79 emoji position
 | Line | Current addons pin (fcitx5 and LibIME match the set) | Adoption of the new addons pin | Dictionary delivery |
 |---|---|---|---|
 | Android | `20affd11d0ad38848947dfd6b709a99e87dd617d` since v0.1.3-fusion.20 | Done 2026-12-26 ([PR #34](https://github.com/choicky/fcitx5-android/pull/34), merge `01cbdea`). | Embeds the verified v4 index from `dictionary-v2.0.0` since v0.1.3-fusion.18. |
-| Windows | `051c59475a6d74837ac454b5d6be8410da822146` since [`v0.1.1`](windows-stage6-plan.md#r64-package) | Next. Brings both R59 and R79 to Windows. Target the next Windows package. | Current release [`0.4.2`](windows-stage6-plan.md#r69-package) packages the verified v4 index from `dictionary-v2.0.0`. |
+| Windows | `20affd11d0ad38848947dfd6b709a99e87dd617d` since [`v0.5.0`](windows-stage6-plan.md#r59-package) | Done 2026-12-26 ([PR #102](https://github.com/choicky/fusion-windows/pull/102)). | Current release [`0.5.0`](windows-stage6-plan.md#r59-package) packages the verified v4 index from `dictionary-v2.0.0`. |
 
 ## Completed phases
 
@@ -121,25 +121,26 @@ explicitly open/deferred items are:
 - Larger or exhaustive mixed-input corpora / cross-English-LM research, future unless a specific accepted gate reopens it.
 - Shared Pinyin language-model improvement, affects Android and Windows. On 2026-12-26 the owner approved a new measurement beside the Windows work below: a larger language model as data only, with LibIME unmodified, comparing accuracy, memory and latency with the [2026-12-06 baseline](sentence-conversion-measurement-2026-12-06.md). Adoption stays deferred until the owner decides on the results.
 - Run Windows Core tests on `net8.0`. This requires a one-time offline .NET 8 reference-pack cache and a test-project change. See the [coverage gap](windows-stage6-plan.md#r68-net8-coverage-gap).
-- **Windows next, in this order (owner 2026-12-14).** [R71](windows-stage6-plan.md#r71) fix A is done and released in 0.4.1; [R69](windows-stage6-plan.md#r69) (with [R74](windows-stage6-plan.md#r74)) is done and released in [0.4.2](windows-stage6-plan.md#r69-package) ([fusion-windows PR #89](https://github.com/choicky/fusion-windows/pull/89), merge `ae6e6e8`; [PR #90](https://github.com/choicky/fusion-windows/pull/90), merge `8bf4395`).
+- **Windows order of 2026-12-14, complete.** [R71](windows-stage6-plan.md#r71) fix A is done and released in 0.4.1; [R69](windows-stage6-plan.md#r69) (with [R74](windows-stage6-plan.md#r74)) is done and released in [0.4.2](windows-stage6-plan.md#r69-package) ([fusion-windows PR #89](https://github.com/choicky/fusion-windows/pull/89), merge `ae6e6e8`; [PR #90](https://github.com/choicky/fusion-windows/pull/90), merge `8bf4395`).
   1. [R53](windows-stage6-plan.md#r53) is closed (2026-12-24). The owner kept both timeouts and the current key rules after the [measurement](windows-r53-pairing-and-soak.md#r53-results).
-  2. R75 to R78 and R80 are done, not yet released. R79 is merged in the shared engine. Adoption of the new addons pin is next, then the next Windows package.
+  2. [R59](windows-stage6-plan.md#r59), R73 and R75 to R80 are released in Windows [0.5.0](windows-stage6-plan.md#r59-package) (2026-12-26).
 - [R72 installer default input method option](windows-stage6-plan.md#r72): requirement recorded, preselection decided, feasibility check pending. The default chooser remains unscheduled. See R76 for the cleanup exception.
 - [R73 TIP profile languages](windows-stage6-plan.md#r73) — Chinese (Simplified) only. Done with R76.
-- [R75 Windows candidate refresh and Settings gear](windows-candidate-refresh.md#candidate-refresh-design) — done 2026-12-25 ([D093](DECISIONS.md#d093)), merged and not yet released. Target the next Windows package.
-- [R76 Windows input indicator and TIP registration](windows-input-indicator.md#input-indicator-design) — design and [D094](DECISIONS.md#d094) accepted 2026-12-23. Implementation authorized by the owner 2026-12-25, in [two parts](windows-input-indicator.md#r76-delivery). Both parts done 2026-12-26, merged and not yet released.
-- [R77 colour emoji in the candidate window](windows-stage6-plan.md#r77) — owner decision 2026-12-26: colour drawing for emoji only. Done 2026-12-26, merged and not yet released.
-- [R78 tray menu language](windows-stage6-plan.md#r78) — done 2026-12-26, merged and not yet released.
-- [R79 emoji positions](windows-stage6-plan.md#r79) — owner requirement 2026-12-26. Shared engine, affects Android and Windows. Merged 2026-12-26 and in the pin set. Released on Android in v0.1.3-fusion.20. Windows adoption in progress.
-- [R80 dictionary switch feedback](windows-stage6-plan.md#r80) — done 2026-12-26, merged and not yet released.
-- [R81 default input state per application](windows-stage6-plan.md#r81) — owner requirement 2026-12-26. Windows only. Design starts after the next Windows package.
-- **Windows after the next package, in this order (owner 2026-12-26):**
+- [R75 Windows candidate refresh and Settings gear](windows-candidate-refresh.md#candidate-refresh-design) — done 2026-12-25 ([D093](DECISIONS.md#d093)), released in 0.5.0.
+- [R76 Windows input indicator and TIP registration](windows-input-indicator.md#input-indicator-design) — design and [D094](DECISIONS.md#d094) accepted 2026-12-23. Implementation authorized by the owner 2026-12-25, in [two parts](windows-input-indicator.md#r76-delivery). Both parts done 2026-12-26, released in 0.5.0.
+- [R77 colour emoji in the candidate window](windows-stage6-plan.md#r77) — owner decision 2026-12-26: colour drawing for emoji only. Done 2026-12-26, released in 0.5.0.
+- [R78 tray menu language](windows-stage6-plan.md#r78) — done 2026-12-26, released in 0.5.0.
+- [R79 emoji positions](windows-stage6-plan.md#r79) — owner requirement 2026-12-26. Shared engine, affects Android and Windows. Merged 2026-12-26 and in the pin set. Released on Android in v0.1.3-fusion.20 and on Windows in 0.5.0.
+- [R80 dictionary switch feedback](windows-stage6-plan.md#r80) — done 2026-12-26, released in 0.5.0.
+- [R81 default input state per application](windows-stage6-plan.md#r81) — owner requirement 2026-12-26. Windows only. Design is next.
+- **Windows next, in this order (owner 2026-12-26):**
   1. [R81](windows-stage6-plan.md#r81) default input state per application.
   2. [R8](windows-stage6-plan.md#r8) 32-bit applications.
   3. [R82](windows-stage6-plan.md#r82) backup and restore of personal data.
   4. [R87](windows-stage6-plan.md#r87) personal word management.
   5. Small items placed between these: [R83](windows-stage6-plan.md#r83) update notice, off by default; [R84](windows-stage6-plan.md#r84) Simplified–Traditional conversion; [R85](windows-stage6-plan.md#r85) Sogou `.scel` import.
   6. [R86](windows-stage6-plan.md#r86) caret between paired symbols.
+  - [R88](windows-stage6-plan.md#r88) punctuation that follows the preceding text: accepted, its place in this order is an open owner decision.
 - [R74 transport fail-open read as an engine Forward leaves a preedit without an engine](windows-stage6-plan.md#r74): done and released in [0.4.2](windows-stage6-plan.md#r69-package) ([fusion-windows PR #89](https://github.com/choicky/fusion-windows/pull/89), merge `ae6e6e8`), resolved by [R69](windows-stage6-plan.md#r69) ([§8.7 e](windows-stage6-plan.md#r69-recovery-design)).
 - [Offline Windows Settings publish on the 7700](windows-stage6-plan.md#r70). Not scheduled. MSBuild looked for `Microsoft.Windows.SDK.BuildTools.MSIX.BeforeCommon.props` under `buildTransitive`, while the package ships it only under `build`. The original error log is unavailable.
 - Release- or feature-specific work only when authorized by a new decision or concrete regression; do not reopen closed Local, Model Manager, Voice, Toolbar, D035, Qwen/Tencent, MoQi, Dictionary Manager, or Phase 11 gates.

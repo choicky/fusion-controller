@@ -20,7 +20,9 @@ install, and reports what happened at the end.
 | uninstall, keeping user data | **设置 → 应用 → 已安装的应用 → Fusion 输入法 → 卸载** (or `C:\Program Files\Fcitx5 Fusion\uninstall.exe`), answering 否 to the user-data question |
 | uninstall, removing user data | the same uninstaller, answering 是 — it also deletes `%APPDATA%\Fcitx5` and `%LOCALAPPDATA%\Fcitx5` |
 
-**Planned upgrade behaviour ([R76](windows-input-indicator.md#input-indicator-design), not in 0.4.2).** Look for **Fusion 输入法** under Chinese (Simplified) in Win+Space. Setup will remove Fusion's English and other legacy entries only after confirming you can use the Chinese one. It leaves the US keyboard alone. If Chinese is missing, setup keeps existing access and continues. Open Windows Settings → Time & language → Language & region (Language on Windows 10) → Add a language. Choose Chinese (Simplified, China), finish adding it, then check Win+Space and run setup again. If your default still points to English Fusion, choose Chinese Fusion explicitly in Advanced keyboard settings before retrying. Setup will not choose a default for you. Sign out and back in if old names or icons remain or an application still uses the older DLL. Uninstall will target Fusion entries in every language for the account running setup. Check any cleanup warnings.
+**Upgrade behaviour (since 0.5.0, [R76](windows-input-indicator.md#input-indicator-design)).** Look for **Fusion 输入法** under Chinese (Simplified) in Win+Space. Setup removes Fusion's English and other legacy entries only after confirming you can use the Chinese one. It leaves the US keyboard alone. If Chinese is missing, setup keeps existing access and continues. Open Windows Settings → Time & language → Language & region (Language on Windows 10) → Add a language. Choose Chinese (Simplified, China), finish adding it, then check Win+Space and run setup again. If your default still points to English Fusion, choose Chinese Fusion explicitly in Advanced keyboard settings before retrying. Setup does not choose a default for you. Sign out and back in if old names or icons remain or an application still uses the older DLL. Uninstall targets Fusion entries in every language for the account running setup. Check any cleanup warnings.
+
+**What you see since 0.5.0.** The taskbar shows 双 (Shuangpin), 拼 (Pinyin) or 英 (English). It is display only. The candidate window follows the system dark mode and accent colour, draws emoji in colour, and has a gear button that opens Settings. The tray menu is in Chinese on a Chinese system and in English on others.
 
 The wizard runs the package's own `install.ps1` / `uninstall.ps1`; the progress page shows the same phase-by-phase output
 those scripts print, and both write a transcript to `%LOCALAPPDATA%\fusion-installer\`. The progress page ends with
@@ -38,9 +40,9 @@ default reference to that file — and, as the paragraph above says, nothing on 
 entry, no registration. **The next attempt, `+3325514`, is the accepted installer build:** installing (over the
 zip-installed `0.0.0-winui3+43a832f`), Chinese input in Notepad, the "已安装的应用" entry with that version,
 uninstalling from it while keeping user data, and a reinstall that kept learning data and settings were all carried
-out and all passed. The [current installer](windows-stage6-plan.md#r69-package) is recorded in the Stage 6 plan.
+out and all passed. The [current installer](windows-stage6-plan.md#r59-package) is recorded in the Stage 6 plan.
 
-**ZIP fallback.** The 0.4.2 pre-release publishes only the installer. If you have a local package ZIP for a scripted
+**ZIP fallback.** The pre-releases publish only the installer. If you have a local package ZIP for a scripted
 install or rollback, extract it and run `install.ps1` **elevated** (`-PackageDir <extracted folder>`, default is the script's
 own folder); run `uninstall.ps1` **elevated** from the installed version directory to remove it, with `-RemoveUserData` to
 delete the user data as well, and `-VerifyOnly` to check the manifest and hashes without changing anything. Two differences
@@ -486,7 +488,8 @@ released in [0.4.2](windows-stage6-plan.md#r69-package).
 
 **What it does.** In the merged tray update (fusion-windows PR #30, `main` `504f48c`; included in current releases) a **left click**
 opens the settings window, or raises the one that is already open instead of starting a second copy; if Windows refuses to bring
-it forward the taskbar button flashes. Right-click keeps every command below, and the menu stays keyboard reachable:
+it forward the taskbar button flashes. Right-click keeps every command below, and the menu stays keyboard reachable. On a
+Chinese system (since 0.5.0) the last two read 打开日志文件夹 and 退出托盘图标:
 
 | command | effect |
 |---|---|
@@ -783,7 +786,7 @@ No daily report is required, and no feedback is needed for a day without problem
   it, and the owner kept its rules on 2026-12-24: that first answer now refuses a key when the engine has reported itself off for that
   window, and refuses the character-less keys the idle engine is measured handing back — the function row `F1`–`F24`,
   Apps, PrintScreen, Pause, ScrollLock, and the browser/volume/media block. **The owner verified this on
-  `0.0.0-winui3+4348769` on 2026-11-01** — the seven checks below — and every later build, including the [current 0.4.2 release](windows-stage6-plan.md#r69-package),
+  `0.0.0-winui3+4348769` on 2026-11-01** — the seven checks below — and every later build, including the [current 0.5.0 release](windows-stage6-plan.md#r59-package),
   carries the same behaviour plus the two Host-restart fixes and the [R71](windows-stage6-plan.md#r71) narrowing below. On a build carrying it:
   - **`F2` renames and `F5` refreshes in Explorer again**, in 双拼 and in English alike, and the letters, digits and
     punctuation you type after tapping `Shift` go into the document instead of vanishing; `F5` in Notepad and
@@ -852,7 +855,7 @@ No daily report is required, and no feedback is needed for a day without problem
   **Known behaviour:** every Shift key-down is consumed by the TSF service so the engine can see a lone press; a Shift release
   that is not admissible (because document work is outstanding) is not claimed by the TIP — it is passed to the application and
   never reaches the engine, so the lone-Shift toggle does not fire and needs a second press.
-- The 0.4.2 TIP has a development description and identifiers (R29). Only the description moves to [R76](windows-input-indicator.md#input-indicator-design). The installer is
+- The TIP still has development identifiers (R29). Its name is **Fusion 输入法** since 0.5.0 ([R76](windows-input-indicator.md#input-indicator-design)). The installer is
   **unsigned**, and signing and a distribution channel are not decided (U4).
 - Automatic Host recovery ([D092](DECISIONS.md#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7), [R69](windows-stage6-plan.md#r69), released in [0.4.2](windows-stage6-plan.md#r69-package)): an exited or alive-but-unhealthy
   Host is restarted automatically up to 3 times in 30 minutes (one balloon at the cap; exiting the tray stops automatic
