@@ -981,10 +981,11 @@ alive-but-unhealthy Host, implemented in [fusion-windows PR #89](https://github.
   Repeated for v0.4.2 on 2026-12-20; see the [0.4.2 release record](#r69-package).
 
   1. For a build implementing [R76](#r76), capture machine profiles, per-user enablement, the full ordered language list
-     and default before setup. Install or upgrade with the release EXE. For R76, verify the exact 0804 profile is enabled and
-     offered before removal of legacy Fusion entries. Confirm all non-0804 Fusion entries are gone after guarded cleanup.
-     Check no other method, order, property or default changed.
-     If unavailable, confirm existing access is retained and guidance shown. Report any residual or unknown state.
+     and default before setup. Install or upgrade with the release EXE. For R76, confirm the exact 0804 profile is registered and
+     enabled, and that no non-0804 Fusion registration or enablement remains in either store when the cleanup conditions
+     are met. When they are not met, confirm existing access is retained and guidance shown. Check that no other method,
+     order, property or default changed and that the language list is identical. A Fusion list token under another language
+     passes only if setup reported it. Record it as a new item.
      Before uninstalling, capture the before snapshot with the read-only
      [`tools/test/snapshot-install-state.ps1`](https://github.com/choicky/fusion-windows/blob/73cf8fbcdcb056b27353f88a01278d9a5cc36cfc/tools/test/snapshot-install-state.ps1). Record both the per-user TSF profile enablement and the language-list membership.
   2. Uninstall from Settings → Apps → Installed apps → Fusion 输入法. Answer **否** (keep data) to the user-data question on
@@ -992,7 +993,8 @@ alive-but-unhealthy Host, implemented in [fusion-windows PR #89](https://github.
      or sign out and back in to release a shell holder. Run the retained release version's `uninstall.ps1` elevated with
      `-Version` set to that version and the default keep-data policy. Then capture the after snapshot and confirm that
      Fusion is gone from Installed apps, the release's Program Files version directory is gone, the machine registration
-     and the current user's HKCU Fusion TIP subtree are gone, no Fusion language-list entry remains under any language,
+     and the current user's HKCU Fusion TIP subtree are gone, no exact 0804 Fusion language-list token remains (one under another
+     language passes only if the uninstaller reported it),
      Fusion is unavailable in a freshly started app, and `%APPDATA%\Fcitx5` is still present.
      [R28 cleanup behavior](windows-daily-use.md#1-install-upgrade-uninstall)
   3. Reinstall with the release EXE. Confirm from a snapshot that the effective DLL points into the release directory and
