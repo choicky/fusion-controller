@@ -24,7 +24,7 @@ The first Fusion Enhanced release is published. This table records post-D068 cur
 
 ### Shared engine pin set
 
-The table sets the shared engine target. The addons pin adds [R79 emoji positions](windows-stage6-plan.md#r79) to the [R59 common words and AI phrases](windows-stage6-plan.md#r59). Both affect Android and Windows. Android has adopted R59 and not yet R79. Windows has adopted neither. Validate each line against its actual pins. Evidence from one line does not validate the other.
+The table sets the shared engine target. The addons pin adds [R79 emoji positions](windows-stage6-plan.md#r79) to the [R59 common words and AI phrases](windows-stage6-plan.md#r59). Both affect Android and Windows. Android has adopted both R59 and R79. Windows has adopted neither. Validate each line against its actual pins. Evidence from one line does not validate the other.
 
 | Component | Repository | SHA | Commit date | Source branch |
 |---|---|---|---|---|
@@ -130,7 +130,7 @@ explicitly open/deferred items are:
 - [R76 Windows input indicator and TIP registration](windows-input-indicator.md#input-indicator-design) — design and [D094](DECISIONS.md#d094) accepted 2026-12-23. Implementation authorized by the owner 2026-12-25, in [two parts](windows-input-indicator.md#r76-delivery). Both parts done 2026-12-26, merged and not yet released.
 - [R77 colour emoji in the candidate window](windows-stage6-plan.md#r77) — owner decision 2026-12-26: colour drawing for emoji only. Done 2026-12-26, merged and not yet released.
 - [R78 tray menu language](windows-stage6-plan.md#r78) — done 2026-12-26, merged and not yet released.
-- [R79 emoji positions](windows-stage6-plan.md#r79) — owner requirement 2026-12-26. Shared engine, affects Android and Windows. Merged 2026-12-26 and in the pin set. Each line adopts it separately.
+- [R79 emoji positions](windows-stage6-plan.md#r79) — owner requirement 2026-12-26. Shared engine, affects Android and Windows. Merged 2026-12-26 and in the pin set. Released on Android in v0.1.3-fusion.20. Windows adoption in progress.
 - [R80 dictionary switch feedback](windows-stage6-plan.md#r80) — done 2026-12-26, merged and not yet released.
 - [R81 default input state per application](windows-stage6-plan.md#r81) — owner requirement 2026-12-26. Windows only. Design starts after the next Windows package.
 - [R74 transport fail-open read as an engine Forward leaves a preedit without an engine](windows-stage6-plan.md#r74): done and released in [0.4.2](windows-stage6-plan.md#r69-package) ([fusion-windows PR #89](https://github.com/choicky/fusion-windows/pull/89), merge `ae6e6e8`), resolved by [R69](windows-stage6-plan.md#r69) ([§8.7 e](windows-stage6-plan.md#r69-recovery-design)).
