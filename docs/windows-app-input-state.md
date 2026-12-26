@@ -35,7 +35,7 @@ Both need one new fact from the TIP to the Host, so they share one protocol step
 
 - The upstream option `HalfWidthPuncAfterLetterOrNumber` switches all of it. No new option.
 - **Getting 。 after a number on Windows** (owner): `.` first gives a full stop, Backspace deletes it, and the next `.` gives 。. This follows from the rule, because Backspace is then the last key.
-- **Upstream undo.** Where the engine receives Backspace, as it can on Android, upstream already replaces a half-width `.` or `,` with the Chinese mark. `:` follows the same path.
+- **Upstream undo.** Where the engine receives Backspace, as it can on Android, upstream already replaces a half-width `.` or `,` with the Chinese mark. `:` follows the same path. On Android one Backspace after `3.` therefore gives `3。` at once. The owner tried this on 2026-12-27 and wants to keep it.
 - The rule sits in the shared module, so table input methods follow it too.
 
 ### Shared engine change (Android and Windows)

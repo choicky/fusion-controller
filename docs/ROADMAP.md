@@ -38,7 +38,7 @@ The table sets the shared engine target. The addons pin adds the shared part of 
 
 | Line | Current addons pin (fcitx5 and LibIME match the set) | Adoption of the new addons pin | Dictionary delivery |
 |---|---|---|---|
-| Android | `20affd11d0ad38848947dfd6b709a99e87dd617d` since v0.1.3-fusion.20 | Merged into `fusion` 2026-12-27 ([Android PR #35](https://github.com/choicky/fcitx5-android/pull/35), merge `d749eac`), not released. Owner device check and the next Android release are pending. | Embeds the verified v4 index from `dictionary-v2.0.0` since v0.1.3-fusion.18. |
+| Android | `20affd11d0ad38848947dfd6b709a99e87dd617d` since v0.1.3-fusion.20 | Merged into `fusion` 2026-12-27 ([Android PR #35](https://github.com/choicky/fcitx5-android/pull/35), merge `d749eac`), not released. The owner accepted a test build on his phone on 2026-12-27. The next Android release is pending. | Embeds the verified v4 index from `dictionary-v2.0.0` since v0.1.3-fusion.18. |
 | Windows | `20affd11d0ad38848947dfd6b709a99e87dd617d` since [`v0.5.0`](windows-stage6-plan.md#r59-package) | Merged into `main` 2026-12-27 ([fusion-windows PR #105](https://github.com/choicky/fusion-windows/pull/105), merge `1e869d6`), not released. Target the next Windows package. | Current release [`0.5.0`](windows-stage6-plan.md#r59-package) packages the verified v4 index from `dictionary-v2.0.0`. |
 
 ## Completed phases
