@@ -131,7 +131,7 @@ One step of `protocol_version`, 11 to 12, in C++ and C# together, for the entry 
 | 2 | — | Move the addons pin in [Shared engine pin set](ROADMAP.md#shared-engine-pin-set), with a status for each line. **Done 2026-12-27** |
 | 3 | 7700 | fusion-windows PR: adopt the pin, protocol, R88 report, R81 Host and TIP behaviour, storage and migration |
 | 4 | 7700 | fusion-windows PR: Settings pages and tray entry |
-| 5 | 7700 | One package, then the owner's trial |
+| 5 | 7700 | One package, together with [R89](windows-stage6-plan.md#r89) from its own PR, then the owner's trial |
 
 Android adopts the new pin in its own PR and release notes with its next release. Until then it is validated on its current pin. Step 3 is not released without step 4. The controller record of step 3 revises D072 §9 and §10 in place for the entry exchange, and the record of step 4 merges the [settings design](windows-settings-ia.md) section into its table.
 
