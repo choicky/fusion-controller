@@ -489,7 +489,7 @@ released in [0.4.2](windows-stage6-plan.md#r69-package).
 **What it does.** In the merged tray update (fusion-windows PR #30, `main` `504f48c`; included in current releases) a **left click**
 opens the settings window, or raises the one that is already open instead of starting a second copy; if Windows refuses to bring
 it forward the taskbar button flashes. Right-click keeps every command below, and the menu stays keyboard reachable. On a
-Chinese system (since 0.5.0) the last two read 打开日志文件夹 and 退出托盘图标:
+Chinese system (since 0.5.0) the menu reads 设置, 重启输入法后台, 打开日志文件夹 and 退出托盘图标:
 
 | command | effect |
 |---|---|
