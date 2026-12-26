@@ -11,7 +11,7 @@ not current authority.
 
 - **Punctuation:** [D051](#d051--paired-punctuation) records the paused experiment and its surviving requirements boundary. [D061 / D066](#d061--d066--punctuation-and-rc-supersession) records the reversal of the first-release pin decision.
 - **Windows architecture:** [D072](#d072--windows-boundary) establishes the architecture authority. [D082](#d082--advanced-windows-native-architecture--faithful-fcitx5-port) scopes the semantic-authority change. [D083](#d083--stage-4-closure-and-onpopcontext-scope) scopes the popped-context lifecycle change.
-- **Windows settings:** [D085](#d085--windows-next-work-after-the-minimal-tray-official-settings-ui-then-the-exe-installer-partial-supersession-of-u1s-selection-method-and-of-the-broad-settings-ui-exclusion) governs order, installer form and user data. [D086](#d086--scoped-windows-settings-executable-licence-and-upstream-integration) governs the upstream-derived executable's licence. [D087](#d087--windows-settings-ui-fusion-owned-c--winui-3-presentation-supersedes-d085s-presentation-clause-only) governs presentation. [D088](#d088--windows-candidate-presentation-configuration-narrow-supersession-of-d085d087s-no-additional-configuration-store-for-presentation-only) governs the candidate-layout storage exception. [D093](#d093) covers candidate appearance and the Settings gear. [D094](#d094) governs the input indicator and TIP registration cleanup. [D095](#d095) is the licensing authority for the Fusion-owned Windows code. [D096](#d096) permits the configuration and tray entry for the input state per application.
+- **Windows settings:** [D085](#d085--windows-next-work-after-the-minimal-tray-official-settings-ui-then-the-exe-installer-partial-supersession-of-u1s-selection-method-and-of-the-broad-settings-ui-exclusion) governs order, installer form and user data. [D086](#d086--scoped-windows-settings-executable-licence-and-upstream-integration) governs the upstream-derived executable's licence. [D087](#d087--windows-settings-ui-fusion-owned-c--winui-3-presentation-supersedes-d085s-presentation-clause-only) governs presentation. [D088](#d088--windows-candidate-presentation-configuration-narrow-supersession-of-d085d087s-no-additional-configuration-store-for-presentation-only) governs the candidate-layout storage exception. [D093](#d093) covers candidate appearance and the Settings gear. [D094](#d094) governs the input indicator and TIP registration cleanup. [D095](#d095) is the licensing authority for the Fusion-owned Windows code. [D096](#d096) permits the configuration and tray entry for the input state per application. [D097](#d097) covers personal data backup and restore.
 - **Windows Host recovery:** [D084](#d084--windows-stage-6-wp7-daily-use-acceptance-u6-open-on-new-window-u7-presentation) decides the U7 presentation. [D092](#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) replaces its no-automatic-restart and no-hang-detection exclusion and is the only automatic Host restarter.
 
 ## D001–D021 — project and initial architecture
@@ -1029,6 +1029,21 @@ opt-in process line of [R53](windows-stage6-plan.md#r53).
 
 **Status.** Accepted (2026-12-26). See the [design](windows-app-input-state.md#r81-design). Implementation status is in
 the R81 row.
+
+<a id="d097"></a>
+## D097 — Windows personal data backup and restore
+
+Accepted by the owner on 2026-12-27. Windows only.
+
+**The decision.** Settings may save the user's settings, learned words and phrases to one local file and restore them from
+it. A restore replaces the selected data and does not merge it. The present state is saved first. The file has no
+password. Dictionaries, including imported ones, are listed by name and not copied.
+
+**Narrow exception.** The Host stays the only writer of these files while it runs. For a restore only, Settings may
+replace the listed files while the Host is stopped in order. [D085](#d085--windows-next-work-after-the-minimal-tray-official-settings-ui-then-the-exe-installer-partial-supersession-of-u1s-selection-method-and-of-the-broad-settings-ui-exclusion) continues to govern formats and paths.
+
+**Status.** Accepted (2026-12-27). See the [design](windows-personal-data-backup.md). Implementation status is in the
+[R82](windows-stage6-plan.md#r82) row.
 
 ## Current authority rule
 
