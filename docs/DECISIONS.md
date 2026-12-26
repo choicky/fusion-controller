@@ -981,6 +981,23 @@ recovery stand. The protocol step belongs to the indicator alone. D093's candida
 **Status.** Accepted (2026-12-23). See the [R76 design](windows-input-indicator.md#input-indicator-design)
 for migration and verification and [Stage 6](windows-stage6-plan.md#r76) for implementation status.
 
+<a id="d095"></a>
+## D095 — LGPL-2.1-or-later for the Fusion-owned Windows code
+
+Decided by the owner on 2026-12-26. The code owned by `choicky/fusion-windows`, including the settings client,
+is licensed under **LGPL-2.1-or-later**. This ends the "no repository-wide licence" state recorded in D086 and D087
+for that repository. It selects no licence for this repository or for the forks.
+
+**Reasons.** It matches Fcitx5, LibIME and the addons fork, so code can move between them. The input method component
+is loaded into closed-source applications, and the settings client uses the Windows App SDK, where the GPL would need
+an additional permission. Changes to the Fusion code still have to be shared. MIT, Apache-2.0, MPL-2.0 and GPL-3.0
+were considered.
+
+**Boundaries.** Third-party components and data keep their own terms, including the GPL-3.0-only English data. D086's
+authorization for the retired Qt client is history. Signing and the distribution channel (U4) stay open.
+
+**Status.** Accepted (2026-12-26). It applies from the first release after 0.5.0.
+
 ## Current authority rule
 
 For current post-release product state, use the compact current-state/current-
