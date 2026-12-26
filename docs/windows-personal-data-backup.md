@@ -16,7 +16,7 @@ Evidence: static review of fusion-windows `6e7c52d`, and the agent's Linux measu
 
 **1. What the user sees.** Settings gets “备份与恢复” on the 关于 page, with two actions.
 - **备份:** choose a location, get one file such as `Fusion备份-2026-12-27.zip`.
-- **恢复:** choose a file, see its date, its Fusion version and its contents with counts, choose *设置*, *学过的词和短语* or both, confirm. The current state is saved first, automatically.
+- **恢复:** choose a file, see its date, its Fusion version and its contents, choose *设置*, *学过的词和短语* or both, confirm. The current state is saved first, automatically.
 
 **2. Contents, by an explicit list.** A file that is not on the list is neither saved nor restored.
 
@@ -24,17 +24,17 @@ Evidence: static review of fusion-windows `6e7c52d`, and the agent's Linux measu
 |---|---|
 | 设置 | Fcitx global options, input method list, pinyin, punctuation options, candidate window, state per application |
 | 学过的词和短语 | the three learned files as one set, custom phrases, quick phrases with their on/off state, punctuation table |
-| Dictionaries | name, version and on/off state only. Settings lists the missing ones after a restore |
+| Dictionaries | name, on/off state, and the version where the file proves it. Nothing else. Settings lists the missing ones after a restore |
 
 Logs, diagnostics, downloads, caches and the Settings backups are left out. So are dictionary files, including those the user imported from a file (owner). Their names are listed, so the user knows what to import again.
 
-**3. The Host is stopped for both actions.** Settings uses the present orderly stop, restart marker and logon task ([D092](DECISIONS.md)). Chinese input is unavailable for a few seconds. The files are then complete and consistent, and nobody else writes them. No new protocol message and no engine change is needed. The alternative, saving and swapping files under a running engine, needs both and is harder to undo. The action is refused while a word is being typed, with the existing busy message. If the orderly stop fails, nothing is touched. The Host is never force-stopped for a backup or a restore.
+**3. The Host is stopped for both actions.** Settings uses the present orderly stop, restart marker and logon task ([D092](DECISIONS.md)). Chinese input is unavailable for a few seconds. The files are then complete and consistent, and nobody else writes them. No new protocol message and no engine change is needed. The alternative, saving and swapping files under a running engine, needs both and is harder to undo. Unfinished input that is not committed yet is lost, as with the present restart from the tray, and the confirmation says so. Preventing that would need a new Host operation, which this rare action does not justify. If the orderly stop fails, nothing is touched. The Host is never force-stopped for a backup or a restore.
 
 **4. The file.** A ZIP with one description file: format version, Fusion version, date, and for each entry its path from the list, size and SHA-256. No user name, computer name or absolute path. It has no password (owner), because it stays local and a forgotten password would make it useless. The page says that it contains personal words and the names of applications with their own setting, and stays on the PC unless the user moves it.
 
-**5. Checks before anything changes.** Known format version, only listed entries, no path that leaves the data folder, limits on size and count, matching sizes and digests, and a file format version that this Fusion can read. A backup from a newer Fusion is refused with a clear message. A failure changes nothing.
+**5. Checks before anything changes.** Known format version, only listed entries, no path that leaves the data folder, limits on size and count, matching sizes and digests, and a file format version that this Fusion can read. Text files must be valid UTF-8. The contents are not parsed a second time in Settings: the digest shows that a file is what was backed up, and the engine stays the judge of what it means. A backup from a newer Fusion is refused with a clear message. A failure changes nothing.
 
-**6. Restore replaces, it does not merge (owner).** The selected groups are replaced as a whole. Before that, the current state is written as a normal backup under `%LOCALAPPDATA%\fusion-settings\backups\`, and the last three are kept. The new files are prepared beside the old ones and swapped by renaming. If a step or the Host start afterwards fails, the old files return. An interrupted restore is detected when Settings opens, which offers to undo it.
+**6. Restore replaces, it does not merge (owner).** The selected groups are replaced as a whole. Before that, the current state is written as a normal backup under `%LOCALAPPDATA%\fusion-settings\backups\`, and the last three are kept. The new files are prepared beside the old ones and swapped by renaming. If a step or the Host start afterwards fails, the old files return. This waits until the Host is known to be stopped. Until then the old files and the undo record are kept, and Settings says so. An interrupted restore is detected when Settings opens, which offers to undo it.
 
 **7. Other lines.** The format is not promised for Android. Whether learned words can move between Windows and Android is measured separately on real devices. The learned files keep their upstream format, so that remains possible.
 
