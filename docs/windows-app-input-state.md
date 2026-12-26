@@ -115,7 +115,7 @@ The names are expectations, not measurements. The trial confirms Windows Termina
 
 ### Recent applications, tray and privacy
 
-- The Host keeps a short list, in memory only, of applications in which a character was typed through Fusion. Blocked fields do not add to it. Names go to the user's settings only when the user adds an entry. No name appears in any log.
+- The Host keeps a short list, in memory only, of applications in which a character was typed through Fusion. Blocked fields do not add to it. Names go to the user's settings only when the user adds an entry. The feature writes no name to any log or diagnostic. Three existing behaviours stay as they are: the opt-in process line of [R53](windows-r53-pairing-and-soak.md), the modifier names in the R52 diagnostics, and the process name in the R51 busy message shown in Settings. The recent list feeds none of them.
 - The tray offers the choice for the most recent application and saves it through the existing settings channel. An unavailable Host leaves the item disabled and never delays the menu.
 
 ## Protocol
@@ -151,7 +151,7 @@ Android adopts the new pin in its own PR and release notes with its next release
 - Host absent, hung or restarted during an entry
 - migration from a missing, `False` and `True` value, a failed write, and a second start
 - a malformed configuration, and *Restore default*
-- no application name in logs
+- no application name or R88 fact added to any log or diagnostic
 
 **Owner trial.** Terminal in English and Word in Chinese, switching by click, Alt+Tab and taskbar. The Find box in Word after a manual switch. Fast typing directly after a switch. 10:30, 3.14 and 一共 3。 in Notepad, Word, WeChat and a browser.
 
