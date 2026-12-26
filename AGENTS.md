@@ -178,8 +178,13 @@ rewritten.
 - 对已批准且范围明确的工作，agent 应自主完成逻辑批次：源码/文档与完整 diff review、适用验证、必要修复、commit、push 及 CI/status 检查；不因 commit 或 push 另行请求许可。
 - 设计差异按「事实来源与设计核对」处理，只有实质冲突要求停工报告。其他独立停止条件仍包括扩大范围、破坏性或高风险操作、凭据/秘密/签名/支付问题、未解决回归及需用户决定的架构选择。
 - 本地 commit 不视为交付完成（push 可用时）；不得未经明确授权 merge 任何仓库的 canonical 产品主干（见 `docs/branch-policy.md`）。
-- 需要签名产物时按 D063 执行：所有者本地签名路线与 CI fallback 都是受支持路线。本地路线的已发布版本由所有者以 D058 身份构建并签名，再从已记录 SHA-256 的同一产物晋升，不经 CI 重建（当前发布状态见 `docs/ROADMAP.md`）。普通 agent 会话无法安全访问本地发布凭证时，记录
-  `LOCAL_SIGNING = UNAVAILABLE_IN_CURRENT_SESSION`（正常、受支持状态）。使用 CI fallback 时，在
+- 需要签名产物时按 D063 执行：所有者本地签名路线与 CI fallback 都是受支持路线。本地路线的已发布版本由所有者或其授权的 agent 以 D058 身份构建并签名，再从已记录 SHA-256 的同一产物晋升，不经 CI 重建（当前发布状态见 `docs/ROADMAP.md`）。
+  D058 发布密钥在 minis 上：密钥库 `~/.signing/fusion-enhanced-release.p12`，口令在同目录配套的 `.pwd` 文件，
+  别名 `fusion-enhanced-release`。只有所有者在当次任务中明确授权某一次构建时，agent 才可使用。
+  用 `SIGN_KEY_FILE` 和 `SIGN_KEY_ALIAS` 传入密钥库路径和别名；`SIGN_KEY_PWD` 没有对应的文件设置，
+  须关闭 shell 跟踪后从口令文件读入该次 Gradle 进程的环境，并使用 `--no-daemon`，不加 `--info` 或 `--debug`。
+  未获授权、不在 minis 上或文件缺失时，记录
+  `LOCAL_SIGNING = UNAVAILABLE_IN_CURRENT_SESSION`（正常、受支持状态）并报告，不得到别处搜索。使用 CI fallback 时，在
   `choicky/fcitx5-android` 的 `fusion` 分支手动运行 `.github/workflows/release-apk.yml`，
   `tag` 填已存在的发布标签，`draft` 保持 `true`。构建提交取自该标签，标签中的 addons gitlink 必须与
   工作流的 `ADDON_COMMIT` 一致。记录 APK 的 SHA-256，用同一份 APK 完成设备验收并从草稿晋升。
