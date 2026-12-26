@@ -24,7 +24,7 @@ The first Fusion Enhanced release is published. This table records post-D068 cur
 
 ### Shared engine pin set
 
-The table sets the shared engine target. The addons pin adds the shared part of [R88 punctuation after a number](windows-stage6-plan.md#r88) to [R79 emoji positions](windows-stage6-plan.md#r79) and [R59 common words and AI phrases](windows-stage6-plan.md#r59). All three affect Android and Windows. Both lines have adopted R59 and R79, and neither has adopted R88 yet. Validate each line against its actual pins. Evidence from one line does not validate the other.
+The table sets the shared engine target. The addons pin adds the shared part of [R88 punctuation after a number](windows-stage6-plan.md#r88) to [R79 emoji positions](windows-stage6-plan.md#r79) and [R59 common words and AI phrases](windows-stage6-plan.md#r59). All three affect Android and Windows. Both lines have adopted R59 and R79, and neither has released R88 yet. Validate each line against its actual pins. Evidence from one line does not validate the other.
 
 | Component | Repository | SHA | Commit date | Source branch |
 |---|---|---|---|---|
@@ -38,7 +38,7 @@ The table sets the shared engine target. The addons pin adds the shared part of 
 
 | Line | Current addons pin (fcitx5 and LibIME match the set) | Adoption of the new addons pin | Dictionary delivery |
 |---|---|---|---|
-| Android | `20affd11d0ad38848947dfd6b709a99e87dd617d` since v0.1.3-fusion.20 | Not started. The pin moved on 2026-12-27 for R88. Target the next Android release. | Embeds the verified v4 index from `dictionary-v2.0.0` since v0.1.3-fusion.18. |
+| Android | `20affd11d0ad38848947dfd6b709a99e87dd617d` since v0.1.3-fusion.20 | Merged into `fusion` 2026-12-27 ([Android PR #35](https://github.com/choicky/fcitx5-android/pull/35), merge `d749eac`), not released. Owner device check and the next Android release are pending. | Embeds the verified v4 index from `dictionary-v2.0.0` since v0.1.3-fusion.18. |
 | Windows | `20affd11d0ad38848947dfd6b709a99e87dd617d` since [`v0.5.0`](windows-stage6-plan.md#r59-package) | Not started. Adopted with [R81 and R88](windows-app-input-state.md#r81-r88-delivery), step 3. Target the next Windows package. | Current release [`0.5.0`](windows-stage6-plan.md#r59-package) packages the verified v4 index from `dictionary-v2.0.0`. |
 
 ## Completed phases
