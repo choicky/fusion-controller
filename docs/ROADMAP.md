@@ -39,7 +39,7 @@ The table sets the shared engine target. The addons pin adds the shared part of 
 | Line | Current addons pin (fcitx5 and LibIME match the set) | Adoption of the new addons pin | Dictionary delivery |
 |---|---|---|---|
 | Android | `20affd11d0ad38848947dfd6b709a99e87dd617d` since v0.1.3-fusion.20 | Merged into `fusion` 2026-12-27 ([Android PR #35](https://github.com/choicky/fcitx5-android/pull/35), merge `d749eac`), not released. Owner device check and the next Android release are pending. | Embeds the verified v4 index from `dictionary-v2.0.0` since v0.1.3-fusion.18. |
-| Windows | `20affd11d0ad38848947dfd6b709a99e87dd617d` since [`v0.5.0`](windows-stage6-plan.md#r59-package) | Not started. Adopted with [R81 and R88](windows-app-input-state.md#r81-r88-delivery), step 3. Target the next Windows package. | Current release [`0.5.0`](windows-stage6-plan.md#r59-package) packages the verified v4 index from `dictionary-v2.0.0`. |
+| Windows | `20affd11d0ad38848947dfd6b709a99e87dd617d` since [`v0.5.0`](windows-stage6-plan.md#r59-package) | In review with [R88](windows-stage6-plan.md#r88). Target the next Windows package. | Current release [`0.5.0`](windows-stage6-plan.md#r59-package) packages the verified v4 index from `dictionary-v2.0.0`. |
 
 ## Completed phases
 
@@ -132,9 +132,9 @@ explicitly open/deferred items are:
 - [R78 tray menu language](windows-stage6-plan.md#r78) — done 2026-12-26, released in 0.5.0.
 - [R79 emoji positions](windows-stage6-plan.md#r79) — owner requirement 2026-12-26. Shared engine, affects Android and Windows. Merged 2026-12-26 and in the pin set. Released on Android in v0.1.3-fusion.20 and on Windows in 0.5.0.
 - [R80 dictionary switch feedback](windows-stage6-plan.md#r80) — done 2026-12-26, released in 0.5.0.
-- [R81 default input state per application](windows-stage6-plan.md#r81) — [design](windows-app-input-state.md#r81-design) and [D096](DECISIONS.md#d096) accepted 2026-12-26. Windows only. Implementation not started.
+- [R81 default input state per application](windows-stage6-plan.md#r81) — [design](windows-app-input-state.md#r81-design) and [D096](DECISIONS.md#d096) accepted 2026-12-26. Windows only. In progress, status in its row.
 - **Windows next, in this order (owner 2026-12-26):**
-  1. [R81](windows-stage6-plan.md#r81) default input state per application, together with [R88](windows-stage6-plan.md#r88) punctuation after a number. [Design and steps](windows-app-input-state.md#r81-r88-delivery). The shared engine part of R88 affects Android and Windows. It is merged (2026-12-27) and in the pin set. The Windows work is next. The same package includes [R89](windows-stage6-plan.md#r89), normal priority for FusionHost.
+  1. [R81](windows-stage6-plan.md#r81) default input state per application, together with [R88](windows-stage6-plan.md#r88) punctuation after a number. [Design and steps](windows-app-input-state.md#r81-r88-delivery). The shared engine part of R88 affects Android and Windows. It is merged (2026-12-27) and in the pin set. The rows hold the status of the Windows work. The same package includes [R89](windows-stage6-plan.md#r89), normal priority for FusionHost.
   2. [R8](windows-stage6-plan.md#r8) 32-bit applications.
   3. [R82](windows-stage6-plan.md#r82) backup and restore of personal data.
   4. [R87](windows-stage6-plan.md#r87) personal word management.

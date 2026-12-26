@@ -1,7 +1,7 @@
 <a id="app-input-state-design"></a>
 # R81 and R88 · Input state per application, punctuation after a number
 
-**Design and [D096](DECISIONS.md#d096) accepted by the owner 2026-12-26.** Steps 1 and 2 of the [delivery](#r81-r88-delivery) are done. No Windows code has been written. The [R81](windows-stage6-plan.md#r81) and [R88](windows-stage6-plan.md#r88) rows track status. This document is the design authority for R81 part 1 and for R88. R81 part 2 gets its own design.
+**Design and [D096](DECISIONS.md#d096) accepted by the owner 2026-12-26.** The [R81](windows-stage6-plan.md#r81) and [R88](windows-stage6-plan.md#r88) rows hold the current status. This document is the design authority for R81 part 1 and for R88. R81 part 2 gets its own design.
 
 Evidence: static review of fusion-windows `1dae0e8`, fcitx5 `a7f2528` and addons `20affd1`. Nothing here has run on Windows. The punctuation findings marked *run* were reproduced on Linux on 2026-12-26 with Ubuntu's fcitx5 5.1.7 and chinese-addons 5.1.3, not with the pinned revisions.
 
