@@ -25,12 +25,12 @@ Evidence: the agent's feasibility report of 2026-12-27 ([fusion-controller #179]
 - Order at install: x86 class, then x64. The installer checks both classes and any per-user class in either view. A failure stops the install at a named step, as today. A repeated install repairs a partial one.
 
 **4. Upgrade.** This is the main risk.
-- `Get-FusionLoadedModuleInventory` uses `Process.Modules` in 64-bit Windows PowerShell. That call is expected not to list the 32-bit modules of a 32-bit process, because 32-bit modules must be [asked for explicitly](https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-enumprocessmodulesex). An old folder used only by a 32-bit application would then look free, and its removal would delete part of it.
+- `Get-FusionLoadedModuleInventory` uses `Process.Modules` in 64-bit Windows PowerShell. That call does not list the 32-bit modules of a 32-bit process, as a test process confirmed in step 2. They must be [asked for explicitly](https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-enumprocessmodulesex). An old folder used only by a 32-bit application would look free, and its removal would delete part of it.
 - So the check asks for modules of both types. Before a folder is removed, the installer also confirms that both of its TIP DLLs can be opened for writing. A DLL in use refuses this, whoever holds it. If one refuses, nothing in the folder is removed.
 - The notice about applications that still use an older version covers both types and lists an application once.
 - Applications already running need one restart, as today.
 
-**5. Uninstall.** Remove the x86 class, then the present x64 path. Only registrations that point into the Fusion folder are removed. A per-user class is reported and left alone, in both views. The question about user data stays one question.
+**5. Uninstall.** Remove the x86 class, then the present x64 path. Only registrations that point into the Fusion folder are removed. A per-user class is reported and left alone, in both views. A part that cannot be removed is reported by name and does not stop the rest, and a second run completes it. The question about user data stays one question.
 
 **6. Diagnostics.** The status output shows both classes. Log lines name the process type. No new content is recorded.
 
@@ -45,7 +45,7 @@ Applications run as administrator and sandboxed applications are measured in the
 | Step | Machine | Content |
 |---|---|---|
 | 1 | 7700 | **Done 2026-12-27.** [fusion-windows PR #108](https://github.com/choicky/fusion-windows/pull/108), merge `7dd2b39`: build split, x86 TIP, registration ownership, both-type tests on protocol 12 |
-| 2 | 7700 | fusion-windows PR: package, installer, uninstaller, holder check, diagnostics |
+| 2 | 7700 | **Done 2026-12-27.** [fusion-windows PR #109](https://github.com/choicky/fusion-windows/pull/109), merge `287ae08`: package, installer, uninstaller, holder check, diagnostics |
 | 3 | 7700 | One package, then the owner's trial |
 
 Step 1 alone changes nothing for users, because the package does not contain the x86 DLL yet.
