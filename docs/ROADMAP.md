@@ -132,6 +132,7 @@ explicitly open/deferred items are:
 - [R78 tray menu language](windows-stage6-plan.md#r78) — done 2026-12-26, merged and not yet released.
 - [R79 emoji positions](windows-stage6-plan.md#r79) — owner requirement 2026-12-26. Shared engine, affects Android and Windows. Merged 2026-12-26 and in the pin set. Each line adopts it separately.
 - [R80 dictionary switch feedback](windows-stage6-plan.md#r80) — done 2026-12-26, merged and not yet released.
+- [R81 default input state per application](windows-stage6-plan.md#r81) — owner requirement 2026-12-26. Windows only. Design starts after the next Windows package.
 - [R74 transport fail-open read as an engine Forward leaves a preedit without an engine](windows-stage6-plan.md#r74): done and released in [0.4.2](windows-stage6-plan.md#r69-package) ([fusion-windows PR #89](https://github.com/choicky/fusion-windows/pull/89), merge `ae6e6e8`), resolved by [R69](windows-stage6-plan.md#r69) ([§8.7 e](windows-stage6-plan.md#r69-recovery-design)).
 - [Offline Windows Settings publish on the 7700](windows-stage6-plan.md#r70). Not scheduled. MSBuild looked for `Microsoft.Windows.SDK.BuildTools.MSIX.BeforeCommon.props` under `buildTransitive`, while the package ships it only under `build`. The original error log is unavailable.
 - Release- or feature-specific work only when authorized by a new decision or concrete regression; do not reopen closed Local, Model Manager, Voice, Toolbar, D035, Qwen/Tencent, MoQi, Dictionary Manager, or Phase 11 gates.
