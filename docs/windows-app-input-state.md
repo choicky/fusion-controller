@@ -77,6 +77,7 @@ The approved settings structure and user-visible rules are in the [settings desi
 6. The page offers two values for `resetStateWhenFocusIn`: keep (`No`) and restore the default (`Program`). A stored `All` behaves as `Program`, because Windows judges entry by application. It is not rewritten unless the user changes the option.
 7. Unfinished input is never changed. That entry is used up and is not retried.
 8. An entry changes the Chinese or English state and nothing else. It commits no text, and an open quotation mark still gets its closing mark.
+9. **The configured temporary switch key, Shift by default, returns to Chinese from every English state that Fusion sets:** an entry, `ActiveByDefault`, and a state shared from another context. Upstream alone does not allow this. [`canAltTrigger`](https://github.com/fcitx/fcitx5/blob/a7f2528773ebfec98a20c49b6eea2333110b1c88/src/lib/fcitx/instance.cpp#L2255-L2265) lets the key activate a context only when the last switch there was made with that key. On Windows, Ctrl combinations never reach Fcitx, so Shift is the only way back. Fcitx still decides which key it is, through its public interfaces, without a second key matcher or an upstream change. Making the way back available commits nothing, shows nothing and keeps an open quotation mark.
 
 Fcitx remains the owner of the active state and of the three global options. The Host decides at entry and applies the result through public Fcitx interfaces. Focus still ends no composition and advances no epoch ([D072 §9](windows-architecture.md)).
 
@@ -148,6 +149,7 @@ Android adopts the new pin in its own PR and release notes with its next release
 - entry with several focus events, and shell windows between two visits to a terminal
 - the first character in an English context, in all three callback patterns, and with a key arriving before the exchange
 - a manual switch in a listed application while the state is shared by all applications
+- Shift back to Chinese, to English and back again, after an entry, a default English window and a shared state, with a changed and an empty switch key setting
 - Host absent, hung or restarted during an entry
 - migration from a missing, `False` and `True` value, a failed write, and a second start
 - a malformed configuration, and *Restore default*
