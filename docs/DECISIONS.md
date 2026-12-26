@@ -245,6 +245,9 @@ fingerprint is `A5:15:B7:4A:C4:C3:84:51:54:E1:7C:AD:D1:3D:02:75:BE:70:01:DD:CF:2
 all `.fusionenhanced` release artifacts must verify against it or stop. Private
 keys, passwords, and secret material never enter Git, `/tmp`, logs, or chat;
 `.moqi` and `.fusionenhanced` identities remain permanently separate.
+The storage location and the conditions for use are recorded in `AGENTS.md`,
+in the signing rules. The owner confirmed a separate backup of the signing
+directory on 2026-12-26. Losing every copy would end in-place upgrades.
 
 ### D059 — Local distribution four-rights closure
 Bundle, mirror/re-host, fixed-upstream in-app download, and manual import are
