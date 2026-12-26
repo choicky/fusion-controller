@@ -132,15 +132,14 @@ explicitly open/deferred items are:
 - [R78 tray menu language](windows-stage6-plan.md#r78) — done 2026-12-26, released in 0.5.0.
 - [R79 emoji positions](windows-stage6-plan.md#r79) — owner requirement 2026-12-26. Shared engine, affects Android and Windows. Merged 2026-12-26 and in the pin set. Released on Android in v0.1.3-fusion.20 and on Windows in 0.5.0.
 - [R80 dictionary switch feedback](windows-stage6-plan.md#r80) — done 2026-12-26, released in 0.5.0.
-- [R81 default input state per application](windows-stage6-plan.md#r81) — owner requirement 2026-12-26. Windows only. Design is next.
+- [R81 default input state per application](windows-stage6-plan.md#r81) — [design](windows-app-input-state.md#r81-design) and [D096](DECISIONS.md#d096) accepted 2026-12-26. Windows only. Implementation not started.
 - **Windows next, in this order (owner 2026-12-26):**
-  1. [R81](windows-stage6-plan.md#r81) default input state per application.
+  1. [R81](windows-stage6-plan.md#r81) default input state per application, together with [R88](windows-stage6-plan.md#r88) punctuation after a number. [Design and steps](windows-app-input-state.md#r81-r88-delivery). The shared engine part of R88 comes first and affects Android and Windows.
   2. [R8](windows-stage6-plan.md#r8) 32-bit applications.
   3. [R82](windows-stage6-plan.md#r82) backup and restore of personal data.
   4. [R87](windows-stage6-plan.md#r87) personal word management.
   5. Small items placed between these: [R83](windows-stage6-plan.md#r83) update notice, off by default; [R84](windows-stage6-plan.md#r84) Simplified–Traditional conversion; [R85](windows-stage6-plan.md#r85) Sogou `.scel` import.
   6. [R86](windows-stage6-plan.md#r86) caret between paired symbols.
-  - [R88](windows-stage6-plan.md#r88) punctuation that follows the preceding text: accepted, its place in this order is an open owner decision.
 - [R74 transport fail-open read as an engine Forward leaves a preedit without an engine](windows-stage6-plan.md#r74): done and released in [0.4.2](windows-stage6-plan.md#r69-package) ([fusion-windows PR #89](https://github.com/choicky/fusion-windows/pull/89), merge `ae6e6e8`), resolved by [R69](windows-stage6-plan.md#r69) ([§8.7 e](windows-stage6-plan.md#r69-recovery-design)).
 - [Offline Windows Settings publish on the 7700](windows-stage6-plan.md#r70). Not scheduled. MSBuild looked for `Microsoft.Windows.SDK.BuildTools.MSIX.BeforeCommon.props` under `buildTransitive`, while the package ships it only under `build`. The original error log is unavailable.
 - Release- or feature-specific work only when authorized by a new decision or concrete regression; do not reopen closed Local, Model Manager, Voice, Toolbar, D035, Qwen/Tencent, MoQi, Dictionary Manager, or Phase 11 gates.
