@@ -3,7 +3,7 @@
 
 **Design and [D096](DECISIONS.md#d096) accepted by the owner 2026-12-26.** The [R81](windows-stage6-plan.md#r81) and [R88](windows-stage6-plan.md#r88) rows hold the current status. This document is the design authority for R81 part 1 and for R88. R81 part 2 gets its own design.
 
-Evidence: static review of fusion-windows `1dae0e8`, fcitx5 `a7f2528` and addons `20affd1`. Nothing here has run on Windows. The punctuation findings marked *run* were reproduced on Linux on 2026-12-26 with Ubuntu's fcitx5 5.1.7 and chinese-addons 5.1.3, not with the pinned revisions.
+Evidence: static review of fusion-windows `1dae0e8`, fcitx5 `a7f2528` and addons `20affd1`. The review preceded the implementation. Isolated Windows test results are in the R81 row. The punctuation findings marked *run* were reproduced on Linux on 2026-12-26 with Ubuntu's fcitx5 5.1.7 and chinese-addons 5.1.3, not with the pinned revisions.
 
 ## Why together
 
@@ -75,7 +75,7 @@ The approved settings structure and user-visible rules are in the [settings desi
 4. **Unlisted application:** a new window takes `ActiveByDefault`. An existing one keeps its state, or returns to the default if `resetStateWhenFocusIn` says so. `ShareInputState` spreads a switch as its label says, with *same application* judged by executable name.
 5. With `ShareInputState` set to all applications, the shared state belongs to the unlisted applications only. A listed application neither takes it nor changes it.
 6. The page offers two values for `resetStateWhenFocusIn`: keep (`No`) and restore the default (`Program`). A stored `All` behaves as `Program`, because Windows judges entry by application. It is not rewritten unless the user changes the option.
-7. Unfinished input is never changed. That entry is used up and is not retried.
+7. Unfinished input is never changed. That entry is used up and is not retried. **Accepted limit:** a prediction list (联想) still shown when the user leaves counts as unfinished, because the public engine state does not tell it from other pending choices.
 8. An entry changes the Chinese or English state and nothing else. It commits no text, and an open quotation mark still gets its closing mark.
 9. **The configured temporary switch key, Shift by default, returns to Chinese from every English state that Fusion sets:** an entry, `ActiveByDefault`, and a state shared from another context. Upstream alone does not allow this. [`canAltTrigger`](https://github.com/fcitx/fcitx5/blob/a7f2528773ebfec98a20c49b6eea2333110b1c88/src/lib/fcitx/instance.cpp#L2255-L2265) lets the key activate a context only when the last switch there was made with that key. On Windows, Ctrl combinations never reach Fcitx, so Shift is the only way back. Fcitx still decides which key it is, through its public interfaces, without a second key matcher or an upstream change. Making the way back available commits nothing, shows nothing and keeps an open quotation mark.
 
@@ -130,11 +130,11 @@ One step of `protocol_version`, 11 to 12, in C++ and C# together, for the entry 
 |---|---|---|
 | 1 | minis | **Done 2026-12-27.** addons PR: colon and modifier rule, with tests. [fcitx5-chinese-addons PR #24](https://github.com/choicky/fcitx5-chinese-addons/pull/24), merge `06d2b11` |
 | 2 | — | Move the addons pin in [Shared engine pin set](ROADMAP.md#shared-engine-pin-set), with a status for each line. **Done 2026-12-27** |
-| 3 | 7700 | fusion-windows PR: adopt the pin, protocol, R88 report, R81 Host and TIP behaviour, storage and migration |
+| 3 | 7700 | **Done 2026-12-27.** [fusion-windows PR #105](https://github.com/choicky/fusion-windows/pull/105), merge `1e869d6`: adopt the pin, protocol, R88 report, R81 Host and TIP behaviour, storage and migration |
 | 4 | 7700 | fusion-windows PR: Settings pages and tray entry |
 | 5 | 7700 | One package, together with [R89](windows-stage6-plan.md#r89) from its own PR, then the owner's trial |
 
-Android adopts the new pin in its own PR and release notes with its next release. Until then it is validated on its current pin. Step 3 is not released without step 4. The controller record of step 3 revises D072 §9 and §10 in place for the entry exchange, and the record of step 4 merges the [settings design](windows-settings-ia.md) section into its table.
+Android adopts the new pin in its own PR and release notes with its next release. Until then it is validated on its current pin. Step 3 is not released without step 4. D072 [§9 and §10](windows-architecture.md) state the entry exchange and key admission. The record of step 4 merges the [settings design](windows-settings-ia.md) section into its table.
 
 ## Acceptance
 

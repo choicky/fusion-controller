@@ -434,7 +434,15 @@ focus ≠ semantic incarnation
 ```
 
 focus loss 本身不自动 increment Epoch，也不等于 composition termination。只有真正 semantic discontinuity
-才推进或重置 epoch。外部 `OnCompositionTerminated` 释放 composition、结清 cleanup 并隐藏候选页。
+才推进或重置 epoch。
+
+**进入输入位置时的交换（2026-12-27，R81，[fusion-windows PR #105](https://github.com/choicky/fusion-windows/pull/105)）。** 文档焦点、线程回到前台、context push 和 pop 只登记一次待办，
+合并后经本节下文的线程唤醒窗口执行。焦点回调和 edit session 内不做阻塞的管道调用，焦点本身也不重连已断开的链接。
+交换前先结清该 context 欠下的 reset。按键先到或投递失败时，由该次 T 或 K 先完成 reset 和交换，再判断按键。
+还没有 binding 的文档只上报一次访问：使用空 binding，不占用 Host context，返回值只用于显示。第一个按键仍先 bind、
+再进入、再判断是否接收。焦点路径只读 compartment 和已缓存的 input scope，不请求 edit session。
+
+外部 `OnCompositionTerminated` 释放 composition、结清 cleanup 并隐藏候选页。
 若已有保留文本的 cleanup，应用结束组合即完成该 cleanup，继续处理属于后续输入的队列。
 其余情况由应用决定保留的文本，TIP 清除旧显示属性、对账 projection 和 pending work、安排 backend reset，
 并记录 `COMPOSITION_TERMINATED`。被取消的队列项以 `RECOVERY_LOST reason=terminated` 记账，计入 teardown 的 `lost`。
@@ -475,7 +483,7 @@ ledger fence 到显式 terminal、unbind Host context、递增 entry generation 
 `fix/r51-reset-and-r52-diag`）。** TIP 一侧不再持有某 context 的组合之后，Host 一侧那份 preedit 与仍在跑的按键不会再有
 人去结束它；而结束组合的这些路径原本只在这个 context 的**下一次按键**上补做 reset，所以后续焦点、后续保存可以一直等一
 个不会来的按键（Stage 6 计划 R51）。规则固定为：**没有任何 context 可以带着一个待发的 backend reset 离开下面任何一条
-路径**——`OnCompositionTerminated`、焦点离开、被 pop（上面 D083 那条）、`Deactivate`，以及各自的 teardown 门。
+路径**——`OnCompositionTerminated`、焦点离开（可延后到上述唤醒，但必须早于该 context 的下一次进入交换和按键判断）、被 pop（上面 D083 那条）、`Deactivate`，以及各自的 teardown 门。
 
 执行方式受 §8 约束，不在这些回调里直接调 backend：`OnCompositionTerminated` 手里已经握着 `ecWrite`（文档已锁），而
 reset 是一次阻塞的、必须排队到 Fcitx 循环上的管道往返，§8「不在等待 IPC 时持有 TSF document lock」优先。所以回调只做
@@ -507,6 +515,12 @@ backend 状态，Epoch 与 semantic incarnation 都不因它推进。链接断�
 `GUID_COMPARTMENT_KEYBOARD_OPENCLOSE`、`GUID_COMPARTMENT_KEYBOARD_INPUTMODE_CONVERSION`、context validity、
 input scope/private/password constraints、preserved/system keys、composition validity、Host/link health。
 backend 不得覆盖 Windows hard policy。
+
+**按键接收（2026-12-27，R81 和 R88，[fusion-windows PR #105](https://github.com/choicky/fusion-windows/pull/105)）。** 先判断 hard policy，再由 T 或 K 完成待办的进入交换，最后决定是否接收。
+T 不发送按键。Host 在引擎线程上决定进入后的中英文状态，并把“是否接收”与显示用的状态分开返回，显示值不参与接收判断。
+键盘关闭时在探测 input scope 之前返回。T 只在可能接收按键时才探测。没有候选页时数字仍归应用。
+TIP 可以随下一个引擎按键附带引擎没有看到的上一次输入的类别（无、数字、其他），不附带具体字符，被阻止的输入框不提供任何信息。
+标点由引擎决定。
 
 **U6（2026-10-19 决定）：** 新打开的应用窗口默认以 Fusion 打开。实现按**document manager 生命周期**初始化：`Activate`
 时把该线程的 `GUID_COMPARTMENT_KEYBOARD_OPENCLOSE` 声明为开一次；此后每个**新出现的 document manager**（在 `OnSetFocus`
