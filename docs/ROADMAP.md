@@ -119,7 +119,7 @@ explicitly open/deferred items are:
 - Self-hosted real endpoint/device checkpoint, deferred and non-blocking until suitable environment/conditions exist.
 - Optional realtime partial-transcript preedit UX, future and not a current requirement.
 - Larger or exhaustive mixed-input corpora / cross-English-LM research, future unless a specific accepted gate reopens it.
-- Shared Pinyin language-model improvement, deferred by the owner on 2026-12-06. See the [sentence-conversion measurement](sentence-conversion-measurement-2026-12-06.md).
+- Shared Pinyin language-model improvement, affects Android and Windows. On 2026-12-26 the owner approved a new measurement beside the Windows work below: a larger language model as data only, with LibIME unmodified, comparing accuracy, memory and latency with the [2026-12-06 baseline](sentence-conversion-measurement-2026-12-06.md). Adoption stays deferred until the owner decides on the results.
 - Run Windows Core tests on `net8.0`. This requires a one-time offline .NET 8 reference-pack cache and a test-project change. See the [coverage gap](windows-stage6-plan.md#r68-net8-coverage-gap).
 - **Windows next, in this order (owner 2026-12-14).** [R71](windows-stage6-plan.md#r71) fix A is done and released in 0.4.1; [R69](windows-stage6-plan.md#r69) (with [R74](windows-stage6-plan.md#r74)) is done and released in [0.4.2](windows-stage6-plan.md#r69-package) ([fusion-windows PR #89](https://github.com/choicky/fusion-windows/pull/89), merge `ae6e6e8`; [PR #90](https://github.com/choicky/fusion-windows/pull/90), merge `8bf4395`).
   1. [R53](windows-stage6-plan.md#r53) is closed (2026-12-24). The owner kept both timeouts and the current key rules after the [measurement](windows-r53-pairing-and-soak.md#r53-results).
@@ -133,6 +133,12 @@ explicitly open/deferred items are:
 - [R79 emoji positions](windows-stage6-plan.md#r79) — owner requirement 2026-12-26. Shared engine, affects Android and Windows. Merged 2026-12-26 and in the pin set. Released on Android in v0.1.3-fusion.20. Windows adoption in progress.
 - [R80 dictionary switch feedback](windows-stage6-plan.md#r80) — done 2026-12-26, merged and not yet released.
 - [R81 default input state per application](windows-stage6-plan.md#r81) — owner requirement 2026-12-26. Windows only. Design starts after the next Windows package.
+- **Windows after the next package, in this order (owner 2026-12-26):**
+  1. [R81](windows-stage6-plan.md#r81) default input state per application.
+  2. [R8](windows-stage6-plan.md#r8) 32-bit applications.
+  3. [R82](windows-stage6-plan.md#r82) backup and restore of personal data.
+  4. Small items placed between these: [R83](windows-stage6-plan.md#r83) update notice, off by default; [R84](windows-stage6-plan.md#r84) Simplified–Traditional conversion; [R85](windows-stage6-plan.md#r85) Sogou `.scel` import.
+  5. [R86](windows-stage6-plan.md#r86) caret between paired symbols.
 - [R74 transport fail-open read as an engine Forward leaves a preedit without an engine](windows-stage6-plan.md#r74): done and released in [0.4.2](windows-stage6-plan.md#r69-package) ([fusion-windows PR #89](https://github.com/choicky/fusion-windows/pull/89), merge `ae6e6e8`), resolved by [R69](windows-stage6-plan.md#r69) ([§8.7 e](windows-stage6-plan.md#r69-recovery-design)).
 - [Offline Windows Settings publish on the 7700](windows-stage6-plan.md#r70). Not scheduled. MSBuild looked for `Microsoft.Windows.SDK.BuildTools.MSIX.BeforeCommon.props` under `buildTransitive`, while the package ships it only under `build`. The original error log is unavailable.
 - Release- or feature-specific work only when authorized by a new decision or concrete regression; do not reopen closed Local, Model Manager, Voice, Toolbar, D035, Qwen/Tencent, MoQi, Dictionary Manager, or Phase 11 gates.
