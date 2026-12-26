@@ -959,20 +959,18 @@ For an unknown active engine show the brand alone until an observation resolves 
 The mode item has no click actions. Shift switches inside Fusion and never changes the Windows language.
 
 Register Fusion 输入法 only under Chinese (Simplified), with the existing CLSID and profile GUID
-and a brand icon. As the sole R72 exception, install and upgrade may remove the current user's
-exact non-0804 Fusion entries without asking only after confirming that 0804 Fusion is registered,
-enabled and actually offered to that user. Otherwise preserve access, continue and explain how to add
-Chinese (Simplified). Uninstall targets exact Fusion entries in every language. Preserve all other
-methods, languages, properties and ordering. Report cleanup failures without failing setup or uninstall.
+and a brand icon. Install and upgrade may remove the exact
+non-0804 Fusion registrations without asking, only after confirming that 0804 Fusion is registered and
+enabled for that user and that Chinese (Simplified) is in the user's languages. Otherwise preserve access,
+continue and explain how to add it. They never write the language list (narrowed 2026-12-26: on the owner's
+machine the extra entry was a registration, not a list entry). Uninstall removes the exact Fusion
+registrations in every language. Preserve all other methods, languages, properties and ordering.
+Report cleanup failures without failing setup or uninstall.
 
 R76 never changes the default input method or its override. If the legacy English profile is the default,
 keep legacy access on upgrade, explain how to select Chinese (Simplified) Fusion in Windows Advanced
 keyboard settings and ask the user to rerun setup. An installer migration choice stays with R72.
 Adding languages and changing the default still require explicit user choice.
-
-Allow a whole-list fallback only if the owner's device trial shows both that single-entry removal is
-insufficient and that a whole-list round trip preserves every non-target value and its order. Otherwise
-do not rewrite the list. Keep any residual entry and report it.
 
 **Boundaries.** D072 context identity, D084 U6, D085 user data, D088 storage, D089 access and D092
 recovery stand. The protocol step belongs to the indicator alone. D093's candidate work stays separate.
