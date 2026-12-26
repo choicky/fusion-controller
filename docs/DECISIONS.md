@@ -1024,7 +1024,8 @@ actions of D084 U7, D092 and D093 gain this one entry.
 
 **Boundaries.** The global options `ActiveByDefault`, `ShareInputState` and `resetStateWhenFocusIn` stay in Fcitx's own
 configuration and are not copied. D084 U6 is unchanged: the feature never opens or closes the keyboard. D072 §9 stands:
-focus ends no composition. The D094 observation stays display-only. Application names stay on the machine and out of logs.
+focus ends no composition. The D094 observation stays display-only. This feature writes no application name to any log. Existing diagnostics keep their own rules, including the
+opt-in process line of [R53](windows-stage6-plan.md#r53).
 
 **Status.** Accepted (2026-12-26). See the [design](windows-app-input-state.md#r81-design). Implementation status is in
 the R81 row.
