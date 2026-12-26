@@ -24,13 +24,13 @@ The first Fusion Enhanced release is published. This table records post-D068 cur
 
 ### Shared engine pin set
 
-The table sets the shared engine target. The addons pin adds [R79 emoji positions](windows-stage6-plan.md#r79) to the [R59 common words and AI phrases](windows-stage6-plan.md#r59). Both affect Android and Windows. Both lines have adopted them. Validate each line against its actual pins. Evidence from one line does not validate the other.
+The table sets the shared engine target. The addons pin adds the shared part of [R88 punctuation after a number](windows-stage6-plan.md#r88) to [R79 emoji positions](windows-stage6-plan.md#r79) and [R59 common words and AI phrases](windows-stage6-plan.md#r59). All three affect Android and Windows. Both lines have adopted R59 and R79, and neither has adopted R88 yet. Validate each line against its actual pins. Evidence from one line does not validate the other.
 
 | Component | Repository | SHA | Commit date | Source branch |
 |---|---|---|---|---|
 | fcitx5 | `fcitx/fcitx5` | `a7f2528773ebfec98a20c49b6eea2333110b1c88` | 2026-10-12 | `master` |
 | LibIME | `fcitx/libime` | `171edcf137001e8eb8274f53ec010058cda70b09` | 2026-09-23 | `master` |
-| addons | `choicky/fcitx5-chinese-addons` | `20affd11d0ad38848947dfd6b709a99e87dd617d` | 2026-12-26 | `fusion` |
+| addons | `choicky/fcitx5-chinese-addons` | `06d2b11d076806cf3f61f9ad2741c4b4c1285c57` | 2026-12-27 | `fusion` |
 
 | Shared data | Repository | Tag | SHA-256 | Published | Compatibility and follow-up |
 |---|---|---|---|---|---|
@@ -38,8 +38,8 @@ The table sets the shared engine target. The addons pin adds [R79 emoji position
 
 | Line | Current addons pin (fcitx5 and LibIME match the set) | Adoption of the new addons pin | Dictionary delivery |
 |---|---|---|---|
-| Android | `20affd11d0ad38848947dfd6b709a99e87dd617d` since v0.1.3-fusion.20 | Done 2026-12-26 ([PR #34](https://github.com/choicky/fcitx5-android/pull/34), merge `01cbdea`). | Embeds the verified v4 index from `dictionary-v2.0.0` since v0.1.3-fusion.18. |
-| Windows | `20affd11d0ad38848947dfd6b709a99e87dd617d` since [`v0.5.0`](windows-stage6-plan.md#r59-package) | Done 2026-12-26 ([PR #102](https://github.com/choicky/fusion-windows/pull/102)). | Current release [`0.5.0`](windows-stage6-plan.md#r59-package) packages the verified v4 index from `dictionary-v2.0.0`. |
+| Android | `20affd11d0ad38848947dfd6b709a99e87dd617d` since v0.1.3-fusion.20 | Not started. The pin moved on 2026-12-27 for R88. Target the next Android release. | Embeds the verified v4 index from `dictionary-v2.0.0` since v0.1.3-fusion.18. |
+| Windows | `20affd11d0ad38848947dfd6b709a99e87dd617d` since [`v0.5.0`](windows-stage6-plan.md#r59-package) | Not started. Adopted with [R81 and R88](windows-app-input-state.md#r81-r88-delivery), step 3. Target the next Windows package. | Current release [`0.5.0`](windows-stage6-plan.md#r59-package) packages the verified v4 index from `dictionary-v2.0.0`. |
 
 ## Completed phases
 
@@ -134,7 +134,7 @@ explicitly open/deferred items are:
 - [R80 dictionary switch feedback](windows-stage6-plan.md#r80) — done 2026-12-26, released in 0.5.0.
 - [R81 default input state per application](windows-stage6-plan.md#r81) — [design](windows-app-input-state.md#r81-design) and [D096](DECISIONS.md#d096) accepted 2026-12-26. Windows only. Implementation not started.
 - **Windows next, in this order (owner 2026-12-26):**
-  1. [R81](windows-stage6-plan.md#r81) default input state per application, together with [R88](windows-stage6-plan.md#r88) punctuation after a number. [Design and steps](windows-app-input-state.md#r81-r88-delivery). The shared engine part of R88 comes first and affects Android and Windows.
+  1. [R81](windows-stage6-plan.md#r81) default input state per application, together with [R88](windows-stage6-plan.md#r88) punctuation after a number. [Design and steps](windows-app-input-state.md#r81-r88-delivery). The shared engine part of R88 affects Android and Windows. It is merged (2026-12-27) and in the pin set. The Windows work is next.
   2. [R8](windows-stage6-plan.md#r8) 32-bit applications.
   3. [R82](windows-stage6-plan.md#r82) backup and restore of personal data.
   4. [R87](windows-stage6-plan.md#r87) personal word management.

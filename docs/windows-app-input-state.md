@@ -1,7 +1,7 @@
 <a id="app-input-state-design"></a>
 # R81 and R88 · Input state per application, punctuation after a number
 
-**Design and [D096](DECISIONS.md#d096) accepted by the owner 2026-12-26.** Implementation has not started. The [R81](windows-stage6-plan.md#r81) and [R88](windows-stage6-plan.md#r88) rows track status. This document is the design authority for R81 part 1 and for R88. R81 part 2 gets its own design.
+**Design and [D096](DECISIONS.md#d096) accepted by the owner 2026-12-26.** Steps 1 and 2 of the [delivery](#r81-r88-delivery) are done. No Windows code has been written. The [R81](windows-stage6-plan.md#r81) and [R88](windows-stage6-plan.md#r88) rows track status. This document is the design authority for R81 part 1 and for R88. R81 part 2 gets its own design.
 
 Evidence: static review of fusion-windows `1dae0e8`, fcitx5 `a7f2528` and addons `20affd1`. Nothing here has run on Windows. The punctuation findings marked *run* were reproduced on Linux on 2026-12-26 with Ubuntu's fcitx5 5.1.7 and chinese-addons 5.1.3, not with the pinned revisions.
 
@@ -127,8 +127,8 @@ One step of `protocol_version`, 11 to 12, in C++ and C# together, for the entry 
 
 | Step | Machine | Content |
 |---|---|---|
-| 1 | minis | addons PR: colon and modifier rule, with tests |
-| 2 | — | Move the addons pin in [Shared engine pin set](ROADMAP.md#shared-engine-pin-set), with a status for each line |
+| 1 | minis | **Done 2026-12-27.** addons PR: colon and modifier rule, with tests. [fcitx5-chinese-addons PR #24](https://github.com/choicky/fcitx5-chinese-addons/pull/24), merge `06d2b11` |
+| 2 | — | Move the addons pin in [Shared engine pin set](ROADMAP.md#shared-engine-pin-set), with a status for each line. **Done 2026-12-27** |
 | 3 | 7700 | fusion-windows PR: adopt the pin, protocol, R88 report, R81 Host and TIP behaviour, storage and migration |
 | 4 | 7700 | fusion-windows PR: Settings pages and tray entry |
 | 5 | 7700 | One package, then the owner's trial |
@@ -137,7 +137,7 @@ Android adopts the new pin in its own PR and release notes with its next release
 
 ## Acceptance
 
-**R88, shared engine, on Linux with the pinned revisions.** Digit or letter, then each of `.` `,` `:`. The same with a Shift press between. The undo for all three. Option off. An unaffected mark such as `;`. Ctrl with a letter still clears the memory.
+**R88, shared engine, on Linux with the pinned revisions.** Digit or letter, then each of `.` `,` `:`. The same with a Shift press between. The undo for all three. Option off. An unaffected mark such as `;`. Ctrl with a letter still clears the memory. **Passed** at `998acc9`: 30 of 30 with GCC and Clang, for pinyin and a table method. One earlier Clang run failed only the latency check in `testmixedcorpus`, which does not use punctuation, and passed on the full rerun.
 
 **R88, Windows.** With the real engine: digits passed to the application, then each mark, for the top row and the keypad. Return, Backspace and a focus change clear it. T only, K only and both. English state and back. A digit is still never claimed without a candidate page. Existing digit and punctuation tests keep their meaning.
 
