@@ -34,7 +34,7 @@ Logs, diagnostics, downloads, caches and the Settings backups are left out. So a
 
 **5. Checks before anything changes.** Known format version, only listed entries, no path that leaves the data folder, limits on size and count, matching sizes and digests, and a file format version that this Fusion can read. Text files must be valid UTF-8. The contents are not parsed a second time in Settings: the digest shows that a file is what was backed up, and the engine stays the judge of what it means. A backup from a newer Fusion is refused with a clear message. A failure changes nothing.
 
-**6. Restore replaces, it does not merge (owner).** The selected groups are replaced as a whole. Before that, the current state is written as a normal backup under `%LOCALAPPDATA%\fusion-settings\backups\`, and the last three are kept. The new files are prepared beside the old ones and swapped by renaming. If a step or the Host start afterwards fails, the old files return. This waits until the Host is known to be stopped. Until then the old files and the undo record are kept, and Settings says so. An interrupted restore is detected when Settings opens, which offers to undo it.
+**6. Restore replaces, it does not merge (owner).** The selected groups are replaced as a whole. Before that, the current state is written as a backup under `%LOCALAPPDATA%\fusion-settings\backups\`, and the last three are kept. This copy keeps damaged files as they are, so that damage never blocks a restore. The new files are prepared beside the old ones and swapped by renaming. If a step or the Host start afterwards fails, the old files return. This waits until the Host is known to be stopped. Until then the old files and the undo record are kept, and Settings says so. When only the answer of the new Host came too late, the user can also keep the restored data. An interrupted restore is detected when Settings opens, which offers to undo it.
 
 **7. Other lines.** The format is not promised for Android. Whether learned words can move between Windows and Android is measured separately on real devices. The learned files keep their upstream format, so that remains possible.
 
@@ -44,7 +44,7 @@ Logs, diagnostics, downloads, caches and the Settings backups are left out. So a
 
 ## Delivery
 
-One fusion-windows PR: file format and checks, then stop, swap and rollback, then the page. No Host, TIP or engine change.
+**Done 2026-12-27:** [fusion-windows PR #110](https://github.com/choicky/fusion-windows/pull/110), merge `13317d9`, without a Host, TIP or engine change. Status and evidence are in the [R82](windows-stage6-plan.md#r82) row.
 
 ## Acceptance
 
