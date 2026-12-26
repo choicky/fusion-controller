@@ -1,7 +1,7 @@
 <a id="input-indicator-design"></a>
 # R76 · Windows input indicator and TIP registration
 
-**Design and [D094](DECISIONS.md#d094) accepted 2026-12-23.** [Stage 6](windows-stage6-plan.md#r76) remains in WP7. Implementation was authorized by the owner on 2026-12-25 after R75. Part 1 is merged and accepted by the owner (2026-12-26, [fusion-windows PR #97](https://github.com/choicky/fusion-windows/pull/97), merge `ac7270f`). It is not released. Part 2 is open.
+**Design and [D094](DECISIONS.md#d094) accepted 2026-12-23.** [Stage 6](windows-stage6-plan.md#r76) remains in WP7. Implementation was authorized by the owner on 2026-12-25 after R75. Both parts are merged and accepted by the owner (2026-12-26): part 1 in [fusion-windows PR #97](https://github.com/choicky/fusion-windows/pull/97), merge `ac7270f`, and part 2 in [fusion-windows PR #98](https://github.com/choicky/fusion-windows/pull/98), merge `51f7eda`. Neither is released.
 
 ## Goal and owner inputs
 
