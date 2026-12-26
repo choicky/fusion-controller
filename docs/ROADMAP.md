@@ -38,7 +38,7 @@ The table sets the shared engine target. The addons pin adds [R79 emoji position
 
 | Line | Current addons pin (fcitx5 and LibIME match the set) | Adoption of the new addons pin | Dictionary delivery |
 |---|---|---|---|
-| Android | `36b9610d648e9a201078459eae8bed1b63ba05e6` since v0.1.3-fusion.19 | Merged into `fusion` 2026-12-26 ([PR #34](https://github.com/choicky/fcitx5-android/pull/34), merge `01cbdea`). Test build and owner device acceptance pending. Target v0.1.3-fusion.20. | Embeds the verified v4 index from `dictionary-v2.0.0` since v0.1.3-fusion.18. |
+| Android | `36b9610d648e9a201078459eae8bed1b63ba05e6` since v0.1.3-fusion.19 | Merged into `fusion` 2026-12-26 ([PR #34](https://github.com/choicky/fcitx5-android/pull/34), merge `01cbdea`). Signed [test build](https://github.com/choicky/fcitx5-android/releases/tag/candidate-v0.1.3-fusion.20) published 2026-12-26, owner device acceptance pending. Target v0.1.3-fusion.20. | Embeds the verified v4 index from `dictionary-v2.0.0` since v0.1.3-fusion.18. |
 | Windows | `051c59475a6d74837ac454b5d6be8410da822146` since [`v0.1.1`](windows-stage6-plan.md#r64-package) | Next. Brings both R59 and R79 to Windows. Target the next Windows package. | Current release [`0.4.2`](windows-stage6-plan.md#r69-package) packages the verified v4 index from `dictionary-v2.0.0`. |
 
 ## Completed phases
