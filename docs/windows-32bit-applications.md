@@ -7,14 +7,14 @@ Evidence: the agent's feasibility report of 2026-12-27 ([fusion-controller #179]
 
 ## What is known
 
-- WeCom, Foxit PDF Reader and Xshell 8 are 32-bit by their file headers. The WPS main program was not found in the first search. The owner recalls the default install location, so its type is checked there in step 1.
+- All four required applications are 32-bit by their file headers: WeCom, Foxit PDF Reader, Xshell 8, and the WPS writer, spreadsheet and presentation programs.
 - The x86 TIP builds with the current warnings as errors, without a source change. It adds about 0.5 MB before runtime libraries.
-- x86 and x64 encode and decode the same protocol bytes (6 of 6 frames, 12 of 12 cross-decodes). A 32-bit client exchanged Hello, Bind, Send, Reset and Unbind with an isolated x64 Host. To be repeated on protocol 12.
+- x86 and x64 encode and decode the same protocol bytes (6 of 6 frames, 12 of 12 cross-decodes). A 32-bit client exchanged Hello, Bind, Send, Reset and Unbind with an isolated x64 Host. Repeated on protocol 12 in step 1: 7 of 7 frames, 14 of 14 cross-decodes, and the live exchange.
 - Not known: typing in a real 32-bit application, activation by Windows, and an upgrade while a 32-bit application is open.
 
 ## Design
 
-**1. One TIP source, two DLLs.** The package gets `bin32\FusionTsf.dll` beside `bin\FusionTsf.dll`, with the same class, profile, version and resources. Both are always installed. An option would only create a second kind of installation to support. The x86 DLL needs its runtime library from its own folder or linked in. The implementation takes whichever the x64 DLL already uses, and checks the import list of the packaged file.
+**1. One TIP source, two DLLs.** The package gets `bin32\FusionTsf.dll` beside `bin\FusionTsf.dll`, with the same class, profile, version and resources. Both are always installed. An option would only create a second kind of installation to support. The x86 DLL has its C++ runtime linked in and ships no runtime files. An application that has already loaded its own older `MSVCP140.dll` makes a DLL with a dynamic runtime use that copy ([R35](windows-stage6-plan.md#r35)). With an old enough copy the DLL may not load at all. Weasel links the runtime in for the same component. The x64 DLL keeps its present linkage. The import list of the packaged x86 file is checked.
 
 **2. Build.** `FUSION_WITH_FCITX5` selects the IPC client of the TIP and the Host with the engine together. Split off the client part, so that an x86 configuration builds the TIP and its tests without Fcitx, LibIME or a 32-bit engine. The x64 build keeps its present result.
 
@@ -44,7 +44,7 @@ Applications run as administrator and sandboxed applications are measured in the
 
 | Step | Machine | Content |
 |---|---|---|
-| 1 | 7700 | fusion-windows PR: build split, x86 TIP, registration ownership, both-type tests on protocol 12 |
+| 1 | 7700 | **Done 2026-12-27.** [fusion-windows PR #108](https://github.com/choicky/fusion-windows/pull/108), merge `7dd2b39`: build split, x86 TIP, registration ownership, both-type tests on protocol 12 |
 | 2 | 7700 | fusion-windows PR: package, installer, uninstaller, holder check, diagnostics |
 | 3 | 7700 | One package, then the owner's trial |
 
@@ -54,4 +54,4 @@ Step 1 alone changes nothing for users, because the package does not contain the
 
 **Isolated.** The protocol, admission, key and recovery tests that need only the TIP and a private Host run for x86 with the same cases as x64, and the counts are reported for each type. Registration runs through the injected interface: the x86 DLL touches only its class, in both directions. Installer tests use scratch roots for both views and cover a fresh install, an upgrade from a version without the x86 DLL, a repeated install, a failure after the first class, a per-user class in either view, and uninstall. A 32-bit test process holds an old DLL: the folder stays complete, and the notice names the process.
 
-**Owner's trial.** In WeCom, Foxit PDF Reader, Xshell and, if 32-bit, WPS: type Chinese and English, choose candidates, check the candidate position, switch with Shift, close the document while typing. In Xshell the state starts in English. Upgrade once with WeCom open, then again after closing it. Word, Notepad and Firefox behave as before.
+**Owner's trial.** In WeCom, Foxit PDF Reader, Xshell and WPS: type Chinese and English, choose candidates, check the candidate position, switch with Shift, close the document while typing. In Xshell the state starts in English. Upgrade once with WeCom open, then again after closing it. Word, Notepad and Firefox behave as before.

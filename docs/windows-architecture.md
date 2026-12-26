@@ -593,7 +593,7 @@ Hosts 仍为 experiment，仅在具体场景证明简单 topology 不足时引�
 
 **D089 的窄例外（2026-10-28，所有者决定）。** 任务栏搜索框（`SearchHost.exe`，包族
 `MicrosoftWindows.Client.CBS_cw5n1h2txyewy`）是**唯一**受支持的 AppContainer 客户端；其余 AppContainer/LPAC、High
-IL、多会话、RDP、FUS、runas 仍按排除项处理，各自需要自己的证据。x86 应用已由 owner 于 2026-12-26 排期，[设计](windows-32bit-applications.md)于 2026-12-27 获批，尚未实现（[R8](windows-stage6-plan.md#r8)）。数据 pipe 的 DACL 在该对象上多一条 ACE：包族的
+IL、多会话、RDP、FUS、runas 仍按排除项处理，各自需要自己的证据。x86 应用已由 owner 于 2026-12-26 排期，[设计](windows-32bit-applications.md)于 2026-12-27 获批，实现进行中（[R8](windows-stage6-plan.md#r8)）。数据 pipe 的 DACL 在该对象上多一条 ACE：包族的
 AppContainer SID（`DeriveAppContainerSidFromAppContainerName` 推导，且必须等于本构建固定的常量，否则描述符不构建、管道不创建），
 权限恰好为 `FILE_READ_DATA | FILE_WRITE_DATA | FILE_READ_ATTRIBUTES | FILE_WRITE_ATTRIBUTES | READ_CONTROL |
 SYNCHRONIZE`——**不含** `FILE_CREATE_PIPE_INSTANCE`（对命名管道即 `FILE_APPEND_DATA`：授予它等于允许对方创建同名第二个
