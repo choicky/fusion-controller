@@ -11,7 +11,7 @@ not current authority.
 
 - **Punctuation:** [D051](#d051--paired-punctuation) records the paused experiment and its surviving requirements boundary. [D061 / D066](#d061--d066--punctuation-and-rc-supersession) records the reversal of the first-release pin decision.
 - **Windows architecture:** [D072](#d072--windows-boundary) establishes the architecture authority. [D082](#d082--advanced-windows-native-architecture--faithful-fcitx5-port) scopes the semantic-authority change. [D083](#d083--stage-4-closure-and-onpopcontext-scope) scopes the popped-context lifecycle change.
-- **Windows settings:** [D085](#d085--windows-next-work-after-the-minimal-tray-official-settings-ui-then-the-exe-installer-partial-supersession-of-u1s-selection-method-and-of-the-broad-settings-ui-exclusion) governs order, installer form and user data. [D086](#d086--scoped-windows-settings-executable-licence-and-upstream-integration) governs the upstream-derived executable's licence. [D087](#d087--windows-settings-ui-fusion-owned-c--winui-3-presentation-supersedes-d085s-presentation-clause-only) governs presentation. [D088](#d088--windows-candidate-presentation-configuration-narrow-supersession-of-d085d087s-no-additional-configuration-store-for-presentation-only) governs the candidate-layout storage exception. [D093](#d093) covers candidate appearance and the Settings gear. [D094](#d094) governs the input indicator and TIP registration cleanup.
+- **Windows settings:** [D085](#d085--windows-next-work-after-the-minimal-tray-official-settings-ui-then-the-exe-installer-partial-supersession-of-u1s-selection-method-and-of-the-broad-settings-ui-exclusion) governs order, installer form and user data. [D086](#d086--scoped-windows-settings-executable-licence-and-upstream-integration) governs the upstream-derived executable's licence. [D087](#d087--windows-settings-ui-fusion-owned-c--winui-3-presentation-supersedes-d085s-presentation-clause-only) governs presentation. [D088](#d088--windows-candidate-presentation-configuration-narrow-supersession-of-d085d087s-no-additional-configuration-store-for-presentation-only) governs the candidate-layout storage exception. [D093](#d093) covers candidate appearance and the Settings gear. [D094](#d094) governs the input indicator and TIP registration cleanup. [D095](#d095) is the licensing authority for the Fusion-owned Windows code.
 - **Windows Host recovery:** [D084](#d084--windows-stage-6-wp7-daily-use-acceptance-u6-open-on-new-window-u7-presentation) decides the U7 presentation. [D092](#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) replaces its no-automatic-restart and no-hang-detection exclusion and is the only automatic Host restarter.
 
 ## D001–D021 — project and initial architecture
@@ -625,6 +625,9 @@ The owner confirmed on 2026-12-04 that the October 2026 `0.0.0-wp7+…` packages
 
 D086 changed none of U4, U6, WP7 or the P0 boundaries.
 
+**Licensing superseded in part by [D095](#d095) (2026-12-26).** The Fusion-owned Windows code is now under
+LGPL-2.1-or-later. The GPL-2.0-or-later authorization above covers only the retired Qt client and its derivative sources.
+
 ## D087 — Windows settings UI: Fusion-owned C# + WinUI 3 presentation (supersedes D085's presentation clause only)
 
 Decided by the owner on 2026-10-21.
@@ -644,6 +647,9 @@ configuration formats and paths, and user data. D088 subsequently provides
 the single candidate-layout storage exception. D087 leaves U4 and the
 installer framework undecided and grants no merge, installation,
 registration or publication authority.
+
+**Licensing superseded in part by [D095](#d095) (2026-12-26),** which selects LGPL-2.1-or-later for the new client and the
+other Fusion-owned Windows code. When D087 was accepted:
 
 **D086 is not changed.** Its scoped GPL-2.0-or-later authorization remains attached to the retained upstream-derived
 `FusionSettings.exe` and the `fcitx5-configtool`-derived sources. The new client is Fusion-owned code and does **not**
@@ -688,7 +694,8 @@ configuration therefore uses its own namespace and never classicui's.
 "prohibition on an additional Fusion configuration store". For presentation, a Fusion-owned Fcitx configuration in Fcitx's
 own storage is permitted for the candidate layout only. D085 continues to
 govern the configuration formats and paths, user data and work order. D086
-and D087 continue to govern scoped licensing and presentation technology.
+and D087 continue to govern scoped licensing and presentation technology. [D095](#d095) now governs the licence of the
+Fusion-owned Windows code.
 D088 authorizes no duplicate engine or global value, engine-semantic
 change, new key-routing policy, matrix layout, theme or font work, or
 general configuration-framework expansion. [D093](#d093) separately authorizes system appearance within its narrow scope. [D094](#d094) adds no presentation preference.
@@ -980,6 +987,23 @@ recovery stand. The protocol step belongs to the indicator alone. D093's candida
 
 **Status.** Accepted (2026-12-23). See the [R76 design](windows-input-indicator.md#input-indicator-design)
 for migration and verification and [Stage 6](windows-stage6-plan.md#r76) for implementation status.
+
+<a id="d095"></a>
+## D095 — LGPL-2.1-or-later for the Fusion-owned Windows code
+
+Decided by the owner on 2026-12-26. The code owned by `choicky/fusion-windows`, including the settings client,
+is licensed under **LGPL-2.1-or-later**. This ends the "no repository-wide licence" state recorded in D086 and D087
+for that repository. It selects no licence for this repository or for the forks.
+
+**Reasons.** It matches Fcitx5, LibIME and the addons fork, so code can move between them. The input method component
+is loaded into closed-source applications, and the settings client uses the Windows App SDK, where the GPL would need
+an additional permission. Changes to the Fusion code still have to be shared. MIT, Apache-2.0, MPL-2.0 and GPL-3.0
+were considered.
+
+**Boundaries.** Third-party components and data keep their own terms, including the GPL-3.0-only English data. D086's
+authorization for the retired Qt client is history. Signing and the distribution channel (U4) stay open.
+
+**Status.** Accepted (2026-12-26). It applies from the first release after 0.5.0.
 
 ## Current authority rule
 
