@@ -1,13 +1,13 @@
 <a id="r8-design"></a>
 # R8 · Fusion in 32-bit applications
 
-**Proposed 2026-12-27, not accepted by the owner. No implementation has started.** The [R8](windows-stage6-plan.md#r8) row holds the scope and the status. Scope: 32-bit applications on 64-bit Windows. The Host, the tray and Settings stay x64. 32-bit Windows and ARM64 stay excluded.
+**Accepted by the owner 2026-12-27,** including that the 32-bit part is always installed. This document is the design authority for R8. The [R8](windows-stage6-plan.md#r8) row holds the scope and the status. Scope: 32-bit applications on 64-bit Windows. The Host, the tray and Settings stay x64. 32-bit Windows and ARM64 stay excluded.
 
 Evidence: the agent's feasibility report of 2026-12-27 ([fusion-controller #179](https://github.com/choicky/fusion-controller/issues/179#issuecomment-8099344073), fusion-windows `1dae0e8`, protocol 11), and a static review of fusion-windows `395cc17` and [Weasel](https://github.com/rime/weasel) `3c7b5a5`.
 
 ## What is known
 
-- WeCom, Foxit PDF Reader and Xshell 8 are 32-bit by their file headers. The WPS main program was not found, so its type is open.
+- WeCom, Foxit PDF Reader and Xshell 8 are 32-bit by their file headers. The WPS main program was not found in the first search. The owner recalls the default install location, so its type is checked there in step 1.
 - The x86 TIP builds with the current warnings as errors, without a source change. It adds about 0.5 MB before runtime libraries.
 - x86 and x64 encode and decode the same protocol bytes (6 of 6 frames, 12 of 12 cross-decodes). A 32-bit client exchanged Hello, Bind, Send, Reset and Unbind with an isolated x64 Host. To be repeated on protocol 12.
 - Not known: typing in a real 32-bit application, activation by Windows, and an upgrade while a 32-bit application is open.
@@ -55,8 +55,3 @@ Step 1 alone changes nothing for users, because the package does not contain the
 **Isolated.** The protocol, admission, key and recovery tests that need only the TIP and a private Host run for x86 with the same cases as x64, and the counts are reported for each type. Registration runs through the injected interface: the x86 DLL touches only its class, in both directions. Installer tests use scratch roots for both views and cover a fresh install, an upgrade from a version without the x86 DLL, a repeated install, a failure after the first class, a per-user class in either view, and uninstall. A 32-bit test process holds an old DLL: the folder stays complete, and the notice names the process.
 
 **Owner's trial.** In WeCom, Foxit PDF Reader, Xshell and, if 32-bit, WPS: type Chinese and English, choose candidates, check the candidate position, switch with Shift, close the document while typing. In Xshell the state starts in English. Upgrade once with WeCom open, then again after closing it. Word, Notepad and Firefox behave as before.
-
-## For the owner
-
-1. Accept the design, including that the 32-bit part is always installed.
-2. Tell where WPS is installed on the 7700, so its type can be checked.
