@@ -11,7 +11,7 @@ not current authority.
 
 - **Punctuation:** [D051](#d051--paired-punctuation) records the paused experiment and its surviving requirements boundary. [D061 / D066](#d061--d066--punctuation-and-rc-supersession) records the reversal of the first-release pin decision.
 - **Windows architecture:** [D072](#d072--windows-boundary) establishes the architecture authority. [D082](#d082--advanced-windows-native-architecture--faithful-fcitx5-port) scopes the semantic-authority change. [D083](#d083--stage-4-closure-and-onpopcontext-scope) scopes the popped-context lifecycle change.
-- **Windows settings:** [D085](#d085--windows-next-work-after-the-minimal-tray-official-settings-ui-then-the-exe-installer-partial-supersession-of-u1s-selection-method-and-of-the-broad-settings-ui-exclusion) governs order, installer form and user data. [D086](#d086--scoped-windows-settings-executable-licence-and-upstream-integration) governs the upstream-derived executable's licence. [D087](#d087--windows-settings-ui-fusion-owned-c--winui-3-presentation-supersedes-d085s-presentation-clause-only) governs presentation. [D088](#d088--windows-candidate-presentation-configuration-narrow-supersession-of-d085d087s-no-additional-configuration-store-for-presentation-only) governs the candidate-layout storage exception. [D093](#d093) covers candidate appearance and the Settings gear. [D094](#d094) governs the input indicator and TIP registration cleanup. [D095](#d095) is the licensing authority for the Fusion-owned Windows code.
+- **Windows settings:** [D085](#d085--windows-next-work-after-the-minimal-tray-official-settings-ui-then-the-exe-installer-partial-supersession-of-u1s-selection-method-and-of-the-broad-settings-ui-exclusion) governs order, installer form and user data. [D086](#d086--scoped-windows-settings-executable-licence-and-upstream-integration) governs the upstream-derived executable's licence. [D087](#d087--windows-settings-ui-fusion-owned-c--winui-3-presentation-supersedes-d085s-presentation-clause-only) governs presentation. [D088](#d088--windows-candidate-presentation-configuration-narrow-supersession-of-d085d087s-no-additional-configuration-store-for-presentation-only) governs the candidate-layout storage exception. [D093](#d093) covers candidate appearance and the Settings gear. [D094](#d094) governs the input indicator and TIP registration cleanup. [D095](#d095) is the licensing authority for the Fusion-owned Windows code. [D096](#d096) permits the configuration and tray entry for the input state per application.
 - **Windows Host recovery:** [D084](#d084--windows-stage-6-wp7-daily-use-acceptance-u6-open-on-new-window-u7-presentation) decides the U7 presentation. [D092](#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) replaces its no-automatic-restart and no-hang-detection exclusion and is the only automatic Host restarter.
 
 ## D001–D021 — project and initial architecture
@@ -591,7 +591,7 @@ desktop-configuration product stays outside scope.
 standard per-user paths (`%APPDATA%\Fcitx5\{config,data}`). Keep engine
 and global values in their official sources. U1's prohibition on Fusion
 files, switches or registry keys bars an additional configuration store,
-subject only to the D088 candidate-layout exception. The prohibition on a
+subject only to the D088 candidate-layout exception and the [D096](#d096) application-state exception. The prohibition on a
 Fusion-specific data location stands. Upgrade preserves user data; uninstall
 keeps it unless the user chooses removal.
 
@@ -602,7 +602,7 @@ D087 superseded D085's presentation clause on 2026-10-21. The upstream
 adaptation investigation is retained in the [feasibility record](windows-settings-ui-feasibility.md).
 
 **Other boundaries retained.** D084 still governs WP7 acceptance, the tray's
-first installed run is the owner's check, and U6 and the minimal tray scope remain effective with two extensions. See [D092](#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) for automatic recovery and [D093](#d093) for the candidate-window Settings trigger. [D094](#d094) scopes TIP registration and cleanup.
+first installed run is the owner's check, and U6 and the minimal tray scope remain effective with two extensions. See [D092](#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) for automatic recovery and [D093](#d093) for the candidate-window Settings trigger. [D094](#d094) scopes TIP registration and cleanup. [D096](#d096) adds the tray entry for the most recent application.
 
 ## D086 — scoped Windows settings executable licence and upstream integration
 
@@ -617,7 +617,7 @@ for the bounded upstream-derived implementation. Its scope remains attached
 to that executable and derivative code after D087. This authorization covers
 neither public release, machine installation/registration, merge, selection
 of U4 signing/channel, nor EXE installer implementation. D085 governs work
-order, configuration and user data, with the D088 storage exception.
+order, configuration and user data, with the D088 and [D096](#d096) storage exceptions.
 
 **Historical upstream maintenance (2026-10-20).** The owner-maintained `choicky/fcitx5-configtool` fork was the source home for reusable configtool UI adaptations, on a dedicated branch based on the pinned upstream 5.1.16 commit. The Windows product repository owns FusionHost transport, tray, packaging and source-pin/build integration. The single `fcitx5-qt` MSVC path-portability fix remains a separate, reviewable patch; no fork was authorized or created for fcitx5-qt by this decision.
 
@@ -1004,6 +1004,30 @@ were considered.
 authorization for the retired Qt client is history. Signing and the distribution channel (U4) stay open.
 
 **Status.** Accepted (2026-12-26). It applies from the first release after 0.5.0.
+
+<a id="d096"></a>
+## D096 — Windows input state per application: its configuration and tray entry
+
+Accepted by the owner on 2026-12-26. Windows only.
+
+**The decision.** Fusion may keep one more Fcitx configuration of its own, for the input state per application
+([R81](windows-stage6-plan.md#r81)). It holds the application list, when entries apply, and what the feature needs to
+migrate once. It uses Fcitx's schema, serializer and per-user configuration path, and the Host is its only reader and
+writer. The tray may offer the same choice for the application last typed in, and save it through the settings channel.
+
+**Why.** Fcitx has no such option. fcitx5-macos keeps its list in the configuration of its own frontend, and the Windows
+frontend has none. Storing the list in an upstream file risks losing it when upstream rewrites that file.
+
+**Narrow supersession.** [D085](#d085--windows-next-work-after-the-minimal-tray-official-settings-ui-then-the-exe-installer-partial-supersession-of-u1s-selection-method-and-of-the-broad-settings-ui-exclusion)'s
+bar on an additional configuration store is lifted for this configuration only, beside the D088 exception. The tray
+actions of D084 U7, D092 and D093 gain this one entry.
+
+**Boundaries.** The global options `ActiveByDefault`, `ShareInputState` and `resetStateWhenFocusIn` stay in Fcitx's own
+configuration and are not copied. D084 U6 is unchanged: the feature never opens or closes the keyboard. D072 §9 stands:
+focus ends no composition. The D094 observation stays display-only. Application names stay on the machine and out of logs.
+
+**Status.** Accepted (2026-12-26). See the [design](windows-app-input-state.md#r81-design). Implementation status is in
+the R81 row.
 
 ## Current authority rule
 
