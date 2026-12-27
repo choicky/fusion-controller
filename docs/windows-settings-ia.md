@@ -288,7 +288,7 @@ Host 校验字段的基本约束和 UTF-8，用 `addPhrase` 构造字典并 `sav
 
 | 分组 | 内容 |
 |---|---|
-| 版本 | 版本号（含构建标识）、输入法后台连接状态（“已连接 / 未连接”） |
+| 版本 | 版本号（含构建标识）、“检查更新”按钮（[R83](windows-stage6-plan.md#r83)：点一次查一次，只给出发布页链接）、输入法后台连接状态（“已连接 / 未连接”） |
 | 备份与恢复 | 备份个人数据、从备份恢复。设置、学过的词和短语存成一个文件，恢复时按组整体替换（[设计](windows-personal-data-backup.md)）。 |
 | 诊断 | 本次运行的诊断记录；技术信息（端点、incarnation 等） |
 | 本版本暂不支持的设置 | 切换时的输入法提示 4 项（`Behavior/ShowInputMethodInformation`、`showInputMethodInformationWhenFocusIn`、`CompactInputMethodInformation`、`ShowFirstInputMethodInformation`：未打包 notifications 组件）；简繁转换（未打包 chttrans）；云拼音；搜狗 .scel 导入；Ctrl/Alt/Win 组合与单按其他修饰键（Windows 输入路径限制，单按 Shift 的中英文切换受支持，见[使用指南](windows-daily-use.md#lone-shift)）。 |

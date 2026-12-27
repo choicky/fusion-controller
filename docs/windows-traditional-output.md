@@ -13,14 +13,17 @@ Evidence: the agent's Linux measurements of 2026-12-27 with the pinned revisions
 - The conversion needs OpenCC (Apache 2.0) and Marisa (BSD or LGPL), together about 0.4 MB on Linux, and about 1.1 MB of data.
 - The module has its own simpler table as an alternative. It converts single characters, and its origin is not documented.
 - The upstream default is the Taiwan standard for characters (`s2tw`), without changing words.
+- On Windows the module passes the data path in the system code page, while OpenCC expects UTF-8. All four standards failed from a folder with Chinese characters on the 7700 ([probe](https://github.com/choicky/fusion-controller/issues/179#issuecomment-8107598497)).
 - When the data cannot be loaded, the text silently stays Simplified, and the module still reports success.
 - Upstream switches with Ctrl+Shift+F. Ctrl combinations do not reach the engine on Windows, so this key cannot work.
 
 ## Design
 
-**1. Reuse the upstream module unchanged,** with OpenCC as its engine and its own configuration `conf/chttrans.conf`. No conversion code of our own, and no second setting for the same thing. The simpler table is not offered, because its origin is not documented.
+**1. Reuse the upstream module,** with OpenCC as its engine and its own configuration `conf/chttrans.conf`. No conversion code of our own, and no second setting for the same thing. The simpler table is not offered, because its origin is not documented.
 
-**2. Package.** OpenCC and Marisa are built from pinned versions in the existing dependency build. The complete matching data set, the licences and the notices go into the package. The package check converts a known sentence, so missing data cannot stay unnoticed.
+The path conversions for Windows go into the existing `cmake/patches/chinese-addons-msvc.patch` of fusion-windows. The shared engine and its pin do not change.
+
+**2. Package.** OpenCC, Marisa and the header-only `nlohmann_json` (MIT, needed to compile the module) are built from pinned versions in the existing dependency build. The complete matching data set, the licences and the notices go into the package. The package check converts a known sentence, so missing data cannot stay unnoticed.
 
 **3. What the user sees.** In Settings under 输入:
 
