@@ -185,33 +185,11 @@ Auxiliary Filter:
 
 `fcitx5-android` 已有 ConfigEnum/ConfigKey 通用 UI，应优先复用；除非实际验证不足，不增加 MoQi-specific Android settings UI 或修改 candidate frontend protocol。
 
-### 5.1 成对标点目标（D051）
+### 5.1 成对标点（D098）
 
-成对标点复用现有 Fcitx5 Chinese Addons 的 punctuation setting/mechanism。启用成对标点行为时，当前用户可见目标集合严格为以下 19 组；不得静默扩展：
+输入左符号时自动补上右符号，光标停在中间，安卓和 Windows 一致，默认打开。规则跟随**上屏的符号**，不跟随按键；候选和安卓符号面板里选的左符号同样适用。符号对照表只在共享标点模块中登记一处。
 
-1. （）
-2. “”
-3. ‘’
-4. ()
-5. []
-6. {}
-7. ""
-8. 【】
-9. 「」
-10. 『』
-11. 《》
-12. 〈〉
-13. ［］
-14. ｛｝
-15. 〖〗
-16. 〔〕
-17. «»
-18. <>
-19. ‹›
-
-这 19 组是本项目的 authoritative target set。扩展到集合之外必须另行作出明确决定。
-
-实现方向仍复用现有上游 paired-punctuation mechanism；不得因此引入 structured candidate API、Pinyin/Table paired-punctuation plumbing、新 punctuation state machine、LibIME/Fcitx core/Android candidate protocol 修改。19 组目标及其历史实验保留为产品边界参考；D066 已将实验扩展移出当前首发范围并恢复发布 pin 的 upstream 基线。未来若重新开启该扩展，必须另行作出决定并完成适用的 source/runtime 验证；冻结首发范围见 `docs/first-release-baseline.md` §2/§6；首发后的共享引擎映射记录见 [ROADMAP](ROADMAP.md#current-state)。
+适用的 14 组、操作结果和验收测试见[设计](paired-punctuation.md)。增减符号组须另行决定。
 
 ## 6. 词库与语言模型
 

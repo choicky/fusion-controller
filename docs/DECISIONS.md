@@ -9,7 +9,7 @@ not current authority.
 
 ### Related decisions
 
-- **Punctuation:** [D051](#d051--paired-punctuation) records the paused experiment and its surviving requirements boundary. [D061 / D066](#d061--d066--punctuation-and-rc-supersession) records the reversal of the first-release pin decision.
+- **Punctuation:** [D098](#d098) governs paired marks. [D051](#d051--paired-punctuation) is the superseded experiment. [D061 / D066](#d061--d066--punctuation-and-rc-supersession) records the reversal of the first-release pin decision.
 - **Windows architecture:** [D072](#d072--windows-boundary) establishes the architecture authority. [D082](#d082--advanced-windows-native-architecture--faithful-fcitx5-port) scopes the semantic-authority change. [D083](#d083--stage-4-closure-and-onpopcontext-scope) scopes the popped-context lifecycle change.
 - **Windows settings:** [D085](#d085--windows-next-work-after-the-minimal-tray-official-settings-ui-then-the-exe-installer-partial-supersession-of-u1s-selection-method-and-of-the-broad-settings-ui-exclusion) governs order, installer form and user data. [D086](#d086--scoped-windows-settings-executable-licence-and-upstream-integration) governs the upstream-derived executable's licence. [D087](#d087--windows-settings-ui-fusion-owned-c--winui-3-presentation-supersedes-d085s-presentation-clause-only) governs presentation. [D088](#d088--windows-candidate-presentation-configuration-narrow-supersession-of-d085d087s-no-additional-configuration-store-for-presentation-only) governs the candidate-layout storage exception. [D093](#d093) covers candidate appearance and the Settings gear. [D094](#d094) governs the input indicator and TIP registration cleanup. [D095](#d095) is the licensing authority for the Fusion-owned Windows code. [D096](#d096) permits the configuration and tray entry for the input state per application. [D097](#d097) covers personal data backup and restore.
 - **Windows Host recovery:** [D084](#d084--windows-stage-6-wp7-daily-use-acceptance-u6-open-on-new-window-u7-presentation) decides the U7 presentation. [D092](#d092--windows-host-automatic-orderly-restart-with-a-cap-partial-supersession-of-d084-u7) replaces its no-automatic-restart and no-hang-detection exclusion and is the only automatic Host restarter.
@@ -205,15 +205,13 @@ incomplete where `docs/THIRD_PARTY_LICENSES.md` says so. This evidence debt is
 not a blanket download or release blocker.
 
 ### D051 — paired punctuation
-The expanded paired-punctuation experiment is **PAUSED**. Its 19-pair target,
-upstream mechanism and implementation limits are recorded in
-[REQUIREMENTS §5.1](REQUIREMENTS.md#51-成对标点目标d051). Reopening the expansion
-requires a separate decision and applicable source/runtime validation.
+**Superseded by [D098](#d098) on 2026-12-27.** The experiment added a second
+column to the key table for some keys. It could not cover marks on two keys,
+keys with several marks, or the Android symbol panel.
 
 [D066](#d061--d066--punctuation-and-rc-supersession) excluded the experiment
-from the first release. The later two-line shared-engine mapping is a shipped
-observation, with neither acceptance nor reversion decided in this record.
-See [ROADMAP](ROADMAP.md#current-state) for that observation.
+from the first release. D098 removes the two-line shared-engine mapping that
+shipped later.
 
 ### D052–D053 — MoQi downstream boundary
 MoQi remains downstream-only. Upstream contribution work is closed/non-blocking;
@@ -1044,6 +1042,25 @@ replace the listed files while the Host is stopped in order. [D085](#d085--windo
 
 **Status.** Accepted (2026-12-27). See the [design](windows-personal-data-backup.md). Implementation status is in the
 [R82](windows-stage6-plan.md#r82) row.
+
+<a id="d098"></a>
+## D098 — Paired marks follow the mark, on both lines
+
+Accepted by the owner on 2026-12-27. Shared engine, affects Android and Windows. Supersedes
+[D051](#d051--paired-punctuation).
+
+**The decision.** An opening mark gets its closing mark, with the caret between them, wherever the mark came from: a key,
+the candidates or the Android symbol panel. The shared punctuation module holds the only table of pairs. Each platform
+decides from its document whether a closing mark is passed over. Fourteen full-width pairs, no half-width ones. The
+upstream option `TypePairedPunctuationsTogether` is the switch and is on by default in Fusion. A saved value is kept.
+
+**Removed.** The two lines for `«` and `‹` in the shared key table, so that the table equals upstream again.
+
+**Fork cost.** A small extension of the upstream punctuation module and of its candidate commit, and one changed default.
+LibIME and Fcitx stay unmodified.
+
+**Status.** Accepted (2026-12-27). See the [design](paired-punctuation.md). Implementation status is in the
+[R86](windows-stage6-plan.md#r86) row.
 
 ## Current authority rule
 
