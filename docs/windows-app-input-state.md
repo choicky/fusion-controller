@@ -108,9 +108,12 @@ This path has not existed so far, because every context is activated at bind. Tw
 | Command Prompt and PowerShell in the classic console | `conhost.exe` |
 | WezTerm | `wezterm-gui.exe` |
 | Git Bash | `mintty.exe` |
-| Xshell | `Xshell.exe`, no effect until [R8](windows-stage6-plan.md#r8) |
+| Xshell | `Xshell.exe`. Xshell 8 also runs `XshellCore.exe` (owner’s PC, 2026-12-27), which has to join the list |
+| ConEmu, and Cmder which uses it | `ConEmu64.exe`, `ConEmu.exe`, to be added (owner, 2026-12-27) |
 | PuTTY | `putty.exe` |
 | Alacritty | `alacritty.exe` |
+
+**Owner, 2026-12-27:** more common terminals should start in English. MobaXterm, SecureCRT, Tabby, WindTerm, FinalShell, KiTTY, Hyper and Termius join when the process name is confirmed from the vendor or the installer. An entry covers the whole application, so a program that is mainly something else stays out.
 
 The names are expectations, not measurements. The trial confirms Windows Terminal, Command Prompt and PowerShell, and any other terminal the owner has. The rest are recorded as not verified. Elevated terminals are measured with R8.
 

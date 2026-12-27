@@ -96,7 +96,7 @@
 <a id="input-state"></a>
 **中英文状态与按应用设置**（[R81](windows-stage6-plan.md#r81)，结构由 owner 于 2026-12-26 批准，[fusion-windows PR #107](https://github.com/choicky/fusion-windows/pull/107)）。判断规则、内置名单和验收见[设计](windows-app-input-state.md#r81-design)。
 
-- 没用过的内置终端不显示，但首次使用时同样生效。
+- 没用过的内置终端不进入可修改的列表，但首次使用时同样生效。列表下方用一行可展开的说明写出全部内置终端（owner 2026-12-27），免得误以为没有。
 - 添加应用时先列出最近用本输入法打过字的应用，也可以输入程序文件名或浏览程序文件。最近应用只留在 Host 内存中，不写入文件和日志。
 - 设置页沿用保存 / 放弃修改。托盘菜单“最近使用的应用”提供同样的选择，立即生效。
 - 保存时 Host 先核对应用设置是否已被别处修改。已修改则不覆盖，设置页保留草稿，由用户选择重新加载。
@@ -284,12 +284,15 @@ Host 校验字段的基本约束和 UTF-8，用 `addPhrase` 构造字典并 `sav
 | 自定义按键（展开） | 中英文切换按键列表 | `Hotkey/AltTriggerKeys` | 副 | 编辑完整列表，与主位置的预设同步。 |
 | 自定义按键（展开） | 其他系统快捷键 | `Hotkey/ActivateKeys` `Hotkey/DeactivateKeys` `Hotkey/ConsumeRedundantActivateKeys` `Hotkey/Enumerate*` `Hotkey/TogglePreedit` `Hotkey/ModifierOnlyKeyTimeout` | **主** | 大白话名称；“回退翻页”四项（`Hotkey/PrevPage` 等）说明为“其他候选列表的翻页键”。 |
 
-### 4.8 关于
+### 4.8 备份与恢复
+
+左侧单独一项，放在“关于”上面（owner 2026-12-27 试用后决定）。备份个人数据、从备份恢复。设置、学过的词和短语存成一个文件，恢复时按组整体替换（[设计](windows-personal-data-backup.md)）。
+
+### 4.9 关于
 
 | 分组 | 内容 |
 |---|---|
 | 版本 | 版本号（含构建标识）、“检查更新”按钮（[R83](windows-stage6-plan.md#r83)：点一次查一次，只给出发布页链接）、输入法后台连接状态（“已连接 / 未连接”） |
-| 备份与恢复 | 备份个人数据、从备份恢复。设置、学过的词和短语存成一个文件，恢复时按组整体替换（[设计](windows-personal-data-backup.md)）。 |
 | 诊断 | 本次运行的诊断记录；技术信息（端点、incarnation 等） |
 | 本版本暂不支持的设置 | 切换时的输入法提示 4 项（`Behavior/ShowInputMethodInformation`、`showInputMethodInformationWhenFocusIn`、`CompactInputMethodInformation`、`ShowFirstInputMethodInformation`：未打包 notifications 组件）；简繁转换（未打包 chttrans）；云拼音；搜狗 .scel 导入；Ctrl/Alt/Win 组合与单按其他修饰键（Windows 输入路径限制，单按 Shift 的中英文切换受支持，见[使用指南](windows-daily-use.md#lone-shift)）。 |
 
