@@ -41,7 +41,7 @@ default reference to that file — and, as the paragraph above says, nothing on 
 entry, no registration. **The next attempt, `+3325514`, is the accepted installer build:** installing (over the
 zip-installed `0.0.0-winui3+43a832f`), Chinese input in Notepad, the "已安装的应用" entry with that version,
 uninstalling from it while keeping user data, and a reinstall that kept learning data and settings were all carried
-out and all passed. The [current installer](windows-stage6-plan.md#r59-package) is recorded in the Stage 6 plan.
+out and all passed. The [current installer](windows-stage6-plan.md#r92-package) is recorded in the Stage 6 plan.
 
 **ZIP fallback.** The pre-releases publish only the installer. If you have a local package ZIP for a scripted
 install or rollback, extract it and run `install.ps1` **elevated** (`-PackageDir <extracted folder>`, default is the script's
