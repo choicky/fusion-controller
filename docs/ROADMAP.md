@@ -24,13 +24,13 @@ The first Fusion Enhanced release is published. This table records post-D068 cur
 
 ### Shared engine pin set
 
-The table sets the shared engine target. The addons pin adds the shared part of [R88 punctuation after a number](windows-stage6-plan.md#r88) to [R79 emoji positions](windows-stage6-plan.md#r79) and [R59 common words and AI phrases](windows-stage6-plan.md#r59). All three affect Android and Windows. Both lines have adopted R59 and R79, and neither has released R88 yet. Validate each line against its actual pins. Evidence from one line does not validate the other.
+The table sets the shared engine target. The addons pin adds the interface for learned words of [R87](windows-stage6-plan.md#r87) to [R88 punctuation after a number](windows-stage6-plan.md#r88), [R79 emoji positions](windows-stage6-plan.md#r79) and [R59 common words and AI phrases](windows-stage6-plan.md#r59). All four are shared engine work. The R87 interface changes nothing for a user until a product calls it. Both lines have released R59 and R79, and neither has released R88 yet. Validate each line against its actual pins. Evidence from one line does not validate the other.
 
 | Component | Repository | SHA | Commit date | Source branch |
 |---|---|---|---|---|
 | fcitx5 | `fcitx/fcitx5` | `a7f2528773ebfec98a20c49b6eea2333110b1c88` | 2026-10-12 | `master` |
 | LibIME | `fcitx/libime` | `171edcf137001e8eb8274f53ec010058cda70b09` | 2026-09-23 | `master` |
-| addons | `choicky/fcitx5-chinese-addons` | `06d2b11d076806cf3f61f9ad2741c4b4c1285c57` | 2026-12-27 | `fusion` |
+| addons | `choicky/fcitx5-chinese-addons` | `dbf80c7353c91a5cc61e95bccf721c381a865f9c` | 2026-12-27 | `fusion` |
 
 | Shared data | Repository | Tag | SHA-256 | Published | Compatibility and follow-up |
 |---|---|---|---|---|---|
@@ -38,8 +38,8 @@ The table sets the shared engine target. The addons pin adds the shared part of 
 
 | Line | Current addons pin (fcitx5 and LibIME match the set) | Adoption of the new addons pin | Dictionary delivery |
 |---|---|---|---|
-| Android | `20affd11d0ad38848947dfd6b709a99e87dd617d` since v0.1.3-fusion.20 | Merged into `fusion` 2026-12-27 ([Android PR #35](https://github.com/choicky/fcitx5-android/pull/35), merge `d749eac`), not released. The owner accepted a test build on his phone on 2026-12-27. The next Android release is pending. | Embeds the verified v4 index from `dictionary-v2.0.0` since v0.1.3-fusion.18. |
-| Windows | `20affd11d0ad38848947dfd6b709a99e87dd617d` since [`v0.5.0`](windows-stage6-plan.md#r59-package) | Merged into `main` 2026-12-27 ([fusion-windows PR #105](https://github.com/choicky/fusion-windows/pull/105), merge `1e869d6`), not released. Target the next Windows package. | Current release [`0.5.0`](windows-stage6-plan.md#r59-package) packages the verified v4 index from `dictionary-v2.0.0`. |
+| Android | `20affd11d0ad38848947dfd6b709a99e87dd617d` since v0.1.3-fusion.20 | **Behind the table:** `fusion` is at `06d2b11`. Reason: R87 has no Android page, so the interface has no caller there. Target: the first Android engine update after the next release. `06d2b11` itself is merged into `fusion` 2026-12-27 ([Android PR #35](https://github.com/choicky/fcitx5-android/pull/35), merge `d749eac`), not released. The owner accepted a test build on his phone on 2026-12-27. The next Android release is pending. | Embeds the verified v4 index from `dictionary-v2.0.0` since v0.1.3-fusion.18. |
+| Windows | `20affd11d0ad38848947dfd6b709a99e87dd617d` since [`v0.5.0`](windows-stage6-plan.md#r59-package) | **Behind the table:** `main` is at `06d2b11`. Target: the Windows part of R87. `06d2b11` itself is merged into `main` 2026-12-27 ([fusion-windows PR #105](https://github.com/choicky/fusion-windows/pull/105), merge `1e869d6`), not released. Target the next Windows package. | Current release [`0.5.0`](windows-stage6-plan.md#r59-package) packages the verified v4 index from `dictionary-v2.0.0`. |
 
 ## Completed phases
 

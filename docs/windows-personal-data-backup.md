@@ -3,7 +3,7 @@
 
 **Accepted by the owner 2026-12-27.** This document is the design authority for R82. The [R82](windows-stage6-plan.md#r82) row holds the scope and the status. Order: after [R8](windows-32bit-applications.md).
 
-Evidence: static review of fusion-windows `6e7c52d`, and the agent's Linux measurements of 2026-12-27 ([fusion-controller #180](https://github.com/choicky/fusion-controller/issues/180#issuecomment-8099305029)). Nothing here has run on Windows.
+Evidence: static review of fusion-windows `6e7c52d`, and the agent's Linux measurements of 2026-12-27 ([fusion-controller #180](https://github.com/choicky/fusion-controller/issues/180#issuecomment-8099305029)). The first version (PR #110) passed its isolated tests on Windows and the owner’s trial on the 7700, see the [R82](windows-stage6-plan.md#r82) row. Point 3a has not run anywhere.
 
 ## What is known
 
@@ -55,6 +55,6 @@ Logs, diagnostics, downloads, caches and the Settings backups are left out. So a
 
 ## Acceptance
 
-**Isolated,** with synthetic data in scratch folders: round trip of every listed file, each group alone, a damaged, truncated, oversized, newer or foreign file, a path outside the data folder, a failure at every step of the swap, a Host that does not stop or does not start, and an interrupted restore. The learned words are compared through the engine before and after.
+**Isolated,** with synthetic data in scratch folders: round trip of every listed file, each group alone, a damaged, truncated, oversized, newer or foreign file, a path outside the data folder, a failure at every step of the swap, a Host that does not stop or does not start, and an interrupted restore. The learned words are compared through the engine before and after. For 3a: a backup while a word is being typed, the newest learned word in the file without a restart, a write error, a change during the read, and a Host that is missing, hung or too old. Times of backup and restore before and after the change.
 
 **Owner's trial.** Back up on the 7700, restore on a second PC, and type some learned words and phrases there. Then undo the restore with the automatic backup.

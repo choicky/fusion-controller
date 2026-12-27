@@ -21,7 +21,7 @@ Evidence: the agent's Linux measurements of 2026-12-27 with the pinned revisions
 
 **1. Reuse the upstream module,** with OpenCC as its engine and its own configuration `conf/chttrans.conf`. No conversion code of our own, and no second setting for the same thing. The simpler table is not offered, because its origin is not documented.
 
-The path conversions for Windows go into the existing `cmake/patches/chinese-addons-msvc.patch` of fusion-windows. The shared engine and its pin do not change.
+Two compatibility changes go into the existing `cmake/patches/chinese-addons-msvc.patch` of fusion-windows: the path conversions, and four preprocessor lines inside a macro argument in `chttrans.h`, which MSVC rejects. **Why there:** it is the registered place for MSVC-only differences of this module, Android does not need them, and the shared engine and its pin stay as they are. **Alternatives:** the shared fork would carry the lines for both lines without need, and a UTF-8 process manifest would change every narrow conversion of the Host. **Cost:** a few lines to check at each addons pin move. The build fails when the patch does not apply.
 
 **2. Package.** OpenCC, Marisa and the header-only `nlohmann_json` (MIT, needed to compile the module) are built from pinned versions in the existing dependency build. The complete matching data set, the licences and the notices go into the package. The package check converts a known sentence, so missing data cannot stay unnoticed.
 
