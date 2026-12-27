@@ -296,7 +296,7 @@ Host 校验字段的基本约束和 UTF-8，用 `addPhrase` 构造字典并 `sav
 |---|---|
 | 版本 | 版本号（含构建标识）、“检查更新”按钮（[R83](windows-stage6-plan.md#r83)：点一次查一次，只给出发布页链接）、输入法后台连接状态（“已连接 / 未连接”） |
 | 诊断 | 本次运行的诊断记录；技术信息（端点、incarnation 等） |
-| 本版本暂不支持的设置 | 切换时的输入法提示 4 项（`Behavior/ShowInputMethodInformation`、`showInputMethodInformationWhenFocusIn`、`CompactInputMethodInformation`、`ShowFirstInputMethodInformation`：未打包 notifications 组件）；云拼音；搜狗 .scel 导入；Ctrl/Alt/Win 组合与单按其他修饰键（Windows 输入路径限制，单按 Shift 的中英文切换受支持，见[使用指南](windows-daily-use.md#lone-shift)）。 |
+| 本版本暂不支持的设置 | 切换时的输入法提示 4 项（`Behavior/ShowInputMethodInformation`、`showInputMethodInformationWhenFocusIn`、`CompactInputMethodInformation`、`ShowFirstInputMethodInformation`：未打包 notifications 组件）；云拼音；Ctrl/Alt/Win 组合与单按其他修饰键（Windows 输入路径限制，单按 Shift 的中英文切换受支持，见[使用指南](windows-daily-use.md#lone-shift)）。 |
 
 ## 5. 不在本次范围
 
