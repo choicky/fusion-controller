@@ -3,7 +3,7 @@
 
 **Accepted by the owner on 2026-12-27** ([D098](DECISIONS.md#d098)). Affects Android and Windows. This document is the design authority. Status is in the [R86](windows-stage6-plan.md#r86) row, which covers both lines.
 
-Evidence: source review of 2026-12-27 at addons `215f470`, fcitx5 `a7f2528`, `fcitx5-android` `83479d9` and `fusion-windows` `5dbe4d6`. The engine and the Android part have passed their tests. Nothing has run on a phone or on Windows yet.
+Evidence: source review of 2026-12-27 at addons `215f470`, fcitx5 `a7f2528`, `fcitx5-android` `83479d9` and `fusion-windows` `5dbe4d6`. The engine and the Android part have passed their tests and the owner's trial on his phone (2026-12-28). Nothing has run on Windows yet.
 
 ## What the user gets
 
