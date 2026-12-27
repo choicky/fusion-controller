@@ -32,7 +32,8 @@ finished. A failed install aborts the wizard with the exit code and that path in
 re-running the EXE retries it from the start; a failed uninstall keeps the "已安装的应用" entry so it can be retried.
 Neither path modifies `PATH`, force-deletes a directory a process holds, or touches `%APPDATA%\Fcitx5` unless removal was
 chosen. A version directory held by a running application stays until the next uninstall after sign-out (R28); both paths
-report the holders.
+report the holders. In 0.6.0 the uninstaller can hold it itself ([R92](windows-stage6-plan.md#r92)). After a restart you
+can delete what is left in `C:\Program Files\Fcitx5 Fusion` by hand.
 
 The first real attempt (2026-10-23, `+c2a5ee1`) failed exactly this way: it stopped at exit 1 in `Add-Type` — NSIS had
 unpacked its own native `System.dll` into the working directory the installer gave PowerShell, and `Add-Type` resolved the
@@ -786,7 +787,7 @@ No daily report is required, and no feedback is needed for a day without problem
   it, and the owner kept its rules on 2026-12-24: that first answer now refuses a key when the engine has reported itself off for that
   window, and refuses the character-less keys the idle engine is measured handing back — the function row `F1`–`F24`,
   Apps, PrintScreen, Pause, ScrollLock, and the browser/volume/media block. **The owner verified this on
-  `0.0.0-winui3+4348769` on 2026-11-01** — the seven checks below — and every later build, including the [current 0.5.0 release](windows-stage6-plan.md#r59-package),
+  `0.0.0-winui3+4348769` on 2026-11-01** — the seven checks below — and every later build, including the [current 0.6.0 release](windows-stage6-plan.md#r92-package),
   carries the same behaviour plus the two Host-restart fixes and the [R71](windows-stage6-plan.md#r71) narrowing below. On a build carrying it:
   - **`F2` renames and `F5` refreshes in Explorer again**, in 双拼 and in English alike, and the letters, digits and
     punctuation you type after tapping `Shift` go into the document instead of vanishing; `F5` in Notepad and
