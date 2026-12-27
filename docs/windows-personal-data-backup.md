@@ -14,8 +14,8 @@ Evidence: static review of fusion-windows `6e7c52d`, and the agent's Linux measu
 
 ## Design
 
-**1. What the user sees.** Settings gets “备份与恢复” on the 关于 page, with two actions.
-- **备份:** choose a location, get one file such as `Fusion备份-2026-12-27.zip`.
+**1. What the user sees.** Settings gets “备份与恢复” as its own entry in the left navigation, directly above 关于 (owner, 2026-12-27, after the trial of the first version on the 关于 page). It has two actions.
+- **备份:** a “另存为” window opens with a name such as `Fusion备份-2026-12-27-0920.zip` filled in and ZIP as the file type. The user can change both name and place. That window is the confirmation.
 - **恢复:** choose a file, see its date, its Fusion version and its contents, choose *设置*, *学过的词和短语* or both, confirm. The current state is saved first, automatically.
 
 **2. Contents, by an explicit list.** A file that is not on the list is neither saved nor restored.
@@ -28,7 +28,14 @@ Evidence: static review of fusion-windows `6e7c52d`, and the agent's Linux measu
 
 Logs, diagnostics, downloads, caches and the Settings backups are left out. So are dictionary files, including those the user imported from a file (owner). Their names are listed, so the user knows what to import again.
 
-**3. The Host is stopped for both actions.** Settings uses the present orderly stop, restart marker and logon task ([D092](DECISIONS.md)). Chinese input is unavailable for a few seconds. The files are then complete and consistent, and nobody else writes them. No new protocol message and no engine change is needed. The alternative, saving and swapping files under a running engine, needs both and is harder to undo. Unfinished input that is not committed yet is lost, as with the present restart from the tray, and the confirmation says so. Preventing that would need a new Host operation, which this rare action does not justify. If the orderly stop fails, nothing is touched. The Host is never force-stopped for a backup or a restore.
+**3a. A backup does not stop the Host** (owner, 2026-12-27, because the first version took several seconds). Settings asks the Host to save now, through one new settings request, and then reads the files.
+- The Host saves through Fcitx on the engine thread and answers when the files are written. Typing goes on, and unfinished input is not lost.
+- Each file is replaced by renaming, so a read never sees half a file. If one of the learned files changes while Settings reads the set, Settings reads the set again. After a few attempts it reports a failure.
+- A save that did not reach the disk is reported and gives no backup file.
+- Settings only reads. The Host stays the only writer, as [D085](DECISIONS.md) and [D097](DECISIONS.md#d097) say.
+- A Host that does not run or does not answer gives a clear message. There is no fallback to stopping it.
+
+**3b. A restore stops the Host.** Settings uses the present orderly stop, restart marker and logon task ([D092](DECISIONS.md)). Chinese input is unavailable for a few seconds. The files are then complete, and nobody else writes them. The page shows each step while it waits. Swapping files under a running engine would need an engine change and is harder to undo. Unfinished input that is not committed yet is lost, as with the present restart from the tray, and the confirmation says so. If the orderly stop fails, nothing is touched. The Host is never force-stopped for a restore.
 
 **4. The file.** A ZIP with one description file: format version, Fusion version, date, and for each entry its path from the list, size and SHA-256. No user name, computer name or absolute path. It has no password (owner), because it stays local and a forgotten password would make it useless. The page says that it contains personal words and the names of applications with their own setting, and stays on the PC unless the user moves it.
 
@@ -44,7 +51,7 @@ Logs, diagnostics, downloads, caches and the Settings backups are left out. So a
 
 ## Delivery
 
-**Done 2026-12-27:** [fusion-windows PR #110](https://github.com/choicky/fusion-windows/pull/110), merge `13317d9`, without a Host, TIP or engine change. Status and evidence are in the [R82](windows-stage6-plan.md#r82) row.
+**Done 2026-12-27:** [fusion-windows PR #110](https://github.com/choicky/fusion-windows/pull/110), merge `13317d9`, without a Host, TIP or engine change. Status and evidence are in the [R82](windows-stage6-plan.md#r82) row. The own navigation entry, the “另存为” window and the backup without a stop (3a) follow in a second PR.
 
 ## Acceptance
 
