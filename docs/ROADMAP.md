@@ -30,7 +30,7 @@ The table sets the shared engine target. The addons pin adds the interface for l
 |---|---|---|---|---|
 | fcitx5 | `fcitx/fcitx5` | `a7f2528773ebfec98a20c49b6eea2333110b1c88` | 2026-10-12 | `master` |
 | LibIME | `fcitx/libime` | `171edcf137001e8eb8274f53ec010058cda70b09` | 2026-09-23 | `master` |
-| addons | `choicky/fcitx5-chinese-addons` | `dbf80c7353c91a5cc61e95bccf721c381a865f9c` | 2026-12-27 | `fusion` |
+| addons | `choicky/fcitx5-chinese-addons` | `215f4702990c42471919999abf5140406912ce00` | 2026-12-27 | `fusion` |
 
 | Shared data | Repository | Tag | SHA-256 | Published | Compatibility and follow-up |
 |---|---|---|---|---|---|
