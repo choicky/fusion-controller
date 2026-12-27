@@ -20,7 +20,7 @@ Evidence: source review of 2026-12-27 at addons `215f470`, fcitx5 `a7f2528`, `fc
 
 **The 14 pairs:** `“”` `‘’` `（）` `《》` `〈〉` `【】` `「」` `『』` `〔〕` `〖〗` `｛｝` `［］` `«»` `‹›`. Half-width `()` `[]` `{}` `<>` `""` are not paired, because code editors often do that themselves. Nothing changes in the English state.
 
-**The switch** is the upstream option `TypePairedPunctuationsTogether` (同时输入成对标点). It is **on by default** in Fusion (owner, 2026-12-27). A value that a user's file already holds is kept, on or off. With the switch off, everything is as it was.
+**The switch** is the upstream option `TypePairedPunctuationsTogether` (同时输入成对标点). It is **on by default** in Fusion (owner, 2026-12-27). A value that a user's file already holds is kept, on or off. With the switch off, everything is as it was, except that the two keys named under [Removed](#removed) have no mapping any more.
 
 ## Why the earlier attempts failed
 
@@ -36,7 +36,7 @@ Upstream pairs by key: only a key with one mapping and a second column can pair.
 
 No other place holds a list of pairs. The user's own punctuation map keeps deciding which mark a key gives.
 
-**2. Engine.** `pushPunctuationV2` also fills its second value from the table, so the present code of the engine types both marks with the caret between them. Choosing a mark from the punctuation candidates does the same. No new state, and no change to LibIME or Fcitx.
+**2. Engine.** `pushPunctuationV2` also fills its second value from the table, so the present code of the engine types both marks with the caret between them. Choosing a mark from the punctuation candidates does the same. A Space that chooses such a mark is used up, so that no space lands between the marks. No new state, and no change to LibIME or Fcitx.
 
 **3. Each platform settles what depends on the document.** It gets the text, the caret position and the mark that may be passed over.
 - *Pass over:* when nothing is selected and the text after the caret starts with that mark, only move the caret.
