@@ -31,7 +31,8 @@ Logs, diagnostics, downloads, caches and the Settings backups are left out. So a
 **3a. A backup does not stop the Host** (owner, 2026-12-27, because the first version took several seconds). Settings asks the Host to save now, through one new settings request, and then reads the files.
 - The Host saves through Fcitx on the engine thread and answers when the files are written. Typing goes on, and unfinished input is not lost.
 - Each file is replaced by renaming, so a read never sees half a file. If one of the learned files changes while Settings reads the set, Settings reads the set again. After a few attempts it reports a failure.
-- A save that did not reach the disk is reported and gives no backup file.
+- `user.dict` and `user.history` are written again by each save. If one of them did not reach the disk, Settings reports it and gives no backup file.
+- `mixed_english_user.tsv` is written by the engine at once after each learned English word, and not by the general save. The backup waits until such a pending write has run and takes the file as it is. If an earlier write of this file failed, the newest English words are missing in the backup, and nothing says so. The first version, which stopped the Host, has the same limit. An engine interface for this rare case would extend the fork and move the shared pin, which is out of proportion.
 - Settings only reads. The Host stays the only writer, as [D085](DECISIONS.md) and [D097](DECISIONS.md#d097) say.
 - A Host that does not run or does not answer gives a clear message. There is no fallback to stopping it.
 
