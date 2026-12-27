@@ -3,7 +3,7 @@
 
 **Accepted by the owner on 2026-12-27** ([D098](DECISIONS.md#d098)). Affects Android and Windows. This document is the design authority. Status is in the [R86](windows-stage6-plan.md#r86) row, which covers both lines.
 
-Evidence: source review of 2026-12-27 at addons `215f470`, fcitx5 `a7f2528`, `fcitx5-android` `83479d9` and `fusion-windows` `5dbe4d6`. Nothing here has run yet.
+Evidence: source review of 2026-12-27 at addons `215f470`, fcitx5 `a7f2528`, `fcitx5-android` `83479d9` and `fusion-windows` `5dbe4d6`. The engine and the Android part have passed their tests. Nothing has run on a phone or on Windows yet.
 
 ## What the user gets
 
@@ -20,7 +20,7 @@ Evidence: source review of 2026-12-27 at addons `215f470`, fcitx5 `a7f2528`, `fc
 
 **The 14 pairs:** `“”` `‘’` `（）` `《》` `〈〉` `【】` `「」` `『』` `〔〕` `〖〗` `｛｝` `［］` `«»` `‹›`. Half-width `()` `[]` `{}` `<>` `""` are not paired, because code editors often do that themselves. Nothing changes in the English state.
 
-**The switch** is the upstream option `TypePairedPunctuationsTogether` (同时输入成对标点). It is **on by default** in Fusion (owner, 2026-12-27). A value that a user's file already holds is kept, on or off. With the switch off, everything is as it was, except that the two keys named under [Removed](#removed) have no mapping any more.
+**The switch** is the upstream option `TypePairedPunctuationsTogether` (同时输入成对标点). It is **on by default** in Fusion (owner, 2026-12-27). A choice that differs from the default is stored and kept. Fcitx writes a value that equals the default as a comment and does not read it back. So a profile that was saved while the default was off has no stored choice, and pairing is on after the update. With the switch off, everything is as it was, except that the two keys named under [Removed](#removed) have no mapping any more.
 
 ## Why the earlier attempts failed
 

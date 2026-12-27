@@ -1052,7 +1052,8 @@ Accepted by the owner on 2026-12-27. Shared engine, affects Android and Windows.
 **The decision.** An opening mark gets its closing mark, with the caret between them, wherever the mark came from: a key,
 the candidates or the Android symbol panel. The shared punctuation module holds the only table of pairs. Each platform
 decides from its document whether a closing mark is passed over. Fourteen full-width pairs, no half-width ones. The
-upstream option `TypePairedPunctuationsTogether` is the switch and is on by default in Fusion. A saved value is kept.
+upstream option `TypePairedPunctuationsTogether` is the switch and is on by default in Fusion, also for profiles saved under
+the earlier default. A choice that differs from the default is kept.
 
 **Removed.** The two lines for `«` and `‹` in the shared key table, so that the table equals upstream again.
 
