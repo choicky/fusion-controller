@@ -1,7 +1,7 @@
 <a id="r87-design"></a>
 # R87 · Look up, add, change, remove and export personal words
 
-**Proposed 2026-12-27, not accepted by the owner. No implementation has started.** The [R87](windows-stage6-plan.md#r87) row holds the scope and the status. Order: after [R82](windows-personal-data-backup.md).
+**Accepted by the owner on 2026-12-27.** The [R87](windows-stage6-plan.md#r87) row holds the scope and the status. Order: after [R82](windows-personal-data-backup.md).
 
 Evidence: the agent's Linux measurements and source review of 2026-12-27 with the pinned revisions ([fusion-controller #180](https://github.com/choicky/fusion-controller/issues/180#issuecomment-8102638373), 30 of 30 probes). Nothing here has run on Windows or Android.
 
@@ -60,8 +60,8 @@ Android adopts the pin with its next release and changes nothing for the user.
 
 **Owner's trial.** Add the name of a friend and type it. Correct a wrong reading. Remove a word learned by mistake, restart, and see that it stays away.
 
-## For the owner
+## Owner decisions, 2026-12-27
 
-1. **Removing a word also removes its use history.** Recommended: yes. Otherwise the word returns with its old weight as soon as it is typed once more.
-2. **Place and form of the page:** “学过的词” under 词库, with changes that apply at once. Recommended: yes.
-3. **Windows first, no Android page for now.** Recommended: yes. An Android page can follow as its own item.
+1. Removing a word also removes its use history. Otherwise the word returns with its old weight as soon as it is typed once more.
+2. The page is “学过的词” under 词库, and changes apply at once.
+3. Windows first. An Android page would be its own item.
