@@ -1,7 +1,7 @@
 <a id="r84-design"></a>
 # R84 · Traditional Chinese output on Windows
 
-**Proposed 2026-12-27, not accepted by the owner. No implementation has started.** The [R84](windows-stage6-plan.md#r84) row holds the scope and the status.
+**Accepted by the owner on 2026-12-27.** The [R84](windows-stage6-plan.md#r84) row holds the scope and the status.
 
 Evidence: the agent's Linux measurements of 2026-12-27 with the pinned revisions ([fusion-controller #180](https://github.com/choicky/fusion-controller/issues/180#issuecomment-8099434804)), and a static review of `modules/chttrans` at addons `06d2b11` and of fusion-windows `13317d9`. Nothing here has run on Windows.
 
@@ -52,8 +52,8 @@ One fusion-windows PR on the 7700. It starts with a check that OpenCC builds and
 
 **Owner's trial.** Switch on in the tray, type a sentence in Word and in WeCom, compare 台湾 with and without local words, switch off, and see that the learned words are as before.
 
-## For the owner
+## Owner decisions, 2026-12-27
 
-1. **The four standards,** with 台湾 as the default, as upstream and Android do. Recommended: yes.
-2. **A switch in the tray menu.** Recommended: yes, because there is no key for it on Windows.
-3. **Two more components and about 1.5 MB.** Recommended: yes. Both licences allow it.
+1. The four standards, with 台湾 as the default, as upstream and Android do.
+2. A switch in the tray menu, because there is no key for it on Windows.
+3. Two more components, OpenCC and Marisa, and about 1.5 MB.
