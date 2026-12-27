@@ -108,12 +108,14 @@ This path has not existed so far, because every context is activated at bind. Tw
 | Command Prompt and PowerShell in the classic console | `conhost.exe` |
 | WezTerm | `wezterm-gui.exe` |
 | Git Bash | `mintty.exe` |
-| Xshell | `Xshell.exe`. Xshell 8 also runs `XshellCore.exe` (owner’s PC, 2026-12-27), which has to join the list |
-| ConEmu, and Cmder which uses it | `ConEmu64.exe`, `ConEmu.exe`, to be added (owner, 2026-12-27) |
+| Xshell | `Xshell.exe`, `XshellCore.exe` (Xshell 8, seen on the owner’s PC 2026-12-27) |
+| ConEmu, and Cmder which uses it | `ConEmu64.exe`, `ConEmu.exe` |
 | PuTTY | `putty.exe` |
 | Alacritty | `alacritty.exe` |
+| MobaXterm, SecureCRT, Tabby, WindTerm, Hyper | `MobaXterm.exe`, `SecureCRT.exe`, `Tabby.exe`, `WindTerm.exe`, `Hyper.exe` |
+| KiTTY | `kitty.exe`, `kitty_portable.exe` |
 
-**Owner, 2026-12-27:** more common terminals should start in English. MobaXterm, SecureCRT, Tabby, WindTerm, FinalShell, KiTTY, Hyper and Termius join when the process name is confirmed from the vendor or the installer. An entry covers the whole application, so a program that is mainly something else stays out.
+**Owner, 2026-12-27:** more common terminals should start in English. The names come from vendor sources given in [fusion-windows PR #113](https://github.com/choicky/fusion-windows/pull/113). FinalShell and Termius are left out, because no source confirms which process receives typing. An entry covers the whole application, so a program that is mainly something else stays out.
 
 The names are expectations, not measurements. The trial confirms Windows Terminal, Command Prompt and PowerShell, and any other terminal the owner has. The rest are recorded as not verified. Elevated terminals are measured with R8.
 
