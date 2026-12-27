@@ -19,7 +19,7 @@ Evidence: the agent's Linux measurements and source review of 2026-12-27 with th
 
 **2. Rules of the interface.**
 - A word is identified by its reading and its characters together.
-- All calls run on the engine thread. A change is refused while a word is being typed anywhere, with the existing busy message. Candidates on screen therefore never refer to a removed word.
+- All calls run on the engine thread. A change is refused while a word is being typed anywhere, with the existing busy message. A list that only shows predictions does not count as typing. Otherwise a prediction left in another window would block every change (measured on the 7700, 2026-12-27).
 - Removing a word also removes its history for that reading only.
 - Changing a reading checks the new one first, refuses if that word exists already, then adds and removes in one step and keeps the cost. The history of the old reading is removed, not moved.
 - Adding checks that the reading consists of valid pinyin syllables, and that the word is valid text within a length limit. The number of syllables may differ from the number of characters.

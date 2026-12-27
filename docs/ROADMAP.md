@@ -134,12 +134,12 @@ explicitly open/deferred items are:
 - [R80 dictionary switch feedback](windows-stage6-plan.md#r80) — done 2026-12-26, released in 0.5.0.
 - [R81 default input state per application](windows-stage6-plan.md#r81) — [design](windows-app-input-state.md#r81-design) and [D096](DECISIONS.md#d096) accepted 2026-12-26. Windows only. In progress, status in its row.
 - **Windows next, in this order (owner 2026-12-26):**
-  0. [R91](windows-stage6-plan.md#r91) an upgrade blocked by another FusionHost, after R84. [R90](windows-stage6-plan.md#r90) Foxit is fixed and passed the owner trial of 2026-12-27.
+  0. [R91](windows-stage6-plan.md#r91) an upgrade blocked by another FusionHost, in progress. [R90](windows-stage6-plan.md#r90) Foxit is fixed and passed the owner trial of 2026-12-27.
   1. [R81](windows-stage6-plan.md#r81) default input state per application, together with [R88](windows-stage6-plan.md#r88) punctuation after a number. [Design and steps](windows-app-input-state.md#r81-r88-delivery). The shared engine part of R88 affects Android and Windows. It is merged (2026-12-27) and in the pin set. The rows hold the status of the Windows work. The same package includes [R89](windows-stage6-plan.md#r89), normal priority for FusionHost.
   2. [R8](windows-stage6-plan.md#r8) 32-bit applications.
   3. [R82](windows-stage6-plan.md#r82) backup and restore of personal data.
   4. [R87](windows-stage6-plan.md#r87) personal word management.
-  5. Small items placed between these: [R83](windows-stage6-plan.md#r83) update check by button, merged; [R84](windows-stage6-plan.md#r84) Simplified–Traditional conversion; [R85](windows-stage6-plan.md#r85) Sogou `.scel` import.
+  5. Small items placed between these: [R83](windows-stage6-plan.md#r83) update check by button, merged; [R84](windows-stage6-plan.md#r84) Traditional Chinese output, merged; [R85](windows-stage6-plan.md#r85) Sogou `.scel` import.
   6. [R86](windows-stage6-plan.md#r86) caret between paired symbols.
 - [R74 transport fail-open read as an engine Forward leaves a preedit without an engine](windows-stage6-plan.md#r74): done and released in [0.4.2](windows-stage6-plan.md#r69-package) ([fusion-windows PR #89](https://github.com/choicky/fusion-windows/pull/89), merge `ae6e6e8`), resolved by [R69](windows-stage6-plan.md#r69) ([§8.7 e](windows-stage6-plan.md#r69-recovery-design)).
 - [Offline Windows Settings publish on the 7700](windows-stage6-plan.md#r70). Not scheduled. MSBuild looked for `Microsoft.Windows.SDK.BuildTools.MSIX.BeforeCommon.props` under `buildTransitive`, while the package ships it only under `build`. The original error log is unavailable.
