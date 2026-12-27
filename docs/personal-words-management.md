@@ -3,7 +3,7 @@
 
 **Accepted by the owner on 2026-12-27.** The [R87](windows-stage6-plan.md#r87) row holds the scope and the status. Order: after [R82](windows-personal-data-backup.md).
 
-Evidence: the agent's Linux measurements and source review of 2026-12-27 with the pinned revisions ([fusion-controller #180](https://github.com/choicky/fusion-controller/issues/180#issuecomment-8102638373), 30 of 30 probes). Nothing here has run on Windows or Android. The interface of step 1 passed on Linux: CTest 32 of 32 with GCC and Clang, new tests also with ASan and UBSan, and six injected failure checks.
+Evidence: the agent's Linux measurements and source review of 2026-12-27 with the pinned revisions ([fusion-controller #180](https://github.com/choicky/fusion-controller/issues/180#issuecomment-8102638373), 30 of 30 probes). The Windows part passed its isolated tests on the 7700. Nothing here has run on Android. The interface of step 1 passed on Linux: CTest 32 of 32 with GCC and Clang, new tests also with ASan and UBSan, and six injected failure checks.
 
 ## What is known
 
@@ -48,7 +48,7 @@ Importing words from a file (a text dictionary can already be imported as a dict
 |---|---|---|
 | 1 | minis | **Done 2026-12-27.** addons PR: the interface, with tests. [fcitx5-chinese-addons PR #25](https://github.com/choicky/fcitx5-chinese-addons/pull/25), merge `dbf80c7`. Predictions do not count as typing: [PR #26](https://github.com/choicky/fcitx5-chinese-addons/pull/26), merge `215f470` |
 | 2 | — | Move the addons pin in [Shared engine pin set](ROADMAP.md#shared-engine-pin-set). **Done 2026-12-27** |
-| 3 | 7700 | fusion-windows PR: pin, protocol, Host and Settings page |
+| 3 | 7700 | **Done 2026-12-27.** fusion-windows PR: pin, protocol, Host and Settings page. [PR #117](https://github.com/choicky/fusion-windows/pull/117), merge `81f71d0` |
 
 Android adopts the pin with its next release and changes nothing for the user.
 

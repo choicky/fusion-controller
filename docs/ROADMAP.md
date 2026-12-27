@@ -39,7 +39,7 @@ The table sets the shared engine target. The addons pin adds the interface for l
 | Line | Current addons pin (fcitx5 and LibIME match the set) | Adoption of the new addons pin | Dictionary delivery |
 |---|---|---|---|
 | Android | `20affd11d0ad38848947dfd6b709a99e87dd617d` since v0.1.3-fusion.20 | **Behind the table:** `fusion` is at `06d2b11`. Reason: R87 has no Android page, so the interface has no caller there. Target: the first Android engine update after the next release. `06d2b11` itself is merged into `fusion` 2026-12-27 ([Android PR #35](https://github.com/choicky/fcitx5-android/pull/35), merge `d749eac`), not released. The owner accepted a test build on his phone on 2026-12-27. The next Android release is pending. | Embeds the verified v4 index from `dictionary-v2.0.0` since v0.1.3-fusion.18. |
-| Windows | `20affd11d0ad38848947dfd6b709a99e87dd617d` since [`v0.5.0`](windows-stage6-plan.md#r59-package) | **Behind the table:** `main` is at `06d2b11`. Target: the Windows part of R87. `06d2b11` itself is merged into `main` 2026-12-27 ([fusion-windows PR #105](https://github.com/choicky/fusion-windows/pull/105), merge `1e869d6`), not released. Target the next Windows package. | Current release [`0.5.0`](windows-stage6-plan.md#r59-package) packages the verified v4 index from `dictionary-v2.0.0`. |
+| Windows | `20affd11d0ad38848947dfd6b709a99e87dd617d` since [`v0.5.0`](windows-stage6-plan.md#r59-package) | Merged into `main` 2026-12-27 with R87 ([fusion-windows PR #117](https://github.com/choicky/fusion-windows/pull/117), merge `81f71d0`), not released. Target the next Windows package. | Current release [`0.5.0`](windows-stage6-plan.md#r59-package) packages the verified v4 index from `dictionary-v2.0.0`. |
 
 ## Completed phases
 
@@ -138,7 +138,7 @@ explicitly open/deferred items are:
   1. [R81](windows-stage6-plan.md#r81) default input state per application, together with [R88](windows-stage6-plan.md#r88) punctuation after a number. [Design and steps](windows-app-input-state.md#r81-r88-delivery). The shared engine part of R88 affects Android and Windows. It is merged (2026-12-27) and in the pin set. The rows hold the status of the Windows work. The same package includes [R89](windows-stage6-plan.md#r89), normal priority for FusionHost.
   2. [R8](windows-stage6-plan.md#r8) 32-bit applications.
   3. [R82](windows-stage6-plan.md#r82) backup and restore of personal data.
-  4. [R87](windows-stage6-plan.md#r87) personal word management.
+  4. [R87](windows-stage6-plan.md#r87) personal word management, merged.
   5. Small items placed between these: [R83](windows-stage6-plan.md#r83) update check by button, merged; [R84](windows-stage6-plan.md#r84) Traditional Chinese output, merged; [R85](windows-stage6-plan.md#r85) Sogou `.scel` import.
   6. [R86](windows-stage6-plan.md#r86) caret between paired symbols.
 - [R74 transport fail-open read as an engine Forward leaves a preedit without an engine](windows-stage6-plan.md#r74): done and released in [0.4.2](windows-stage6-plan.md#r69-package) ([fusion-windows PR #89](https://github.com/choicky/fusion-windows/pull/89), merge `ae6e6e8`), resolved by [R69](windows-stage6-plan.md#r69) ([§8.7 e](windows-stage6-plan.md#r69-recovery-design)).
