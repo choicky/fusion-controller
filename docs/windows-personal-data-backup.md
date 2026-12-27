@@ -3,7 +3,7 @@
 
 **Accepted by the owner 2026-12-27.** This document is the design authority for R82. The [R82](windows-stage6-plan.md#r82) row holds the scope and the status. Order: after [R8](windows-32bit-applications.md).
 
-Evidence: static review of fusion-windows `6e7c52d`, and the agent's Linux measurements of 2026-12-27 ([fusion-controller #180](https://github.com/choicky/fusion-controller/issues/180#issuecomment-8099305029)). The first version (PR #110) passed its isolated tests on Windows and the owner’s trial on the 7700, see the [R82](windows-stage6-plan.md#r82) row. Point 3a has not run anywhere.
+Evidence: static review of fusion-windows `6e7c52d`, and the agent's Linux measurements of 2026-12-27 ([fusion-controller #180](https://github.com/choicky/fusion-controller/issues/180#issuecomment-8099305029)). The first version (PR #110) passed its isolated tests on Windows and the owner’s trial on the 7700, see the [R82](windows-stage6-plan.md#r82) row. Point 3a passed its isolated tests on Windows (PR #116).
 
 ## What is known
 
@@ -52,7 +52,7 @@ Logs, diagnostics, downloads, caches and the Settings backups are left out. So a
 
 ## Delivery
 
-**Done 2026-12-27:** [fusion-windows PR #110](https://github.com/choicky/fusion-windows/pull/110), merge `13317d9`, without a Host, TIP or engine change. Status and evidence are in the [R82](windows-stage6-plan.md#r82) row. The own navigation entry, the “另存为” window and the backup without a stop (3a) follow in a second PR.
+**Done 2026-12-27:** [fusion-windows PR #110](https://github.com/choicky/fusion-windows/pull/110), merge `13317d9`, without a Host, TIP or engine change. Status and evidence are in the [R82](windows-stage6-plan.md#r82) row. The own navigation entry, the “另存为” window and the backup without a stop (3a) followed the same day in [fusion-windows PR #116](https://github.com/choicky/fusion-windows/pull/116), merge `b2822b0`, with one new settings request.
 
 ## Acceptance
 
