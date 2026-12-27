@@ -134,6 +134,7 @@ explicitly open/deferred items are:
 - [R80 dictionary switch feedback](windows-stage6-plan.md#r80) — done 2026-12-26, released in 0.5.0.
 - [R81 default input state per application](windows-stage6-plan.md#r81) — [design](windows-app-input-state.md#r81-design) and [D096](DECISIONS.md#d096) accepted 2026-12-26. Windows only. In progress, status in its row.
 - **Windows next, in this order (owner 2026-12-26):**
+  0. [R90](windows-stage6-plan.md#r90) Chinese typing in Foxit PDF Reader, found in the owner trial of 2026-12-27.
   1. [R81](windows-stage6-plan.md#r81) default input state per application, together with [R88](windows-stage6-plan.md#r88) punctuation after a number. [Design and steps](windows-app-input-state.md#r81-r88-delivery). The shared engine part of R88 affects Android and Windows. It is merged (2026-12-27) and in the pin set. The rows hold the status of the Windows work. The same package includes [R89](windows-stage6-plan.md#r89), normal priority for FusionHost.
   2. [R8](windows-stage6-plan.md#r8) 32-bit applications.
   3. [R82](windows-stage6-plan.md#r82) backup and restore of personal data.
