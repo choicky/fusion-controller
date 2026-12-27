@@ -28,12 +28,12 @@ Evidence: static review of fusion-windows `6e7c52d`, and the agent's Linux measu
 
 Logs, diagnostics, downloads, caches and the Settings backups are left out. So are dictionary files, including those the user imported from a file (owner). Their names are listed, so the user knows what to import again.
 
-**3a. A backup does not stop the Host** (owner, 2026-12-27, because the first version took several seconds). Settings asks the Host to save now, through one new settings request, and then reads the files.
+**3a. A backup does not stop the Host** (owner, 2026-12-27, because the first version took several seconds). Settings asks the Host to save now and to copy the three learned files, through one new settings request. It then reads the copies and the other listed files.
 - The Host saves through Fcitx on the engine thread and answers when the files are written. Typing goes on, and unfinished input is not lost.
-- Each file is replaced by renaming, so a read never sees half a file. If one of the learned files changes while Settings reads the set, Settings reads the set again. After a few attempts it reports a failure.
+- The copies come from one moment, because the engine thread saves and copies in one step. They lie in a private folder below `%LOCALAPPDATA%\fusion-settings\backups\` and are deleted afterwards. Settings does not read the learned files themselves: on Windows an open file cannot be replaced, so a read could make the Host lose a save (measured on the 7700, 2026-12-27).
 - `user.dict` and `user.history` are written again by each save. If one of them did not reach the disk, Settings reports it and gives no backup file.
 - `mixed_english_user.tsv` is written by the engine at once after each learned English word, and not by the general save. The backup waits until such a pending write has run and takes the file as it is. If an earlier write of this file failed, the newest English words are missing in the backup, and nothing says so. The first version, which stopped the Host, has the same limit. An engine interface for this rare case would extend the fork and move the shared pin, which is out of proportion.
-- Settings only reads. The Host stays the only writer, as [D085](DECISIONS.md) and [D097](DECISIONS.md#d097) say.
+- Settings only reads. The Host stays the only writer of the personal files, as [D085](DECISIONS.md) and [D097](DECISIONS.md#d097) say.
 - A Host that does not run or does not answer gives a clear message. There is no fallback to stopping it.
 
 **3b. A restore stops the Host.** Settings uses the present orderly stop, restart marker and logon task ([D092](DECISIONS.md)). Chinese input is unavailable for a few seconds. The files are then complete, and nobody else writes them. The page shows each step while it waits. Swapping files under a running engine would need an engine change and is harder to undo. Unfinished input that is not committed yet is lost, as with the present restart from the tray, and the confirmation says so. If the orderly stop fails, nothing is touched. The Host is never force-stopped for a restore.
@@ -56,6 +56,6 @@ Logs, diagnostics, downloads, caches and the Settings backups are left out. So a
 
 ## Acceptance
 
-**Isolated,** with synthetic data in scratch folders: round trip of every listed file, each group alone, a damaged, truncated, oversized, newer or foreign file, a path outside the data folder, a failure at every step of the swap, a Host that does not stop or does not start, and an interrupted restore. The learned words are compared through the engine before and after. For 3a: a backup while a word is being typed, the newest learned word in the file without a restart, a write error, a change during the read, and a Host that is missing, hung or too old. Times of backup and restore before and after the change.
+**Isolated,** with synthetic data in scratch folders: round trip of every listed file, each group alone, a damaged, truncated, oversized, newer or foreign file, a path outside the data folder, a failure at every step of the swap, a Host that does not stop or does not start, and an interrupted restore. The learned words are compared through the engine before and after. For 3a: a backup while a word is being typed, the newest learned word in the file without a restart, a write error, a word learned while Settings reads, leftover copies, and a Host that is missing, hung or too old. Times of backup and restore before and after the change.
 
 **Owner's trial.** Back up on the 7700, restore on a second PC, and type some learned words and phrases there. Then undo the restore with the automatic backup.
