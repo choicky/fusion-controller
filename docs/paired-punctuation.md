@@ -1,0 +1,70 @@
+<a id="r86-design"></a>
+# R86 · Paired marks with the caret between them
+
+**Accepted by the owner on 2026-12-27** ([D098](DECISIONS.md#d098)). Affects Android and Windows. This document is the design authority. Status is in the [R86](windows-stage6-plan.md#r86) row, which covers both lines.
+
+Evidence: source review of 2026-12-27 at addons `215f470`, fcitx5 `a7f2528`, `fcitx5-android` `83479d9` and `fusion-windows` `5dbe4d6`. Nothing here has run yet.
+
+## What the user gets
+
+`｜` is the caret.
+
+| Action in Chinese input | Result |
+|---|---|
+| Type an opening mark, or choose one from the candidates or the Android symbol panel | `（｜）` |
+| Type the closing mark while the same closing mark is next | The caret moves behind it. No second mark |
+| Type the closing mark elsewhere | The mark is typed as before |
+| Press `"` while `”` is next | The caret moves behind it. Elsewhere it opens a new pair. The same for `'` |
+| Backspace directly after a pair was typed | Both marks are deleted |
+| Backspace after anything else | As before |
+
+**The 14 pairs:** `“”` `‘’` `（）` `《》` `〈〉` `【】` `「」` `『』` `〔〕` `〖〗` `｛｝` `［］` `«»` `‹›`. Half-width `()` `[]` `{}` `<>` `""` are not paired, because code editors often do that themselves. Nothing changes in the English state.
+
+**The switch** is the upstream option `TypePairedPunctuationsTogether` (同时输入成对标点). It is **on by default** in Fusion (owner, 2026-12-27). A value that a user's file already holds is kept, on or off. With the switch off, everything is as it was.
+
+## Why the earlier attempts failed
+
+Upstream pairs by key: only a key with one mapping and a second column can pair. `（` and `）` are on two keys, `[` offers several marks, and the Android symbol panel does not pass through the engine. Adding columns to the table made `()()` give `（）））`. That was removed, and two lines for `«` and `‹` stayed.
+
+**So the rule follows the mark, not the key.** What counts is the mark that is about to be typed, wherever it came from.
+
+## Design
+
+**1. One table, in the shared punctuation module.** Opening and closing mark for each pair, defined once. The module offers two queries through its public interface:
+- *closing mark for this opening mark*, empty when the switch is off, punctuation is off, or there is no pair
+- *mark that may be passed over for this text*: the closing mark itself, or the closing mark of a pair whose two marks come from the same key (`“”`, `‘’`). Otherwise empty
+
+No other place holds a list of pairs. The user's own punctuation map keeps deciding which mark a key gives.
+
+**2. Engine.** `pushPunctuationV2` also fills its second value from the table, so the present code of the engine types both marks with the caret between them. Choosing a mark from the punctuation candidates does the same. No new state, and no change to LibIME or Fcitx.
+
+**3. Each platform settles what depends on the document.** It gets the text, the caret position and the mark that may be passed over.
+- *Pass over:* when nothing is selected and the text after the caret starts with that mark, only move the caret.
+- *Otherwise:* insert the text and set the caret, as one step.
+- *Backspace:* only directly after a pair was inserted, with no other key, selection change or focus change since, and only when both marks still stand around the caret. In every other case Backspace is what it was.
+- When the document cannot be read, insert as usual. A key is never lost.
+
+**4. Android.** The caret position is already supported from the engine to the text field. New: pass over, Backspace, and the symbol panel and its popups ask the same table before they commit a mark. The panel's text still does not pass through the engine's other filters.
+
+**5. Windows.** New: commit with a caret position as one edit, pass over in the same edit session, and Backspace. This changes the protocol, so users sign out after the upgrade. No synthesized keys.
+
+**Rejected.** *Only the upstream option:* in practice only quotation marks pair. *A rule in each product:* two lists that can drift apart. *Changing the commit event in one place:* when one key commits a word and a mark, the pair would arrive before the word. *Counting open pairs*, as WindInput does: the count is wrong after a mouse click or a deletion, so it needs a time limit.
+
+## Removed
+
+The lines `« « »` and `‹ ‹ ›` in `punc.mb.zh_CN` and their tests. The table is then byte-identical with upstream again. A user's own table is not touched. This is a separate commit before the new rule.
+
+## Steps
+
+1. Addons: remove the two lines, then the table, the two queries and the engine part.
+2. Move the pin in the [shared pin set](ROADMAP.md#shared-engine-pin-set), then each line follows.
+3. Android: adoption with pass over, Backspace and symbol panel. Test build for the owner's phone.
+4. Windows: after [R92](windows-stage6-plan.md#r92) and [R85](windows-stage6-plan.md#r85). First a small sample for the caret in real applications, then the rest.
+
+## Tests
+
+- **Engine:** every pair from a key where one exists and from candidates, `()()`, `<><>`, nested marks, marks after a letter or digit, a word and a mark committed by one key in the right order, a changed punctuation map, the switch off with results equal to today's, Traditional output.
+- **Platform:** pass over, closing mark elsewhere, selected text, end of the document, unreadable document, Backspace at once and later, held Backspace, a focus change in between.
+- **Owner:** Android on his phone. Windows in Notepad, Word, WPS, WeCom, Firefox, Edge, VS Code, Excel and Foxit.
+
+**Stop and ask** when the engine part needs more than step 2 describes, or when the caret cannot be placed in most of the listed Windows applications.
