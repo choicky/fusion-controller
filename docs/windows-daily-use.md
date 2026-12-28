@@ -32,8 +32,8 @@ finished. A failed install aborts the wizard with the exit code and that path in
 re-running the EXE retries it from the start; a failed uninstall keeps the "已安装的应用" entry so it can be retried.
 Neither path modifies `PATH`, force-deletes a directory a process holds, or touches `%APPDATA%\Fcitx5` unless removal was
 chosen. A version directory held by a running application stays until the next uninstall after sign-out (R28); both paths
-report the holders. In 0.6.0 the uninstaller can hold it itself ([R92](windows-stage6-plan.md#r92)). After a restart you
-can delete what is left in `C:\Program Files\Fcitx5 Fusion` by hand.
+report the holders. Since 0.6.1 the uninstaller no longer holds it itself ([R92](windows-stage6-plan.md#r92)), and it says so
+when files stay. After a restart you can delete what is left in `C:\Program Files\Fcitx5 Fusion` by hand.
 
 The first real attempt (2026-10-23, `+c2a5ee1`) failed exactly this way: it stopped at exit 1 in `Add-Type` — NSIS had
 unpacked its own native `System.dll` into the working directory the installer gave PowerShell, and `Add-Type` resolved the
@@ -87,10 +87,10 @@ rather than as done.
 - **外观** — Set the candidate layout, font, size and number of candidates per page. The preview updates as you edit.
 - **中英混输** — Control English candidates and spacing in mixed Chinese–English text.
 - **辅助筛选** — Choose stroke or MoQi filtering and set the key that starts filtering candidates.
-- **词库** — Manage built-in and third-party dictionaries, import your own, and adjust learning.
+- **词库** — Manage learned words and learning, enable or import dictionaries, and open **下载词库** for third-party ones.
 - **短语与符号** — Set the quick-phrase trigger and edit punctuation mappings. Open **自定义短语** and choose **新增短语** or edit an existing row. You can enter multiple lines, enable or disable a phrase, or delete it. Click **保存** to apply the changes without restarting. If the custom phrase file changed elsewhere, Settings keeps your draft and asks you to reload before saving.
   For **快捷短语**, choose **编辑快捷短语**, select a set, and add, edit, or delete rows. Click **保存** to apply the changes to your copy. **恢复默认** saves a backup under `%LOCALAPPDATA%\fusion-settings\backups\quickphrase` before removing the user copy. Settings keeps the newest five backups per set.
-- **快捷键** — Set the left Shift Chinese/English switch, paging and other bindings. Rows warn when Windows cannot deliver a binding.
+- **快捷键** — Set the left Shift Chinese/English switch, paging, **忘记词语** and other bindings. Rows warn when Windows cannot deliver a binding.
 - **关于** — Check the version and Host connection, view diagnostics, and see which features this build does not support.
 
 **自动卷轴** is the third arrangement, and it is about how much of the list is on screen at once rather than about a
@@ -158,7 +158,7 @@ commits that candidate. A long candidate should widen its own column (R42). A ne
 single statement — the `classifyMixedPlacement` doc comment in the fork's `im/pinyin/mixed/placement.h` — and records
 the checked cases. The narrowed English inventory offers curated words such as Mac and FOB. Type
 woxiangmaiipho in full pinyin or woxdmlipho in Ziranma to bring 我想买iPhone into the first two entries.
-**英文词汇** in **中英混输**, also available under **词库 → 中英混合输入**, controls English and mixed candidates.
+**英文词汇** in **中英混输**, also available under **词库 → 已安装的词库**, controls English and mixed candidates.
 Full-pinyin letter candidates for leading i/u/v, such as I南特热水听 and I, come from the upstream
 **小写时匹配字母** option under **输入 → 模糊拼音**. Turn it off to hide those letter candidates.
 **中文与英文之间自动加空格** in **中英混输** adds a space between the Chinese and English segments when committing a
@@ -171,8 +171,8 @@ are verified on the real engine in isolation. **The owner reports the mixed-inpu
 双拼 mixed candidates on the first screen — and that is the whole confirmed scope: it is not an acceptance of 墨奇 inside
 a running application, and it says nothing about the Android build.
 
-Under **第三方词库**, the catalog provides Chinese recommendations for each group. Open **许可证与来源** for the Chinese attribution, modification notes and usage limitations, alongside the verified license and notice. Choose **下载** and confirm the license the first time. Use **暂停** to keep the partial download, **继续** to resume after reopening Settings, and **取消** to discard it. Use the row's switch to enable or disable an installed dictionary and **删除** to remove it after confirmation. **更新** replaces the catalog artifact when an update is available. If the input method is busy after a verified download, the row shows **已下载，等待安装**. Select **重试安装** to use that download again, including after reopening Settings. See the [dictionary install policy](dictionary-manager-plan.md#catalog-install-policy) and [catalog design](dictionary-manager-plan.md#catalog-index-next-design).
-Under **自行导入的词库**, **导入词库…** accepts one or more LibIME `.dict` or `.txt` files. After 0.6.0 it also accepts local Sogou `.scel` files up to 32 MiB ([R85](windows-stage6-plan.md#r85)). Text dictionaries use `汉字 拼音 [权重]` per line, for example `墨珂 mo'ke 1000`. Import validates the file before placing it, and a same-name conflict asks whether to **覆盖** or **跳过**. If the input method is composing, finish or cancel the composition and retry. If it is still loading a dictionary, wait briefly and retry the import, update, or delete. The window's **重新加载** refreshes the list after files change outside Settings. 拼音 and 双拼 share the same dictionaries.
+Under **词库 → 下载词库**, the catalog provides Chinese recommendations for each group. Open **许可证与来源** for the Chinese attribution, modification notes and usage limitations, alongside the verified license and notice. Choose **下载** and confirm the license the first time. Use **暂停** to keep the partial download, **继续** to resume after reopening Settings, and **取消** to discard it. Use the row's switch to enable or disable an installed dictionary and **删除** to remove it after confirmation. **更新** replaces the catalog artifact when an update is available. If the input method is busy after a verified download, the row shows **已下载，等待安装**. Select **重试安装** to use that download again, including after reopening Settings. See the [dictionary install policy](dictionary-manager-plan.md#catalog-install-policy) and [catalog design](dictionary-manager-plan.md#catalog-index-next-design).
+Under **已安装的词库**, **导入词库…** accepts one or more LibIME `.dict` or `.txt` files. Since 0.6.1 it also accepts local Sogou `.scel` files up to 32 MiB ([R85](windows-stage6-plan.md#r85)). Text dictionaries use `汉字 拼音 [权重]` per line, for example `墨珂 mo'ke 1000`. Import validates the file before placing it, and a same-name conflict asks whether to **覆盖** or **跳过**. If the input method is composing, finish or cancel the composition and retry. If it is still loading a dictionary, wait briefly and retry the import, update, or delete. The window's **重新加载** refreshes the list after files change outside Settings. 拼音 and 双拼 share the same dictionaries.
 
 **Saving.** Edited rows show **未保存**. When the same setting appears in two places, the rows share the edit and the
 status bar counts it once in **有 N 项未保存**. Use **保存** once for the changes across pages. After a successful save the
@@ -787,7 +787,7 @@ No daily report is required, and no feedback is needed for a day without problem
   it, and the owner kept its rules on 2026-12-24: that first answer now refuses a key when the engine has reported itself off for that
   window, and refuses the character-less keys the idle engine is measured handing back — the function row `F1`–`F24`,
   Apps, PrintScreen, Pause, ScrollLock, and the browser/volume/media block. **The owner verified this on
-  `0.0.0-winui3+4348769` on 2026-11-01** — the seven checks below — and every later build, including the [current 0.6.0 release](windows-stage6-plan.md#r92-package),
+  `0.0.0-winui3+4348769` on 2026-11-01** — the seven checks below — and every later build, including the [current 0.6.1 release](windows-stage6-plan.md#r93-package),
   carries the same behaviour plus the two Host-restart fixes and the [R71](windows-stage6-plan.md#r71) narrowing below. On a build carrying it:
   - **`F2` renames and `F5` refreshes in Explorer again**, in 双拼 and in English alike, and the letters, digits and
     punctuation you type after tapping `Shift` go into the document instead of vanishing; `F5` in Notepad and
