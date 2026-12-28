@@ -1057,8 +1057,9 @@ the earlier default. A choice that differs from the default is kept.
 
 **Windows (owner, 2026-12-28).** Pairing works only in listed applications. Elsewhere an opening mark is typed alone, as
 before. In listed applications that ignore the requested caret, the TIP presses Left once after it has written the pair.
-This is the only synthesized key in the product and the only exception to
-[D072 §7.4](windows-architecture.md). Spreadsheets and browsers are not listed: in a cell, Left ends the entry and moves to
+In the same applications it presses Right once to pass over
+the closing mark of a pair that is still open. These two are the only synthesized keys in the product and the only exception to
+[D072 §7.4](windows-architecture.md). No Delete is sent, so Backspace removes a pair only in Notepad and Word. Spreadsheets and browsers are not listed: in a cell, Left ends the entry and moves to
 the next cell, so later text could replace its content, and a browser does not tell whether a page is a spreadsheet.
 
 **Removed.** The two lines for `«` and `‹` in the shared key table, so that the table equals upstream again.
