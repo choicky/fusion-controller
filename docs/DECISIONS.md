@@ -1055,12 +1055,18 @@ decides from its document whether a closing mark is passed over. Fourteen full-w
 upstream option `TypePairedPunctuationsTogether` is the switch and is on by default in Fusion, also for profiles saved under
 the earlier default. A choice that differs from the default is kept.
 
+**Windows (owner, 2026-12-28).** Pairing works only in listed applications. Elsewhere an opening mark is typed alone, as
+before. In listed applications that ignore the requested caret, the TIP presses Left once after it has written the pair.
+This is the only synthesized key in the product and the only exception to
+[D072 §7.4](windows-architecture.md). Spreadsheets and browsers are not listed: in a cell, Left ends the entry and moves to
+the next cell, so later text could replace its content, and a browser does not tell whether a page is a spreadsheet.
+
 **Removed.** The two lines for `«` and `‹` in the shared key table, so that the table equals upstream again.
 
 **Fork cost.** A small extension of the upstream punctuation module and of its candidate commit, and one changed default.
 LibIME and Fcitx stay unmodified.
 
-**Status.** Accepted (2026-12-27). See the [design](paired-punctuation.md). Implementation status is in the
+**Status.** Accepted (2026-12-27, the Windows part extended 2026-12-28). See the [design](paired-punctuation.md). Implementation status is in the
 [R86](windows-stage6-plan.md#r86) row.
 
 ## Current authority rule
