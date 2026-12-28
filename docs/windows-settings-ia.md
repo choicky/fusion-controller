@@ -1,6 +1,7 @@
 # Windows 设置程序信息架构（菜单梳理）
 
 状态：owner 于 2026-12-05 确认 [R65](windows-stage6-plan.md#r65) 的设置结构。后续短语编辑器的设计与状态见 §4.6。
+owner 于 2026-12-28 确认 [R93](windows-stage6-plan.md#r93) 的整理，本文件已按整理后的结构书写，实现状态见该行。
 适用：Windows 线（fusion-windows 的 FusionSettings.App / FusionSettings.Core）。
 权威：本文件是 Windows 设置结构（入口、分组、主副位置规则、依赖规则和暂不支持的设置清单）的权威依据。
 界面显示名称和说明的准确措辞以 fusion-windows 的 `PresentationMap` 为准，仅在代码中修改措辞时无需更新本文件。
@@ -23,9 +24,10 @@
 4. 保存模式：配置类选项继续使用窗口底部“保存 / 放弃修改”；每一行改动后显示
    “未保存”标记。状态栏显示保存结果或待保存选项数，主副位置只计一次。词库下载、启用、删除等操作立即生效。
 5. 不可用的两种处理：
-   - 暂时不可用（取决于另一个设置，如关闭联想时的联想数量）：显示但灰掉，写明原因；
+   - 暂时不可用（取决于另一个设置，如未打开“输出繁体中文”时的“繁体标准”）：显示但灰掉，写明原因。
+     例外：“联想”下面的三项只服务于联想，关闭联想时收起，打开后出现（R93）；
    - 本版本不提供的功能（组件未打包、输入路径收不到）：不在各页显示，统一列在
-     “关于 → 本版本暂不支持的设置”，写明原因。按键限制包括 Ctrl/Alt/Win 组合和单按其他修饰键，
+     “关于 → 本版本暂不支持的设置”（一个默认收起的条目），写明原因。按键限制包括 Ctrl/Alt/Win 组合和单按其他修饰键，
      单按 Shift 的中英文切换受支持。已规划的短语编辑器在其主入口保留状态行，见 §4.6。
      按键送达详见[使用指南](windows-daily-use.md#lone-shift)。
 6. 同一选项可以出现在多处（owner 2026-12-05 确认的四条规则）：
@@ -41,7 +43,7 @@
 
 - `PresentationMap` 为每个选项记录：主位置（入口、分组、顺序、名称、说明）、副位置列表
   （入口、分组、顺序、可选的简短说明）、显示形式（普通、勾选式组合、二级页、仅状态）、
-  依赖条件（何时灰掉及原因文字）。
+  依赖条件（何时灰掉或收起，及原因文字）。
 - 所有页面使用共享设置行，内容列从导航栏后的标准页边距开始，并设最大宽度。高级区与二级页使用同一控件的展开或导航形式。
 - 按键行按配置类型使用单键录入框或可添加、编辑及恢复默认的按键列表。同一配置的所有位置使用同类编辑器。
   无法送达的按键仍保留在配置中，在按键行提示原因。送达限制见[使用指南](windows-daily-use.md#lone-shift)。
@@ -59,14 +61,13 @@
 |---|---|---|---|---|
 | 输入方式 | 输入方式选择 | 输入法分组中的当前方式（拼音 / 双拼），取自现有输入方式列表的首项 | **主** | 两行单选按钮均置于左端。 |
 | 输入方式 | 双拼方案 | `ShuangpinProfile` | **主** | 下拉框直接置于双拼行右端。 |
-| 输入方式 | 输出繁体中文、繁体标准 | `conf/chttrans.conf`（[R84](windows-traditional-output.md)） | **主** | 对拼音和双拼同时生效。托盘菜单有同一个开关。 |
+| 输入方式 | 输出繁体中文、繁体标准 | `conf/chttrans.conf`（[R84](windows-traditional-output.md)） | **主** | 对拼音和双拼同时生效。托盘菜单有同一个开关。未打开时“繁体标准”灰掉。 |
 | 输入方式 | 显示双拼提示 | `ShowShuangpinMode` | **主** | 在候选中提示双拼对应的全拼。 |
 | 输入方式（高级） | 输入法列表与顺序 | 现有“输入方式”页的启用列表、顺序、添加/移除 | **主** | 一般无需修改。 |
-| 候选 | 每页候选数 | `PageSize` | 副（主在外观） | 也可在“外观”中设置。 |
 | 候选 | 联想 | `Prediction` | **主** | 上屏后根据刚输入的词推荐下一个词。 |
-| 候选 | 联想候选数量 | `PredictionSize` | **主** | 关闭联想时灰掉：“打开‘联想’后可用”。 |
-| 候选 | 联想时保留已输入内容 | `KeepCurrentContext` | **主** | 同上灰掉规则。 |
-| 候选 | 联想时按退格 | `BackspaceBehaviorOnPrediction` | **主** | 同上灰掉规则；选项沿用现有中文值。 |
+| 候选 | 联想候选数量 | `PredictionSize` | **主** | 关闭联想时收起（见第 2 节第 5 条）。 |
+| 候选 | 联想时保留已输入内容 | `KeepCurrentContext` | **主** | 同上。 |
+| 候选 | 联想时按退格 | `BackspaceBehaviorOnPrediction` | **主** | 同上；选项沿用现有中文值。 |
 | 候选 | 显示符号候选 | `SymbolsEnabled` | **主** | 输入特定拼音时给出相应符号。 |
 | 候选 | 显示拆字候选 | `ChaiziEnabled` | **主** | 用部件拼音找生僻字。 |
 | 候选 | 输入 h 时显示笔画候选 | `StrokeCandidateEnabled` | **主** | 不会读的字可用笔画输入。 |
@@ -81,9 +82,9 @@
 | 按应用设置（二级页） | 应用列表 | 同上 | **主** | 中文 / 英文，内置项另有“不单独设置”，自己添加的可移除。 |
 | 按应用设置（二级页） | 没有列出的应用，切回来时 | `Behavior/resetStateWhenFocusIn` | **主** | 保持离开时的状态 / 恢复默认状态。“切换状态时影响”选“所有应用”时灰掉并说明原因。 |
 | 输入时的显示 | 在文中显示正在输入的内容 | `PreeditMode` | **主** | 不显示 / 显示拼音 / 显示将要上屏的文字。 |
-| 输入时的显示 | 显示完整拼音 | `PinyinInPreedit` | **主** | |
-| 输入时的显示 | 光标停在开头 | `PreeditCursorPositionAtBeginning` | **主** | |
-| 输入时的显示 | 默认在应用中显示 | `Behavior/PreeditEnabledByDefault` | **主** | |
+| 输入时的显示 | 显示完整拼音 | `PinyinInPreedit` | **主** | 用一句话说明打开后的效果。 |
+| 输入时的显示 | 光标停在开头 | `PreeditCursorPositionAtBeginning` | **主** | 用一句话说明打开后的效果。 |
+| 输入时的显示 | 默认在应用中显示 | `Behavior/PreeditEnabledByDefault` | **主** | 用一句话说明打开后的效果。 |
 | 输入时的显示 | 切换输入法时未上屏的内容 | `SwitchInputMethodBehavior` | **主** | 清空 / 上屏拼音串 / 上屏首选。 |
 | 高级 | 词组候选数量 | `WordCandidateLimit` | **主** | |
 | 高级 | 长词提示长度 | `LongWordLengthLimit` | **主** | |
@@ -131,17 +132,20 @@
 
 ### 4.5 词库（用哪些词、怎么学）
 
+顺序由 owner 于 2026-12-28 确认（R93）：先是我的词，再是已安装的词库，下载放二级页，少用的放高级。
+
 | 分组 | 显示名称 | 配置 | 位置 | 说明文字 |
 |---|---|---|---|---|
-| 基础词库 | 简体中文基础词库 | — | — | 必需。 |
-| 基础词库 | CJK 扩展 B 词库 | `ExtBEnabled` | **主** | 收录不常用的生僻字（扩展 B 区及以后）。一般无需开启。 |
-| 第三方词库 | 通用词库 / 专有名词词库 | 词库清单（index v3） | — | 沿用 0.1.1 的布局。 |
-| 自行导入的词库 | 导入、启用、删除 | Host 词库操作 | — | 沿用 0.1.1。 |
-| 学过的词（二级页） | 查找、添加、改拼音、删除、导出 | 引擎接口（[R87](personal-words-management.md)） | **主** | 改动立即生效，不经过“保存”。 |
-| 中英混合输入 | 英文词汇 | `SpellEnabled` | 副（主在中英混输） | 显示条数；也可在“中英混输”中设置。 |
-| 自学习 | 启用学习 | `Learning` | **主** | 根据你的选择调整候选顺序。 |
-| 自学习 | 自动保存间隔（分钟） | `Behavior/AutoSavePeriod` | **主** | |
-| 自学习 | 忘记词语 | `ForgetWord` | **主**（副在快捷键） | 把光标放在词语上按此键，从学习记录中移除。 |
+| 我的词 | 学过的词（二级页）：查找、添加、改拼音、删除、导出 | 引擎接口（[R87](personal-words-management.md)） | **主** | 改动立即生效，不经过“保存”。 |
+| 我的词 | 启用学习 | `Learning` | **主** | 根据你的选择调整候选顺序。 |
+| 已安装的词库 | 简体中文基础词库 | — | — | 内置，必需。 |
+| 已安装的词库 | 英文词汇 | `SpellEnabled` | 副（主在中英混输） | 显示条数；也可在“中英混输”中设置。 |
+| 已安装的词库 | 自行导入和已下载的词库：启用、更新、删除 | Host 词库操作 | — | 停用的也列在这里。标题右侧是“导入词库…”。写明来源（自行导入 / 已下载）。 |
+| 更多词库 | 下载词库（二级页） | 词库清单（index v3） | — | 列出全部通用词库和专有名词词库，含建议、许可证、下载、更新和进度。 |
+| 高级 | CJK 扩展 B 词库 | `ExtBEnabled` | **主** | 用来打不常用的生僻字。默认打开，一般不用改。 |
+| 高级 | 自动保存间隔（分钟） | `Behavior/AutoSavePeriod` | **主** | |
+
+词库开关立即生效，页面写明这一点。`Learning`、`SpellEnabled` 和高级里的两项经过“保存”，改动后照常显示“未保存”。
 
 ### 4.6 短语与符号（自己定义的内容）
 
@@ -276,15 +280,14 @@ Host 校验字段的基本约束和 UTF-8，用 `addPhrase` 构造字典并 `sav
 |---|---|---|---|---|
 | 中英文切换（勾选） | 默认左 Shift 预设 | `Hotkey/AltTriggerKeys`（`Shift_L`） | **主** | 单按左 Shift 在中文和英文输入之间切换。详见[使用指南](windows-daily-use.md#lone-shift)。 |
 | 说明 | 当前限制 | — | — | Ctrl/Alt/Win 组合与单按其他修饰键暂不支持，单按 Shift 的中英文切换受支持。 |
-| 翻页（勾选） | 减号等号 / 左右中括号 / 逗号句号 / Tab 与 Shift+Tab | `PrevPage` + `NextPage` | **主** | 勾选即把这一对加入翻页键。 |
+| 翻页（勾选） | 减号等号 / 左右中括号 / 逗号句号 / Tab 与 Shift+Tab | `PrevPage` + `NextPage` | **主** | 勾选即把这一对加入翻页键（写在组标题下，只出现一次）。 |
 | 选第二、三个候选（勾选） | 分号、引号 | `SecondCandidate` + `ThirdCandidate` | **主** | |
 | 功能键 | 辅助筛选触发键 | `FilterByStroke` | 副 | 也可在“辅助筛选”中设置。 |
 | 功能键 | 快捷短语触发键 | `QuickPhraseKey` | 副 | 也可在“短语与符号”中设置。 |
-| 功能键 | 忘记词语 | `ForgetWord` | 副 | 也可在“词库 → 自学习”中设置。 |
-| 切换输入法 | 切换输入法 | `Hotkey/TriggerKeys` | **主** | |
+| 功能键 | 忘记词语 | `ForgetWord` | **主** | 把光标放在词语上按此键，从学习记录中移除。也可在“词库 → 学过的词”中删除。 |
 | 自定义按键（展开） | 翻页、选候选、候选导航、原样上屏、以词定字 | `PrevPage` `NextPage` `PrevCandidate` `NextCandidate` `CurrentCandidate` `SecondCandidate` `ThirdCandidate` `CommitRawInput` `ChooseCharFromPhrase` `ChooseLastCharFromPhrase` `BackSpaceToUnselect` | 翻页/选候选为副，其余**主** | 自由录入完整按键列表；与上方勾选同步。 |
 | 自定义按键（展开） | 中英文切换按键列表 | `Hotkey/AltTriggerKeys` | 副 | 编辑完整列表，与主位置的预设同步。 |
-| 自定义按键（展开） | 其他系统快捷键 | `Hotkey/ActivateKeys` `Hotkey/DeactivateKeys` `Hotkey/ConsumeRedundantActivateKeys` `Hotkey/Enumerate*` `Hotkey/TogglePreedit` `Hotkey/ModifierOnlyKeyTimeout` | **主** | 大白话名称；“回退翻页”四项（`Hotkey/PrevPage` 等）说明为“其他候选列表的翻页键”。 |
+| 自定义按键（展开） | 切换输入法及其他系统快捷键 | `Hotkey/TriggerKeys` `Hotkey/ActivateKeys` `Hotkey/DeactivateKeys` `Hotkey/ConsumeRedundantActivateKeys` `Hotkey/Enumerate*` `Hotkey/TogglePreedit` `Hotkey/ModifierOnlyKeyTimeout` | **主** | 大白话名称；“回退翻页”四项（`Hotkey/PrevPage` 等）说明为“其他候选列表的翻页键”。 |
 
 ### 4.8 备份与恢复
 
@@ -297,6 +300,8 @@ Host 校验字段的基本约束和 UTF-8，用 `addPhrase` 构造字典并 `sav
 | 版本 | 版本号（含构建标识）、“检查更新”按钮（[R83](windows-stage6-plan.md#r83)：点一次查一次，只给出发布页链接）、输入法后台连接状态（“已连接 / 未连接”） |
 | 诊断 | 本次运行的诊断记录；技术信息（端点、incarnation 等） |
 | 本版本暂不支持的设置 | 切换时的输入法提示 4 项（`Behavior/ShowInputMethodInformation`、`showInputMethodInformationWhenFocusIn`、`CompactInputMethodInformation`、`ShowFirstInputMethodInformation`：未打包 notifications 组件）；云拼音；Ctrl/Alt/Win 组合与单按其他修饰键（Windows 输入路径限制，单按 Shift 的中英文切换受支持，见[使用指南](windows-daily-use.md#lone-shift)）。 |
+
+显示要求（R93）：开关旁不写“开 / 关”，同一页的开关右端对齐。页面只有一组设置且与页面同名时，不重复组标题。
 
 ## 5. 不在本次范围
 
