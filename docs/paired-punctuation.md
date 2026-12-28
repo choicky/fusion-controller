@@ -15,7 +15,7 @@ Evidence: source review of 2026-12-27 at addons `215f470`, fcitx5 `a7f2528`, `fc
 | Type the closing mark while the same closing mark is next | The caret moves behind it. No second mark |
 | Type the closing mark elsewhere | The mark is typed as before |
 | Press `"` while `”` is next | The caret moves behind it. Elsewhere it opens a new pair. The same for `'` |
-| Backspace directly after a pair was typed | Both marks are deleted |
+| Backspace directly after a pair was typed | Both marks are deleted. On Windows only in Notepad and Word |
 | Backspace after anything else | As before |
 
 **The 14 pairs:** `“”` `‘’` `（）` `《》` `〈〉` `【】` `「」` `『』` `〔〕` `〖〗` `｛｝` `［］` `«»` `‹›`. Half-width `()` `[]` `{}` `<>` `""` are not paired, because code editors often do that themselves. Nothing changes in the English state.
@@ -56,12 +56,22 @@ No other place holds a list of pairs. The user's own punctuation map keeps decid
 | Application | Result |
 |---|---|
 | Notepad, Word | Pair. The caret is set in the same edit |
-| VS Code, WeCom, Foxit, WPS Writer | Pair. Then the TIP presses Left once |
+| VS Code, WeCom, Foxit, WPS Writer | Pair. Then the TIP presses Left once. It passes over a closing mark by pressing Right once |
 | Excel, WPS Spreadsheets, browsers and every application that is not listed | Only the opening mark, and alternating quotation marks, as with the switch off |
 
 In a spreadsheet cell Left ends the entry and moves to the next cell, and later text could replace its content. A browser does not tell whether a page is a spreadsheet. So an unknown application is never sent a key.
 
 *Left is sent* only when the pair was written, nothing else is waiting to be written, no Shift, Ctrl, Alt or Windows key is held, the same input still has the focus, and no other key came in between. With a modifier held it waits a short bounded time for the release. Otherwise it is not sent, the caret stays behind the pair and the text is unchanged. It is sent at most once for a pair and never repeated.
+
+<a id="windows-pass-over"></a>
+*Pass over (owner, 2026-12-28).* One closing key has exactly one result: the caret moves behind the mark, or the mark is typed. When anything is in doubt, the mark is typed.
+
+- *Notepad and Word:* in the same edit that would write the mark, check that nothing is selected and that the text after the caret starts with it. Then only set the caret.
+- *The four applications that need Left:* press Right once, under the conditions for Left. This needs a pair of our own that is still open: it was written here, Left was sent, and since then only characters were typed or deleted between its marks. A caret or editing key, a shortcut, Enter, Tab, a focus or window change, or a deletion that reaches the opening mark ends it. Pairs can be nested. When the application lets the TIP read the text around the caret and the mark is not next, the mark is typed.
+- If Right cannot be sent in time, for example because the next key comes first, the mark is typed before that key takes effect.
+- A mouse click may go unnoticed in an application that cannot be read. Then Right moves the caret one character and the mark is missing. No text is lost. This is accepted.
+
+*Backspace (owner, 2026-12-28).* Only in Notepad and Word, by the rule in part 3. The four other applications would need a synthesized Delete. After an unnoticed mouse click it would remove a character of the user, so it is not sent, and Backspace stays an ordinary Backspace.
 
 **Rejected.** *Only the upstream option:* in practice only quotation marks pair. *A rule in each product:* two lists that can drift apart. *Changing the commit event in one place:* when one key commits a word and a mark, the pair would arrive before the word. *Counting open pairs*, as WindInput does: the count is wrong after a mouse click or a deletion, so it needs a time limit. *Pressing Left in every Windows application*, as WindInput does: it can move to another cell. *Reading the caret back and deciding at run time:* an application can report the requested position before it moves the caret.
 
@@ -74,13 +84,13 @@ The lines `« « »` and `‹ ‹ ›` in `punc.mb.zh_CN` and their tests. The t
 1. Addons: remove the two lines, then the table, the two queries and the engine part.
 2. Move the pin in the [shared pin set](ROADMAP.md#shared-engine-pin-set), then each line follows.
 3. Android: adoption with pass over, Backspace and symbol panel. Test build for the owner's phone.
-4. Windows: after [R92](windows-stage6-plan.md#r92) and [R85](windows-stage6-plan.md#r85). First the caret in the listed applications with the owner's trial, then pass over and Backspace. How these two work in applications that need Left is decided after that trial.
+4. Windows: after [R92](windows-stage6-plan.md#r92) and [R85](windows-stage6-plan.md#r85). First the caret in the listed applications with the owner's trial, then [pass over and Backspace](#windows-pass-over), in the same pull request. Nothing is released before both are done.
 
 ## Tests
 
 - **Engine:** every pair from a key where one exists and from candidates, `()()`, `<><>`, nested marks, marks after a letter or digit, a word and a mark committed by one key in the right order, a changed punctuation map, the switch off with results equal to today's, Traditional output.
 - **Platform:** pass over, closing mark elsewhere, selected text, end of the document, unreadable document, Backspace at once and later, held Backspace, a focus change in between.
-- **Windows:** each condition for Left, with and without a modifier held, a refused write, and in applications that are not listed the same output as with the switch off, including alternating quotation marks.
+- **Windows:** pass over and Backspace as [described](#windows-pass-over), with every way an open pair ends. Each condition for Left and Right, with and without a modifier held, a refused write, and in applications that are not listed the same output as with the switch off, including alternating quotation marks.
 - **Owner:** Android on his phone. Windows in Notepad, Word, WPS, WeCom, Firefox, Edge, VS Code, Excel and Foxit.
 
 **Stop and ask** when the engine part needs more than step 2 describes, when WPS Writer and WPS Spreadsheets cannot be told apart, or when a key could be lost or reach another window.

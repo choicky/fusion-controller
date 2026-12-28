@@ -373,8 +373,9 @@ R55 的文档投影规则由 `src/tsf/key_recovery.hpp` 及其调用层实现。
 - 无通用产品级 `SendInput` replay；
 - 无通用 `PostMessage` replay；
 - 不以合成 `WM_CHAR` / newline 重建作为正常 PASS 机制。
-- 唯一例外（[D098](DECISIONS.md#d098)）：在名单内不采用指定光标位置的应用里，成对标点写入成功后，TIP 用 `SendInput` 按一次 Left。
-  它不重送用户的键，不参与恢复。条件见[成对标点设计](paired-punctuation.md)，不满足时不发送，已写入的文字不变。
+- 唯一例外（[D098](DECISIONS.md#d098)）：在名单内不采用指定光标位置的应用里，成对标点写入成功后，TIP 用 `SendInput` 按一次 Left；
+  在这些应用里跳过自己补上的右符号时，按一次 Right。
+  两者不重送用户的键，不参与恢复。条件见[成对标点设计](paired-punctuation.md)，不满足时不发送，已写入的文字不变，待跳过的右符号照常输入。
 
 实验中的测试驱动 `SendInput`（census `src/stage05d/input_driver.cpp`，标注 TEST AUTOMATION ONLY）**不是**产品 replay。
 0.5C 中在自建应用里保留原始 Enter MSG 并在释放后 dispatch 的做法依赖**合作宿主**，不是第三方应用中可用的产品机制，
