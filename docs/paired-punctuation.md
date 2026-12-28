@@ -3,11 +3,11 @@
 
 **Accepted by the owner on 2026-12-27** ([D098](DECISIONS.md#d098)). Affects Android and Windows. This document is the design authority. Status is in the [R86](windows-stage6-plan.md#r86) row, which covers both lines.
 
-Evidence: source review of 2026-12-27 at addons `215f470`, fcitx5 `a7f2528`, `fcitx5-android` `83479d9` and `fusion-windows` `5dbe4d6`. The engine and the Android part have passed their tests and the owner's trial on his phone (2026-12-28). Nothing has run on Windows yet.
+Evidence: source review of 2026-12-27 at addons `215f470`, fcitx5 `a7f2528`, `fcitx5-android` `83479d9` and `fusion-windows` `5dbe4d6`. The engine and the Android part have passed their tests and the owner's trial on his phone (2026-12-28). On Windows the owner tried the caret in nine applications on 2026-12-28 (`owner-test-r86a`, `0.6.0+f289f4e`), see [Windows](#windows).
 
 ## What the user gets
 
-`｜` is the caret.
+`｜` is the caret. On Windows this holds in the [listed applications](#windows).
 
 | Action in Chinese input | Result |
 |---|---|
@@ -46,9 +46,24 @@ No other place holds a list of pairs. The user's own punctuation map keeps decid
 
 **4. Android.** The caret position is already supported from the engine to the text field. New: pass over, Backspace, and the symbol panel and its popups ask the same table before they commit a mark. The panel's text still does not pass through the engine's other filters.
 
-**5. Windows.** New: commit with a caret position as one edit, pass over in the same edit session, and Backspace. This changes the protocol, so users sign out after the upgrade. No synthesized keys.
+<a id="windows"></a>
+**5. Windows.** New: commit with a caret position as one edit, pass over, and Backspace. This changes the protocol, so users sign out after the upgrade.
 
-**Rejected.** *Only the upstream option:* in practice only quotation marks pair. *A rule in each product:* two lists that can drift apart. *Changing the commit event in one place:* when one key commits a word and a mark, the pair would arrive before the word. *Counting open pairs*, as WindInput does: the count is wrong after a mouse click or a deletion, so it needs a time limit.
+*What the trial showed.* The pair was written in all nine applications. The caret stayed between the marks in Notepad and Word. In WPS, WeCom, Firefox, Edge, VS Code, Excel and Foxit it stood behind the closing mark. Chromium does this on purpose: `TSFTextStore` does not apply a selection that an input method sets after a commit. The reason in the others is not known.
+
+*Rule.* One list in the Windows repository says how an application is served:
+
+| Application | Result |
+|---|---|
+| Notepad, Word | Pair. The caret is set in the same edit |
+| VS Code, WeCom, Foxit, WPS Writer | Pair. Then the TIP presses Left once |
+| Excel, WPS Spreadsheets, browsers and every application that is not listed | Only the opening mark, and alternating quotation marks, as with the switch off |
+
+In a spreadsheet cell Left ends the entry and moves to the next cell, and later text could replace its content. A browser does not tell whether a page is a spreadsheet. So an unknown application is never sent a key.
+
+*Left is sent* only when the pair was written, nothing else is waiting to be written, no Shift, Ctrl, Alt or Windows key is held, the same input still has the focus, and no other key came in between. With a modifier held it waits a short bounded time for the release. Otherwise it is not sent, the caret stays behind the pair and the text is unchanged. It is sent at most once for a pair and never repeated.
+
+**Rejected.** *Only the upstream option:* in practice only quotation marks pair. *A rule in each product:* two lists that can drift apart. *Changing the commit event in one place:* when one key commits a word and a mark, the pair would arrive before the word. *Counting open pairs*, as WindInput does: the count is wrong after a mouse click or a deletion, so it needs a time limit. *Pressing Left in every Windows application*, as WindInput does: it can move to another cell. *Reading the caret back and deciding at run time:* an application can report the requested position before it moves the caret.
 
 ## Removed
 
@@ -59,12 +74,13 @@ The lines `« « »` and `‹ ‹ ›` in `punc.mb.zh_CN` and their tests. The t
 1. Addons: remove the two lines, then the table, the two queries and the engine part.
 2. Move the pin in the [shared pin set](ROADMAP.md#shared-engine-pin-set), then each line follows.
 3. Android: adoption with pass over, Backspace and symbol panel. Test build for the owner's phone.
-4. Windows: after [R92](windows-stage6-plan.md#r92) and [R85](windows-stage6-plan.md#r85). First a small sample for the caret in real applications, then the rest.
+4. Windows: after [R92](windows-stage6-plan.md#r92) and [R85](windows-stage6-plan.md#r85). First the caret in the listed applications with the owner's trial, then pass over and Backspace. How these two work in applications that need Left is decided after that trial.
 
 ## Tests
 
 - **Engine:** every pair from a key where one exists and from candidates, `()()`, `<><>`, nested marks, marks after a letter or digit, a word and a mark committed by one key in the right order, a changed punctuation map, the switch off with results equal to today's, Traditional output.
 - **Platform:** pass over, closing mark elsewhere, selected text, end of the document, unreadable document, Backspace at once and later, held Backspace, a focus change in between.
+- **Windows:** each condition for Left, with and without a modifier held, a refused write, and in applications that are not listed the same output as with the switch off, including alternating quotation marks.
 - **Owner:** Android on his phone. Windows in Notepad, Word, WPS, WeCom, Firefox, Edge, VS Code, Excel and Foxit.
 
-**Stop and ask** when the engine part needs more than step 2 describes, or when the caret cannot be placed in most of the listed Windows applications.
+**Stop and ask** when the engine part needs more than step 2 describes, when WPS Writer and WPS Spreadsheets cannot be told apart, or when a key could be lost or reach another window.
