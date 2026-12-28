@@ -3,7 +3,7 @@
 
 **Accepted by the owner on 2026-12-27** ([D098](DECISIONS.md#d098)). Affects Android and Windows. This document is the design authority. Status is in the [R86](windows-stage6-plan.md#r86) row, which covers both lines.
 
-Evidence: source review of 2026-12-27 at addons `215f470`, fcitx5 `a7f2528`, `fcitx5-android` `83479d9` and `fusion-windows` `5dbe4d6`. The engine and the Android part have passed their tests and the owner's trial on his phone (2026-12-28). On Windows the owner tried the caret in nine applications on 2026-12-28 (`owner-test-r86a`, `0.6.0+f289f4e`), see [Windows](#windows).
+Evidence: source review of 2026-12-27 at addons `215f470`, fcitx5 `a7f2528`, `fcitx5-android` `83479d9` and `fusion-windows` `5dbe4d6`. The engine and the Android part have passed their tests and the owner's trial on his phone (2026-12-28). On Windows the owner tried the caret in nine applications on 2026-12-28 (`owner-test-r86a`, `0.6.0+f289f4e`) and the rule below in all listed applications except VS Code (`owner-test-r86b`, `0.6.0+8f16dfd`), see [Windows](#windows).
 
 ## What the user gets
 
