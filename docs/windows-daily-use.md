@@ -41,7 +41,7 @@ default reference to that file — and, as the paragraph above says, nothing on 
 entry, no registration. **The next attempt, `+3325514`, is the accepted installer build:** installing (over the
 zip-installed `0.0.0-winui3+43a832f`), Chinese input in Notepad, the "已安装的应用" entry with that version,
 uninstalling from it while keeping user data, and a reinstall that kept learning data and settings were all carried
-out and all passed. The [current installer](windows-stage6-plan.md#r93-package) is recorded in the Stage 6 plan.
+out and all passed. The [current installer](windows-stage6-plan.md#r86-package) is recorded in the Stage 6 plan.
 
 **ZIP fallback.** The pre-releases publish only the installer. If you have a local package ZIP for a scripted
 install or rollback, extract it and run `install.ps1` **elevated** (`-PackageDir <extracted folder>`, default is the script's
@@ -89,6 +89,7 @@ rather than as done.
 - **辅助筛选** — Choose stroke or MoQi filtering and set the key that starts filtering candidates.
 - **词库** — Manage learned words and learning, enable or import dictionaries, and open **下载词库** for third-party ones.
 - **短语与符号** — Set the quick-phrase trigger and edit punctuation mappings. Open **自定义短语** and choose **新增短语** or edit an existing row. You can enter multiple lines, enable or disable a phrase, or delete it. Click **保存** to apply the changes without restarting. If the custom phrase file changed elsewhere, Settings keeps your draft and asks you to reload before saving.
+  **成对输入标点** (since 0.7.0, on by default) adds the closing bracket or quotation mark and leaves the caret between the two. Typing the closing mark then passes over it. It works in Notepad, Word, WPS Writer, WeCom, VS Code and Foxit PDF Reader. Every other application gets a single mark as before. In Notepad and Word, Backspace directly after the pair deletes both marks. In the other four, release Shift before the next key, otherwise a second mark can appear. After a mouse click elsewhere a closing mark can stay missing there. Type it again. VS Code has not been tried yet. Rules: [paired marks](paired-punctuation.md#windows).
   For **快捷短语**, choose **编辑快捷短语**, select a set, and add, edit, or delete rows. Click **保存** to apply the changes to your copy. **恢复默认** saves a backup under `%LOCALAPPDATA%\fusion-settings\backups\quickphrase` before removing the user copy. Settings keeps the newest five backups per set.
 - **快捷键** — Set the left Shift Chinese/English switch, paging, **忘记词语** and other bindings. Rows warn when Windows cannot deliver a binding.
 - **关于** — Check the version and Host connection, view diagnostics, and see which features this build does not support.
@@ -787,7 +788,7 @@ No daily report is required, and no feedback is needed for a day without problem
   it, and the owner kept its rules on 2026-12-24: that first answer now refuses a key when the engine has reported itself off for that
   window, and refuses the character-less keys the idle engine is measured handing back — the function row `F1`–`F24`,
   Apps, PrintScreen, Pause, ScrollLock, and the browser/volume/media block. **The owner verified this on
-  `0.0.0-winui3+4348769` on 2026-11-01** — the seven checks below — and every later build, including the [current 0.6.1 release](windows-stage6-plan.md#r93-package),
+  `0.0.0-winui3+4348769` on 2026-11-01** — the seven checks below — and every later build, including the [current 0.7.0 release](windows-stage6-plan.md#r86-package),
   carries the same behaviour plus the two Host-restart fixes and the [R71](windows-stage6-plan.md#r71) narrowing below. On a build carrying it:
   - **`F2` renames and `F5` refreshes in Explorer again**, in 双拼 and in English alike, and the letters, digits and
     punctuation you type after tapping `Shift` go into the document instead of vanishing; `F5` in Notepad and
