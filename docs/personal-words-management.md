@@ -1,9 +1,9 @@
 <a id="r87-design"></a>
 # R87 · Look up, add, change, remove and export personal words
 
-**Accepted by the owner on 2026-12-27.** The [R87](windows-stage6-plan.md#r87) row holds the scope and the status. Order: after [R82](windows-personal-data-backup.md).
+**Accepted by the owner on 2026-12-27, the Android page on 2026-12-29.** Affects Windows and Android. The [R87](windows-stage6-plan.md#r87) row holds the scope and the status. Order: after [R82](windows-personal-data-backup.md).
 
-Evidence: the agent's Linux measurements and source review of 2026-12-27 with the pinned revisions ([fusion-controller #180](https://github.com/choicky/fusion-controller/issues/180#issuecomment-8102638373), 30 of 30 probes). The Windows part passed its isolated tests on the 7700. Nothing here has run on Android. The interface of step 1 passed on Linux: CTest 32 of 32 with GCC and Clang, new tests also with ASan and UBSan, and six injected failure checks.
+Evidence: the agent's Linux measurements and source review of 2026-12-27 with the pinned revisions ([fusion-controller #180](https://github.com/choicky/fusion-controller/issues/180#issuecomment-8102638373), 30 of 30 probes). The Windows part passed its isolated tests on the 7700. Nothing here has run on Android. The Android part is based on a source review of `c75ddd8d` (2026-12-29). The interface of step 1 passed on Linux: CTest 32 of 32 with GCC and Clang, new tests also with ASan and UBSan, and six injected failure checks.
 
 ## What is known
 
@@ -36,7 +36,15 @@ Evidence: the agent's Linux measurements and source review of 2026-12-27 with th
 
 **5. Privacy.** The page shows words only on request, and the file stays local. No word or reading is written to a log or a diagnostic.
 
-**6. Android.** The interface is shared, so an Android page can use it later. This design adds none.
+<a id="r87-android"></a>
+**6. Android.** The page offers what the Windows page offers, with the same rules and texts, in the form of the existing Android list pages. The engine stays unchanged: the interface is in the app since v0.1.3-fusion.22.
+- *Entry:* “学过的词” directly after the entry for managing dictionaries, in the settings of 拼音 and 双拼. Both show the same words.
+- *List:* a search field by characters or pinyin, the number of words, and a scrolling list with word and pinyin. Tap a word to change its pinyin. Long press selects several words for removal, with a confirmation. A button adds a word. The menu exports all words to a text file that the user places with the system file dialog, one `word<TAB>reading` per line as on Windows.
+- *Typing in the page uses Fusion itself.* A pinyin composition that is not finished makes the engine refuse a change. The page then asks the user to finish typing and try again, and keeps the entered text. The pinyin field takes letters without candidates.
+- *A word can be in the list before it is added,* because typing it into the page may have taught it to the engine. The page says that the word is already there.
+- Removing several words goes one by one, as on Windows. It stops at the first failure and reports how many were removed.
+- The list is read again after each change and when the user returns to the page. No word is cached beyond the page.
+- The rules for words, readings, history and saving stay in the engine. The app passes requests and shows results.
 
 ## Not in scope
 
@@ -49,8 +57,7 @@ Importing words from a file (a text dictionary can already be imported as a dict
 | 1 | minis | **Done 2026-12-27.** addons PR: the interface, with tests. [fcitx5-chinese-addons PR #25](https://github.com/choicky/fcitx5-chinese-addons/pull/25), merge `dbf80c7`. Predictions do not count as typing: [PR #26](https://github.com/choicky/fcitx5-chinese-addons/pull/26), merge `215f470` |
 | 2 | — | Move the addons pin in [Shared engine pin set](ROADMAP.md#shared-engine-pin-set). **Done 2026-12-27** |
 | 3 | 7700 | **Done 2026-12-27.** fusion-windows PR: pin, protocol, Host and Settings page. [PR #117](https://github.com/choicky/fusion-windows/pull/117), merge `81f71d0` |
-
-Android adopts the pin with its next release and changes nothing for the user.
+| 4 | minis | fcitx5-android PR: the [Android page](#r87-android), with a debug package for the owner's phone. Released after v0.1.3-fusion.23 |
 
 ## Acceptance
 
@@ -58,10 +65,12 @@ Android adopts the pin with its next release and changes nothing for the user.
 
 **Windows.** Two clients at once, paging while words change, a Host that stops during a change, and the page with no words.
 
-**Owner's trial.** Add the name of a friend and type it. Correct a wrong reading. Remove a word learned by mistake, restart, and see that it stays away.
+**Android.** Every result of the engine reaches the page as its own message, and a change in the numbering on one side fails a test. Refusal while typing, with the entered text kept. Search with characters, pinyin and `ü`. Rotation and leaving the page during a change. The page with no words and with 20,000 synthetic words, with measured times for list, search and one change on a device or emulator. A build with R8, because native code creates objects of the app.
+
+**Owner's trial,** on Windows and on his phone. Add the name of a friend and type it. Correct a wrong reading. Remove a word learned by mistake, restart, and see that it stays away.
 
 ## Owner decisions, 2026-12-27
 
 1. Removing a word also removes its use history. Otherwise the word returns with its old weight as soon as it is typed once more.
 2. The page is “学过的词” under 词库, and changes apply at once.
-3. Windows first. An Android page would be its own item.
+3. Windows first, then Android as its own item. The owner accepted the Android page on 2026-12-29.
