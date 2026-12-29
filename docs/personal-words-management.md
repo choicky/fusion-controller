@@ -3,7 +3,7 @@
 
 **Accepted by the owner on 2026-12-27, the Android page on 2026-12-29.** Affects Windows and Android. The [R87](windows-stage6-plan.md#r87) row holds the scope and the status. Order: after [R82](windows-personal-data-backup.md).
 
-Evidence: the agent's Linux measurements and source review of 2026-12-27 with the pinned revisions ([fusion-controller #180](https://github.com/choicky/fusion-controller/issues/180#issuecomment-8102638373), 30 of 30 probes). The Windows part passed its isolated tests on the 7700. Nothing here has run on Android. The Android part is based on a source review of `c75ddd8d` (2026-12-29). The interface of step 1 passed on Linux: CTest 32 of 32 with GCC and Clang, new tests also with ASan and UBSan, and six injected failure checks.
+Evidence: the agent's Linux measurements and source review of 2026-12-27 with the pinned revisions ([fusion-controller #180](https://github.com/choicky/fusion-controller/issues/180#issuecomment-8102638373), 30 of 30 probes). The Windows part passed its isolated tests on the 7700. The Android part is based on a source review of `c75ddd8d` (2026-12-29). The owner accepted it on his phone. Its device tests and the times with a large list were not run, because minis has no device. The interface of step 1 passed on Linux: CTest 32 of 32 with GCC and Clang, new tests also with ASan and UBSan, and six injected failure checks.
 
 ## What is known
 
@@ -58,7 +58,7 @@ Importing words from a file (a text dictionary can already be imported as a dict
 | 1 | minis | **Done 2026-12-27.** addons PR: the interface, with tests. [fcitx5-chinese-addons PR #25](https://github.com/choicky/fcitx5-chinese-addons/pull/25), merge `dbf80c7`. Predictions do not count as typing: [PR #26](https://github.com/choicky/fcitx5-chinese-addons/pull/26), merge `215f470` |
 | 2 | — | Move the addons pin in [Shared engine pin set](ROADMAP.md#shared-engine-pin-set). **Done 2026-12-27** |
 | 3 | 7700 | **Done 2026-12-27.** fusion-windows PR: pin, protocol, Host and Settings page. [PR #117](https://github.com/choicky/fusion-windows/pull/117), merge `81f71d0` |
-| 4 | minis | In progress: [fcitx5-android PR #41](https://github.com/choicky/fcitx5-android/pull/41), the [Android page](#r87-android). The owner tried the functions on his phone on 2026-12-29 (`bf4f6a65`) and they work. The entry page follows in the same PR. Released after v0.1.3-fusion.23 |
+| 4 | minis | **Done 2026-12-29.** The [Android page](#r87-android) with the entry page: [fcitx5-android PR #41](https://github.com/choicky/fcitx5-android/pull/41), merge `ed64b7dd`. Unit tests 438 passed, 0 failed, 12 skipped for voice and downloads. The owner accepted the functions (`bf4f6a65`), the entry page (`f44a6325`) and the signed APK. Released in [v0.1.3-fusion.24](https://github.com/choicky/fcitx5-android/releases/tag/v0.1.3-fusion.24) |
 
 ## Acceptance
 
