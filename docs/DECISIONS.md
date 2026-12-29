@@ -196,6 +196,7 @@ regression and defect closure are COMPLETE.
 ### D050 — current Local ASR release line
 Current production/recommendation-eligible Local order is:
 X-ASR offline INT8 → X-ASR 960 ms streaming INT8 → FunASR Nano.
+See [D099](#d099) for the additional manual choice.
 Models are downloaded from fixed upstream sources on demand; weights are not
 bundled, mirrored, or project-hosted. Core release-device lifecycle and
 abnormal/error Model Manager paths are COMPLETE / DEVICE VERIFIED. Fixed-
@@ -248,6 +249,7 @@ in the signing rules. The owner confirmed a separate backup of the signing
 directory on 2026-12-26. Losing every copy would end in-place upgrades.
 
 ### D059 — Local distribution four-rights closure
+For tinyasr and Silero VAD see [D099](#d099).
 Bundle, mirror/re-host, fixed-upstream in-app download, and manual import are
 separate rights. The fixed-upstream download path is approved; project
 mirroring/bundling is not. `licenseAuditComplete` is disclosure state, not a
@@ -411,8 +413,14 @@ per-session limit; OpenAI-compatible whole-file self-hosted capture stays at
 and releases the microphone: it is not a cancel, not an error, and never
 triggers D035 fallback. System ASR remains service-controlled and gains no
 Fcitx duration timer. A longer ceiling is a safety bound, not a claim that
-recognition quality at 180 s is device-verified; X-ASR lengths beyond the old
-60 s remain post-implementation validation debt.
+recognition quality at 180 s is device-verified.
+
+X-ASR offline INT8 keeps the 180 s ceiling. Its pinned export fails above
+about 40 s, so Android decodes segments of at most 35 s and returns one
+final result. The owner observed long-speech failures on a phone without a
+measured threshold. The threshold and successful segmented runs come from
+x86_64 host tests. Long offline sessions, joins and cancellation await device
+validation, as does streaming beyond the former 60 s bound.
 
 ## D082 — Windows-native architecture carrying a faithful Fcitx5 port (scoped supersession of one implementation direction)
 
@@ -1069,6 +1077,32 @@ LibIME and Fcitx stay unmodified.
 
 **Status.** Accepted (2026-12-27, the Windows part extended 2026-12-28). See the [design](paired-punctuation.md). Implementation status is in the
 [R86](windows-stage6-plan.md#r86) row.
+
+<a id="d099"></a>
+## D099 — User-selected tinyasr Chinese on Android
+
+**Accepted (2026-12-29).** The owner explicitly confirmed GPL version 3
+distribution of the combined public APK. Implementation is under review.
+Device validation and release are pending.
+
+On arm64-v8a Android, ship the tinyasr runtime in process for a small,
+punctuated Chinese INT4 option. Users download the two compressed files
+from the author at a fixed revision or import them through the existing
+installer. Never bundle, mirror or re-host weights. The user must enable
+and select this model. It is ineligible for recommendation and D035 fallback.
+
+sherpa-onnx cannot load TZF. The extra runtime costs a Rust toolchain,
+JNI maintenance and additional APK space. Keep it isolated in
+`:lib:tinyasr`. The linked APK is distributed under GPL version 3.
+Project source remains LGPL-2.1-or-later. Record the Android tag, addons
+commit and engine revision with each release and attach the exact tinyasr
+source subset alongside the build scripts in the tagged tree. Data and
+models retain their respective terms. See [licences](THIRD_PARTY_LICENSES.md)
+for the audit status.
+
+Reopen on a runtime, ABI, pin, licence, source-availability or distribution
+change, proposed automatic selection, or evidence that device quality,
+privacy, latency or resource cost invalidates this choice.
 
 ## Current authority rule
 
