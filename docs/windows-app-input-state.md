@@ -1,7 +1,7 @@
 <a id="app-input-state-design"></a>
 # R81 and R88 · Input state per application, punctuation after a number
 
-**Design and [D096](DECISIONS.md#d096) accepted by the owner 2026-12-26.** The [R81](windows-stage6-plan.md#r81) and [R88](windows-stage6-plan.md#r88) rows hold the current status. This document is the design authority for R81 part 1 and for R88. R81 part 2 gets its own design.
+**Design and [D096](DECISIONS.md#d096) accepted by the owner 2026-12-26.** The [R81](windows-stage6-plan.md#r81) and [R88](windows-stage6-plan.md#r88) rows hold the current status. This document is the design authority for R81 part 1 and for R88. R81 part 2 will [not be built](#r81-part-2).
 
 Evidence: static review of fusion-windows `1dae0e8`, fcitx5 `a7f2528` and addons `20affd1`. The review preceded the implementation. Isolated Windows test results are in the R81 row. The punctuation findings marked *run* were reproduced on Linux on 2026-12-26 with Ubuntu's fcitx5 5.1.7 and chinese-addons 5.1.3, not with the pinned revisions.
 
@@ -164,4 +164,16 @@ Android adopts the new pin in its own PR and release notes with its next release
 
 ## Out of scope
 
-R81 part 2, the state tip beside the caret, a rule for letters typed in the English state, paired symbols ([R86](windows-stage6-plan.md#r86)), 32-bit applications ([R8](windows-stage6-plan.md#r8)), and any change to LibIME or the fcitx5 pin.
+R81 part 2, a rule for letters typed in the English state, paired symbols ([R86](windows-stage6-plan.md#r86)), 32-bit applications ([R8](windows-stage6-plan.md#r8)), and any change to LibIME or the fcitx5 pin.
+
+<a id="r81-part-2"></a>
+## R81 part 2 · Not built
+
+**Owner decision 2026-12-29:** none of the four proposed functions is built. In Chinese input the marks are Chinese too. The only exception is the rule for marks [after a number or a letter](#r88-design), which is released.
+
+| Proposal | Why not |
+|---|---|
+| Chinese or English marks per application | The owner wants Chinese marks with Chinese input everywhere |
+| Input method per application | Few users would change between full pinyin and Shuangpin by application |
+| Window conditions inside one process | `explorer.exe` is already limited to folder windows. The editor and the terminal of VS Code share one window, so a window condition cannot separate them |
+| Tip beside the caret (中 or 英) | The taskbar shows the state. The tip needs a new window and depends on the caret position that each application reports |
