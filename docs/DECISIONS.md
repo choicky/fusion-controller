@@ -419,8 +419,8 @@ X-ASR offline INT8 keeps the 180 s ceiling. Its pinned export fails above
 about 40 s, so Android decodes segments of at most 35 s and returns one
 final result. The owner observed long-speech failures on a phone without a
 measured threshold. The threshold and successful segmented runs come from
-x86_64 host tests. Long offline sessions, joins and cancellation await device
-validation, as does streaming beyond the former 60 s bound.
+x86_64 host tests. Release and device validation status is in the
+[ROADMAP](ROADMAP.md#current-state).
 
 ## D082 — Windows-native architecture carrying a faithful Fcitx5 port (scoped supersession of one implementation direction)
 
@@ -1082,8 +1082,8 @@ LibIME and Fcitx stay unmodified.
 ## D099 — User-selected tinyasr Chinese on Android
 
 **Accepted (2026-12-29).** The owner explicitly confirmed GPL version 3
-distribution of the combined public APK. Implementation is under review.
-Device validation and release are pending.
+distribution of the combined public APK. Release and device validation status
+is in the [ROADMAP](ROADMAP.md#current-state).
 
 On arm64-v8a Android, ship the tinyasr runtime in process for a small,
 punctuated Chinese INT4 option. Users download the two compressed files
