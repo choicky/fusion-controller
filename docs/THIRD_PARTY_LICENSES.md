@@ -11,7 +11,7 @@
 
 | Component / artifact | Role | Current license evidence | Distribution status / obligation | Verification |
 |---|---|---|---|---|
-| fcitx5-android | Android IME base / modified fork | 项目自有源码 LGPL-2.1-or-later，链接 tinyasr 的 APK 整体 GPL-3.0 | 随附许可证和 notices，按 D099 提供完整对应源码及构建脚本 | 所有者已确认，待发布 |
+| fcitx5-android | Android IME base / modified fork | 项目自有源码 LGPL-2.1-or-later，链接 tinyasr 的 APK 整体 GPL-3.0 | 随附许可证和 notices，按 D099 提供完整对应源码及构建脚本 | 所有者已确认，自 v0.1.3-fusion.23 起适用 |
 | [tinyasr engine](https://github.com/dkaraush/tinyasr/tree/8bdecc4d2bdd3eb53f3c7961372f8b102ea86dd0) | Android arm64 JNI runtime | GPL-3.0-or-later，另有上游应用商店许可 | 固定提交 `8bdecc4d2bdd3eb53f3c7961372f8b102ea86dd0`，随 APK 分发引擎，随发布附上实际构建源码子集及许可 | D099，独立审计未完成 |
 | tinyasr zh INT4 | `zh.tzf.gz` | GPL-3.0-or-later；上游称主要使用 YODAS v3（CC BY 3.0）训练 | 与引擎同一提交，只允许应用从作者固定地址按需下载或用户导入，不打包、镜像或转托管权重 | D099，独立审计未完成 |
 | [Silero VAD](https://github.com/snakers4/silero-vad/blob/master/LICENSE) | `silero_vad.onnx.gz` | MIT，Silero Team | 同一 tinyasr 提交，按需下载或导入，不打包、镜像或转托管 | D099，独立审计未完成 |

@@ -60,7 +60,7 @@ Phase 3 已完成；Phase 4 的 Voice/ASR 产品化、Phase 5 的词库管理和
 当前已接受的产品范围：
 
 - 墨奇 Auxiliary Filter 长期保留，继续使用既有 trigger、selection-frontier、partial selection、composition 继续输入语义；
-- Local ASR 支持 FunASR Nano、X-ASR 离线 INT8、X-ASR 960 ms 流式 INT8。Android 已实现 X-ASR 离线长语音分段和手动选择 tinyasr 中文 INT4（arm64），尚未发布，待真机验证（D081、D099）。推荐与 D035 fallback 顺序均为 X-ASR 离线 → X-ASR 流式 → Nano，但资格、触发和持久化规则彼此独立；
+- Local ASR 支持 FunASR Nano、X-ASR 离线 INT8、X-ASR 960 ms 流式 INT8。Android 自 v0.1.3-fusion.23 起支持 X-ASR 离线长语音分段和手动选择 tinyasr 中文 INT4（arm64），所有者真机验收通过（D081、D099）。推荐与 D035 fallback 顺序均为 X-ASR 离线 → X-ASR 流式 → Nano，但资格、触发和持久化规则彼此独立；
 - debug/release 均包含 Local runtime，模型由用户在应用内从固定上游来源按需下载，不内置 APK 权重；模型许可和 archive NOTICE/provenance 的未完成证据仍单独记录；
 - 词库管理与 Toolbar V2 已有对应实现和 CI/源码证据，真机验收仍按 ROADMAP 中的具体条目区分，不把未测项目写成 PASS；
 - Provider recommendation、D035 fallback、Voice/ASR、词库和 Toolbar 的业务语义不因本次文档收口改变。
