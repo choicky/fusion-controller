@@ -38,7 +38,8 @@ Evidence: the agent's Linux measurements and source review of 2026-12-27 with th
 
 <a id="r87-android"></a>
 **6. Android.** The page offers what the Windows page offers, with the same rules and texts, in the form of the existing Android list pages. The engine stays unchanged: the interface is in the app since v0.1.3-fusion.22.
-- *Entry:* “学过的词” directly after the entry for managing dictionaries, in the settings of 拼音 and 双拼. Both show the same words.
+- *Entry (owner, 2026-12-29):* one page “词库与短语” holds four entries, each with one line that says what it is for. 我的词: 学过的词. 词库: 管理词库. 短语: 自定义短语 and 快捷短语. It replaces the entry “拼音词库” on the start page of the settings. In the settings of 拼音 and 双拼 one entry to the same page takes the place of the separate entries for dictionaries, custom phrases and quick phrases. The other settings there keep their order. The reason: these entries stood far down in one long list, and only the dictionaries were on the start page.
+- *Names:* 自定义短语 and 快捷短语 as on Windows, on this page and as the titles of the two pages behind it. The option names that come from the engine and the messages of upstream still say 快速输入. Changing them would widen the fork for a name only.
 - *List:* a search field by characters or pinyin, the number of words, and a scrolling list with word and pinyin. Tap a word to change its pinyin. Long press selects several words for removal, with a confirmation. A button adds a word. The menu exports all words to a text file that the user places with the system file dialog, one `word<TAB>reading` per line as on Windows.
 - *Typing in the page uses Fusion itself.* A pinyin composition that is not finished makes the engine refuse a change. The page then asks the user to finish typing and try again, and keeps the entered text. The pinyin field takes letters without candidates.
 - *A word can be in the list before it is added,* because typing it into the page may have taught it to the engine. The page says that the word is already there.
@@ -57,7 +58,7 @@ Importing words from a file (a text dictionary can already be imported as a dict
 | 1 | minis | **Done 2026-12-27.** addons PR: the interface, with tests. [fcitx5-chinese-addons PR #25](https://github.com/choicky/fcitx5-chinese-addons/pull/25), merge `dbf80c7`. Predictions do not count as typing: [PR #26](https://github.com/choicky/fcitx5-chinese-addons/pull/26), merge `215f470` |
 | 2 | — | Move the addons pin in [Shared engine pin set](ROADMAP.md#shared-engine-pin-set). **Done 2026-12-27** |
 | 3 | 7700 | **Done 2026-12-27.** fusion-windows PR: pin, protocol, Host and Settings page. [PR #117](https://github.com/choicky/fusion-windows/pull/117), merge `81f71d0` |
-| 4 | minis | fcitx5-android PR: the [Android page](#r87-android), with a debug package for the owner's phone. Released after v0.1.3-fusion.23 |
+| 4 | minis | In progress: [fcitx5-android PR #41](https://github.com/choicky/fcitx5-android/pull/41), the [Android page](#r87-android). The owner tried the functions on his phone on 2026-12-29 (`bf4f6a65`) and they work. The entry page follows in the same PR. Released after v0.1.3-fusion.23 |
 
 ## Acceptance
 
